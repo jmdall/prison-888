@@ -19,6 +19,7 @@ const cleanLevels = LEVELS.map(({ _sol, ...pub }) => pub);
 const parts = [
   "'use strict';",
   stripModule(fs.readFileSync(path.join(root, 'src', 'chapters.js'), 'utf8')),
+  stripModule(fs.readFileSync(path.join(root, 'src', 'achievements.js'), 'utf8')),
   stripModule(fs.readFileSync(path.join(root, 'src', 'engine.js'), 'utf8')),
   `const LEVELS = ${JSON.stringify(cleanLevels)};`,
   stripModule(fs.readFileSync(path.join(root, 'src', 'render.js'), 'utf8')),

@@ -37,7 +37,11 @@ permissions:
   contents: read
 
 jobs:
+  verify-achievements:
+    uses: ./.github/workflows/achievements.yml
+
   build-and-release:
+    needs: verify-achievements
     runs-on: ubuntu-latest
     env:
       BUNDLETOOL_VERSION: "1.17.2"
