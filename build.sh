@@ -3,8 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 sdk="${ANDROID_HOME:-/tmp/android}"
 jdk="${JAVA_HOME:-/tmp/jdk21}"
-export PATH="$jdk/bin:$sdk/build-tools/35.0.0:$PATH"
-jar="$sdk/platforms/android-35/android.jar"
+export PATH="$jdk/bin:$sdk/build-tools/36.0.0:$PATH"
+jar="$sdk/platforms/android-36/android.jar"
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 mkdir -p "$out/java" "$out/dex"

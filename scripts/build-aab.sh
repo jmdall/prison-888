@@ -24,8 +24,8 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/tmp/android}}"
-BUILD_TOOLS="${BUILD_TOOLS:-35.0.0}"
-COMPILE_SDK="${COMPILE_SDK:-35}"
+BUILD_TOOLS="${BUILD_TOOLS:-36.0.0}"
+COMPILE_SDK="${COMPILE_SDK:-36}"
 export PATH="${JAVA_HOME:+$JAVA_HOME/bin:}$SDK/build-tools/$BUILD_TOOLS:$PATH"
 
 JAR="$SDK/platforms/android-$COMPILE_SDK/android.jar"
