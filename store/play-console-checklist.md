@@ -1,7 +1,7 @@
 # Checklist Google Play Console — Prison 888 (v2.0)
 
 ## 1. Fichiers prêts à téléverser
-- **App Bundle signé** : `dist/Prison-888-Mobile-2.0-vc2.aab` (téléchargé depuis GitHub Actions run `50026443814`)
+- **App Bundle signé** : `dist/Prison-888-Mobile-2.0-vc4.aab` (Android API 36 / Android 16)
 - **Icône d'application (512×512 PNG)** : `store/graphics/icon-512x512.png`
 - **Image de présentation (1024×500 PNG)** : `store/graphics/feature-graphic-1024x500.png`
 - **Captures d'écran téléphone (1080×1920 PNG)** : `store/screenshots/01-accueil.png` à `06-defi-du-jour.png`
@@ -9,8 +9,8 @@
 
 ## 2. Identifiants techniques de l'app
 - **Package ID** : `games.prison888.detours`
-- **Version** : `2.0` (`versionCode = 2`)
-- **Min SDK / Target SDK** : Android 8.0 (API 26) → Android 15 (API 35)
+- **Version** : `2.0` (`versionCode = 4`)
+- **Min SDK / Target SDK** : Android 8.0 (API 26) → Android 16 (API 36)
 - **Permissions** : uniquement `android.permission.VIBRATE` (aucun `INTERNET`, aucune caméra/localisation/contacts)
 
 ## 3. Politique de confidentialité (URL obligatoire)
