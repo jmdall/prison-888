@@ -6,14 +6,14 @@
 `Prison 888` *(10 characters)*
 
 ## Short description (max 80 characters)
-`100 neon 7-segment physics puzzles. 100% offline, no ads, no tracking.`
-*(70 characters)*
+`Change the neon digits to free the marble! 100 offline puzzles, no ads.`
+*(71 characters)*
 
 ## Full description (max 4,000 characters)
 ```text
 Free the marble from the neon digits!
 
-In Prison 888, every 7-segment display is a living maze. Tap a digit to add 1: its glowing bars light up or vanish, opening pathways, forming bridges, or sealing dead ends. Time your taps to guide the marble safely to the green exit!
+In Prison 888, every glowing digital number is a living maze. Tap a digit to add 1: its neon bars light up or vanish, opening pathways, forming bridges, or sealing dead ends. Time your taps to guide the marble safely to the green exit!
 
 CLEVER PUZZLES, EASY TO LEARN, DEEP TO MASTER
 • 100 handcrafted levels across 10 chapters
