@@ -32,6 +32,302 @@ export function drawLogo(logoCtx) {
   }
 }
 
+// Shared character renderer (radius ~9.7 centered at 0,0, facing right)
+export function drawCharacter(c, skinIdx, { mood = 'idle', blink = false, t = 0, glow = true } = {}) {
+  const s = SKINS[skinIdx] || SKINS[0];
+  const [, fill, shade, , face] = s;
+  const r = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const d = (x, y, rad, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill(); };
+  const ln = (x1, y1, x2, y2, col, lw = 1.6) => {
+    c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  };
+
+  // Back accessories (ears / horns / fluttering ninja tails / halo)
+  if (face === 'ninja') {
+    const wave = Math.sin(t * 14) * 1.4;
+    ln(-8, -3, -13.5, -5 + wave, '#ff4873', 2.2);
+    ln(-8, -2, -13, -1 + wave * 0.7, '#ff4873', 1.8);
+  } else if (face === 'cat') {
+    c.fillStyle = shade;
+    c.beginPath(); c.moveTo(-7.5, -4); c.lineTo(-9, -13); c.lineTo(-2, -8); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(2, -8); c.lineTo(8.5, -13); c.lineTo(7.5, -4); c.closePath(); c.fill();
+    c.fillStyle = '#ffa4d8';
+    c.beginPath(); c.moveTo(-6.5, -5.5); c.lineTo(-7.5, -10.5); c.lineTo(-3.5, -7.5); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(3.5, -7.5); c.lineTo(7, -10.5); c.lineTo(6.5, -5.5); c.closePath(); c.fill();
+  } else if (face === 'devil') {
+    c.fillStyle = '#a61c4b';
+    c.strokeStyle = '#ff6b8f';
+    c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(-6, -6); c.lineTo(-9.5, -13.5); c.lineTo(-2.2, -8.5); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(2.2, -8.5); c.lineTo(9.5, -13.5); c.lineTo(6, -6); c.closePath(); c.fill(); c.stroke();
+  } else if (face === 'cyclops') {
+    ln(0, -9, 0, -13.5, '#60bfff', 1.5);
+    d(0, -14.2, 2, '#fff59c');
+  } else if (face === 'robot') {
+    r(-1, -13.5, 2, 4.5, '#59e8aa');
+    d(0, -14.2, 1.9, Math.sin(t * 8) > 0 ? '#74ffef' : '#ff6c9a');
+  } else if (face === 'aurora') {
+    c.save();
+    c.strokeStyle = '#fff59d';
+    c.lineWidth = 1.5;
+    c.beginPath(); c.ellipse(0, -12.5, 6.2, 1.9, 0, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+
+  // Body sphere (ghost has subtle wavy bottom + translucent shimmer)
+  if (glow) {
+    c.shadowBlur = 24;
+    c.shadowColor = shade;
+  }
+  if (face === 'ghost') {
+    c.fillStyle = shade;
+    c.beginPath();
+    c.arc(0, -0.5, 9.5, Math.PI, 0);
+    c.lineTo(9.5, 7.5);
+    for (let gx = 9.5; gx >= -9.5; gx -= 4.75) {
+      c.lineTo(gx - 2.375, 9.6 + Math.sin(t * 10 + gx) * 1.1);
+      c.lineTo(gx - 4.75, 6.8);
+    }
+    c.closePath();
+    c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = fill;
+    c.beginPath();
+    c.arc(0, -1.2, 8.3, Math.PI, 0);
+    c.lineTo(8.3, 6.2);
+    c.lineTo(-8.3, 6.2);
+    c.closePath();
+    c.fill();
+  } else {
+    d(0, 0, 9.7, shade);
+    c.shadowBlur = 0;
+    d(0, -1, 8.9, fill);
+  }
+  c.shadowBlur = 0;
+
+  // Gloss highlight
+  r(-5, -7, 4.8, 1.9, '#ffffffb8');
+
+  const happy = mood === 'happy';
+  const panic = mood === 'panic';
+  const air = mood === 'air';
+
+  // Face features per character
+  if (face === 'ninja') {
+    // Headband across forehead
+    r(-9.2, -5.8, 18.4, 3.2, '#222038');
+    r(-9.2, -4.4, 18.4, 1.1, '#ff4873');
+    // Sharp determined eyes
+    for (const k of [-2.3, 4.1]) {
+      if (happy) {
+        ln(k - 1.5, -0.4, k, -2.2, '#1f1636', 1.6);
+        ln(k, -2.2, k + 1.5, -0.4, '#1f1636', 1.6);
+      } else {
+        r(k - 1.4, -2, 2.8, blink ? 0.9 : (panic ? 3.2 : 2.1), '#1f1636');
+        if (!blink) r(k - 0.5, -1.7, 1, 1, '#fff');
+      }
+    }
+    // Lower face mask
+    c.fillStyle = '#25223d';
+    c.beginPath(); c.arc(0, 1.8, 7.6, 0.15, Math.PI - 0.15); c.fill();
+  } else if (face === 'cool') {
+    // Sleek dark pixel sunglasses + neon glint
+    r(-6.8, -3.5, 6.2, 4.1, '#1d1330');
+    r(1.6, -3.5, 6.6, 4.1, '#1d1330');
+    r(-0.8, -2.4, 2.6, 1.5, '#1d1330');
+    r(-5.6, -2.6, 2.4, 1.1, '#8cf7ff');
+    r(2.8, -2.6, 2.4, 1.1, '#8cf7ff');
+    if (panic) {
+      d(1, 3.6, 2.1, '#4b1c3b');
+    } else {
+      ln(-1.5, 3.4, 3.8, 2.2, '#4b1c3b', 1.6);
+    }
+  } else if (face === 'cyclops') {
+    // Giant expressive single eye
+    d(1, -1.5, 4.7, '#ffffff');
+    const py = panic ? -0.4 : air ? -2.4 : -1.4;
+    if (blink && !panic) {
+      ln(-2.5, -1.5, 4.5, -1.5, '#1c2b59', 1.8);
+    } else {
+      d(2.1, py, panic ? 1.6 : 2.4, '#1c2b59');
+      d(2.8, py - 0.9, 0.9, '#ffffff');
+    }
+    if (happy) {
+      c.beginPath(); c.arc(1, 4.2, 2.6, 0.2, Math.PI - 0.2);
+      c.lineWidth = 1.5; c.strokeStyle = '#1c2b59'; c.stroke();
+    } else if (panic || air) {
+      d(1, 5.2, 1.7, '#1c2b59');
+    } else {
+      ln(-1, 5, 3, 5, '#1c2b59', 1.4);
+    }
+  } else if (face === 'cat') {
+    for (const k of [-2.5, 4.1]) {
+      if (happy || air) {
+        ln(k - 1.5, -1, k, -2.9, '#3e1e54', 1.6);
+        ln(k, -2.9, k + 1.5, -1, '#3e1e54', 1.6);
+      } else {
+        d(k, -1.7, blink ? 0.6 : (panic ? 2 : 1.5), '#3e1e54');
+        if (!blink) d(k + 0.4, -2.2, 0.55, '#fff');
+      }
+    }
+    // Cute cat 'w' mouth + whiskers
+    ln(-1.4, 2.2, 0.3, 3.4, '#3e1e54', 1.3);
+    ln(0.3, 3.4, 1.4, 2.2, '#3e1e54', 1.3);
+    ln(1.4, 2.2, 3.1, 3.4, '#3e1e54', 1.3);
+    ln(-8.2, 1.2, -5.2, 1.6, '#563175', 1);
+    ln(-8.2, 3.3, -5.2, 2.9, '#563175', 1);
+    ln(6.2, 1.6, 9, 1.2, '#563175', 1);
+    ln(6.2, 2.9, 9, 3.3, '#563175', 1);
+  } else if (face === 'pirate') {
+    // Diagonal eyepatch strap + patch over left eye
+    ln(-8, -6.2, 7.6, -0.8, '#23162d', 1.6);
+    d(-2.3, -2, 2.8, '#23162d');
+    // Good right eye
+    if (happy || air) {
+      ln(2.5, -1, 4.1, -2.9, '#3a1a28', 1.6);
+      ln(4.1, -2.9, 5.7, -1, '#3a1a28', 1.6);
+    } else {
+      r(3.1, -3.2, 2.3, blink ? 0.9 : (panic ? 3.8 : 2.8), '#3a1a28');
+    }
+    // Cheeky toothy grin
+    if (panic) {
+      d(1, 3.5, 2.3, '#3a1a28');
+    } else {
+      c.beginPath(); c.arc(1, 1.6, 3.4, 0.15, Math.PI - 0.25);
+      c.lineWidth = 1.6; c.strokeStyle = '#3a1a28'; c.stroke();
+      r(1.5, 3.6, 1.7, 1.4, '#fff9e6');
+    }
+  } else if (face === 'robot') {
+    // Dark LED visor bar
+    r(-6.8, -4.2, 14.8, 5, '#13262d');
+    const eyeCol = panic ? '#ff5c7c' : happy ? '#ffe866' : '#5bffea';
+    if (!blink) {
+      r(-4.5, -2.8, 3.2, 2.3, eyeCol);
+      r(2.4, -2.8, 3.2, 2.3, eyeCol);
+    } else {
+      r(-4.5, -1.8, 3.2, 0.8, eyeCol);
+      r(2.4, -1.8, 3.2, 0.8, eyeCol);
+    }
+    // Segmented digital mouth
+    for (let mx = -3; mx <= 4; mx += 2.3) r(mx, 3.3, 1.4, 1.5, '#13262d');
+  } else if (face === 'devil') {
+    // Mischievous brows + eyes
+    ln(-4.5, -4.4, -0.6, -2.8, '#461028', 1.5);
+    ln(2.4, -2.8, 6.2, -4.4, '#461028', 1.5);
+    for (const k of [-2.3, 4.1]) {
+      r(k - 1, -2.2, 2.2, blink ? 0.9 : 2.7, '#461028');
+    }
+    c.beginPath(); c.arc(1, 1.4, 3.3, 0.15, Math.PI - 0.15);
+    c.lineWidth = 1.5; c.strokeStyle = '#461028'; c.stroke();
+    // Little fang
+    r(2.4, 3.2, 1.4, 1.6, '#fff8f0');
+  } else if (face === 'wizard') {
+    // Starry eyes + blush
+    for (const k of [-2.4, 4.1]) {
+      if (happy || air) {
+        r(k - 2, -2, 4, 1.2, '#ffe866');
+        r(k - 0.6, -3.4, 1.2, 4, '#ffe866');
+      } else {
+        d(k, -1.6, blink ? 0.6 : 1.5, '#182459');
+        if (!blink) d(k + 0.5, -2.2, 0.6, '#fff7a8');
+      }
+    }
+    c.beginPath(); c.arc(1, 1.6, 2.8, 0.2, Math.PI - 0.2);
+    c.lineWidth = 1.5; c.strokeStyle = '#182459'; c.stroke();
+    // Pointed wizard hat on top
+    c.fillStyle = '#4b63d6';
+    c.strokeStyle = '#8fa8ff';
+    c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(-9.4, -6.4); c.lineTo(9.4, -6.4); c.lineTo(6.6, -8.6); c.lineTo(-6.6, -8.6); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-6, -8.2); c.lineTo(1.5, -16.8); c.lineTo(6.2, -8.2); c.closePath(); c.fill(); c.stroke();
+    r(-5.8, -8.8, 11.6, 1.7, '#ffd859');
+    d(0.6, -12, 1.3, '#fff6a6');
+  } else if (face === 'aurora') {
+    // Sparkling anime star eyes
+    for (const k of [-2.5, 4.1]) {
+      d(k, -1.6, blink ? 0.7 : 2.1, '#4f1e4c');
+      if (!blink) {
+        r(k - 1.2, -2.1, 2.4, 0.9, '#fff9c4');
+        r(k - 0.45, -2.9, 0.9, 2.4, '#fff9c4');
+      }
+    }
+    r(-6.2, 1.1, 2.8, 1.8, '#ff7ab3');
+    r(4.8, 1.1, 2.8, 1.8, '#ff7ab3');
+    c.beginPath(); c.arc(1, 1.3, happy ? 3.5 : 2.6, 0.2, Math.PI - 0.2);
+    c.lineWidth = 1.5; c.strokeStyle = '#4f1e4c'; c.stroke();
+  } else if (face === 'ghost') {
+    // Spooky-cute glowing dark hollow eyes + ooh mouth
+    for (const k of [-2.4, 4]) {
+      d(k, -1.8, panic ? 2.3 : 1.9, '#24184d');
+      d(k + 0.5, -2.4, 0.7, '#d5ffff');
+    }
+    d(0.9, 2.8, happy ? 2.2 : 1.7, '#24184d');
+  } else if (face === 'king') {
+    // Regal smiling face + golden 3-point crown on top!
+    for (const k of [-2.4, 4.1]) {
+      if (happy || air) {
+        ln(k - 1.6, -1, k, -3, '#4c2640', 1.65);
+        ln(k, -3, k + 1.6, -1, '#4c2640', 1.65);
+      } else {
+        d(k, -1.7, blink ? 0.6 : 1.55, '#4c2640');
+        if (!blink) d(k + 0.5, -2.2, 0.55, '#fff');
+      }
+    }
+    r(-6, 1.2, 2.8, 1.7, '#ffa0b8');
+    r(4.8, 1.2, 2.8, 1.7, '#ffa0b8');
+    c.beginPath(); c.arc(1, 1.3, 3.1, 0.18, Math.PI - 0.18);
+    c.lineWidth = 1.55; c.strokeStyle = '#4c2640'; c.stroke();
+    // Golden crown with ruby gem
+    c.fillStyle = '#ffd84d';
+    c.beginPath();
+    c.moveTo(-6.2, -7.2);
+    c.lineTo(-6.8, -14.2);
+    c.lineTo(-2.5, -10.8);
+    c.lineTo(0.2, -15.4);
+    c.lineTo(2.9, -10.8);
+    c.lineTo(6.8, -14.2);
+    c.lineTo(6.2, -7.2);
+    c.closePath();
+    c.fill();
+    r(-6.2, -8.4, 12.4, 1.8, '#e39e25');
+    d(0.2, -10.2, 1.3, '#ff3b73');
+  } else {
+    // Classic Soleil
+    for (const k of [-2.5, 4]) {
+      if (happy || air) {
+        ln(k - 1.6, -1, k, -3, '#48203b', 1.65);
+        ln(k, -3, k + 1.6, -1, '#48203b', 1.65);
+      } else {
+        r(k - 1, -3, 2.4, blink ? 1 : panic ? 4 : 3, '#42214a');
+      }
+    }
+    if (panic || air) {
+      d(1, 3, 2.4, '#53223d');
+    } else {
+      c.beginPath();
+      c.arc(1, 1, happy ? 3.5 : 2.5, 0.2, Math.PI - 0.2);
+      c.lineWidth = 1.5;
+      c.strokeStyle = '#502140';
+      c.stroke();
+    }
+    if (happy) { r(-6, 1, 3, 2, '#ff9371'); r(5, 1, 2, 2, '#ff9371'); }
+  }
+}
+
+// Render a crisp miniature character portrait onto any <canvas> (for Mes billes & unlock popup)
+export function renderSkinIcon(canvas, skinIdx, mood = 'idle') {
+  const c = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  c.clearRect(0, 0, w, h);
+  c.save();
+  c.translate(w / 2, h * 0.58);
+  const sc = Math.min(w, h) / 31;
+  c.scale(sc, sc);
+  drawCharacter(c, skinIdx, { mood, blink: false, t: 0.4, glow: false });
+  c.restore();
+}
+
 export function createRenderer(ctx, rnd) {
   const sky = document.createElement('canvas');
   sky.width = 1080;
@@ -337,40 +633,59 @@ export function createRenderer(ctx, rnd) {
     ctx.restore();
   }
 
+  function drawTrail(trail, skin, g, t) {
+    const style = SKINS[skin]?.[5] || 'spark';
+    const baseFill = SKINS[skin]?.[1] || '#ffe367';
+    const baseShade = SKINS[skin]?.[2] || '#ffad2e';
+    for (let i = 0; i < trail.length; i++) {
+      const [tx, ty] = trail[i];
+      const frac = (i + 1) / trail.length;
+      const rad = i * 0.72;
+      ctx.save();
+      ctx.globalAlpha = frac * 0.55;
+      if (style === 'pixel' || style === 'matrix') {
+        const sz = Math.max(2, rad * 1.35);
+        rect(tx - sz / 2, ty - sz / 2, sz, style === 'matrix' ? sz * 1.4 : sz, style === 'matrix' ? '#5dff9e' : baseFill);
+      } else if (style === 'bubble') {
+        ctx.strokeStyle = '#9cf5ff';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(tx, ty, Math.max(1.5, rad * 0.9), 0, Math.PI * 2); ctx.stroke();
+      } else if (style === 'star' || style === 'magic' || style === 'royal') {
+        const col = style === 'royal' ? (i % 2 ? '#ffe56b' : '#74f6ff') : (style === 'magic' ? (i % 2 ? '#8cb8ff' : '#ffe56b') : '#ebbfff');
+        const sz = Math.max(1.5, rad * 0.85);
+        rect(tx - sz, ty - 0.8, sz * 2, 1.6, col);
+        rect(tx - 0.8, ty - sz, 1.6, sz * 2, col);
+      } else if (style === 'rainbow') {
+        const hue = (t * 220 + i * 36) % 360;
+        disk(tx, ty, rad * 0.95, `hsl(${hue},95%,68%)`);
+      } else if (style === 'mint') {
+        line(tx - rad, ty - rad * 0.4, tx + rad, ty + rad * 0.4, '#6bffd6', 2);
+      } else if (style === 'fire' || style === 'flame') {
+        disk(tx, ty + (1 - frac) * 2, rad * 0.9, i % 2 ? '#ff6a38' : '#ffd159');
+      } else if (style === 'ghost') {
+        disk(tx, ty, rad * 1.05, '#c8f8ff');
+      } else {
+        disk(tx, ty, rad, g < 0 ? '#69e7ff' : baseShade);
+      }
+      ctx.restore();
+    }
+  }
+
   function drawBall(state, trail, skin, t) {
     const { x, y, vy, g, dir } = state.ball;
-    for (let i = 0; i < trail.length; i++) disk(...trail[i], i * 0.74, g < 0 ? '#69e7ff37' : '#ffb64337');
+    drawTrail(trail, skin, g, t);
     trail.push([x, y]);
-    if (trail.length > 9) trail.shift();
-    const panic = vy * g > 260, air = vy * g < -120, happy = state.got && !panic;
+    if (trail.length > 10) trail.shift();
+    const panic = vy * g > 250;
+    const air = vy * g < -115;
+    const happy = state.got && !panic;
+    const mood = panic ? 'panic' : air ? 'air' : happy ? 'happy' : 'idle';
+    const blink = t % 3.2 < 0.1;
     ctx.save();
     ctx.translate(x, y);
-    const squash = Math.min(0.14, Math.abs(vy) / 2850);
+    const squash = Math.min(0.18, Math.abs(vy) / 2300);
     ctx.scale(dir * (1 - squash), g * (1 + squash));
-    ctx.shadowBlur = 28;
-    ctx.shadowColor = SKINS[skin][2];
-    disk(0, 0, 9.7, SKINS[skin][2]);
-    ctx.shadowBlur = 0;
-    disk(0, -1, 8.9, SKINS[skin][1]);
-    rect(-5, -7, 5, 2, '#fff9c6');
-    for (const k of [-2.5, 4]) {
-      if (happy || air) {
-        line(k - 1.6, -1, k, -3, '#48203b', 1.65);
-        line(k, -3, k + 1.6, -1, '#48203b', 1.65);
-      } else {
-        rect(k - 1, -3, 2.4, t % 3.2 < 0.1 ? 1 : panic ? 4 : 3, '#42214a');
-      }
-    }
-    if (panic || air) {
-      disk(1, 3, 2.4, '#53223d');
-    } else {
-      ctx.beginPath();
-      ctx.arc(1, 1, happy ? 3.5 : 2.5, 0.2, Math.PI - 0.2);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#502140';
-      ctx.stroke();
-    }
-    if (happy) { rect(-6, 1, 3, 2, '#ff9371'); rect(5, 1, 2, 2, '#ff9371'); }
+    drawCharacter(ctx, skin, { mood, blink, t, glow: true });
     ctx.restore();
   }
 
@@ -414,7 +729,7 @@ export function createRenderer(ctx, rnd) {
     ctx.fillText('SORTIE', ex, exit.y + 27);
   }
 
-  function draw({ state, hand, specks, trail, skin, playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
+  function draw({ state, hand, specks, rings = [], trail, skin, shake = 0, nightMode = false, playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
     const { L } = state;
     const { W, H, xs, exit, exitDigit, count } = layoutMetrics(L);
     const openBottom = new Set(L.openBottom ?? (L.layout === 'tower' ? [1, exit.top ? -1 : exitDigit] : [exit.top ? -1 : exitDigit]));
@@ -440,7 +755,9 @@ export function createRenderer(ctx, rnd) {
     ctx.globalAlpha = 1;
 
     ctx.save();
-    ctx.translate(playX, playY);
+    const sxOff = shake > 0.1 ? (Math.sin(t * 97) * shake) : 0;
+    const syOff = shake > 0.1 ? (Math.cos(t * 113) * shake) : 0;
+    ctx.translate(playX + sxOff, playY + syOff);
     ctx.drawImage(sky, -playX, H - 346, viewW, 346);
 
     // Subtle tower shaft frame & mid-floor beam on 2x2 Tower levels
@@ -561,11 +878,37 @@ export function createRenderer(ctx, rnd) {
       ctx.fillText('Nouvel essai !', 180, H / 2 - 2);
     }
     if (!state.won) drawBall(state, trail, skin, t);
+    // Expanding neon shockwave rings
+    for (const rg of rings) {
+      const p = 1 - rg.l / rg.maxL;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (1 - p) * 0.85);
+      ctx.strokeStyle = rg.c;
+      ctx.lineWidth = Math.max(1, 3 * (1 - p));
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * p, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     for (const p of specks) {
       ctx.globalAlpha = Math.min(1, p.l * 5);
-      rect(p.x, p.y, 3, 3, p.c);
+      rect(p.x, p.y, p.sz || 3, p.sz || 3, p.c);
     }
     ctx.globalAlpha = 1;
+    // Optional Daily Challenge "Mode Nuit" neon spotlight around the ball
+    if (nightMode && !state.won) {
+      const bx = state.ball.x, by = state.ball.y;
+      const ng = ctx.createRadialGradient(bx, by, 34, bx, by, 128);
+      ng.addColorStop(0, 'rgba(9,6,23,0)');
+      ng.addColorStop(0.65, 'rgba(9,6,23,0.42)');
+      ng.addColorStop(1, 'rgba(9,6,23,0.88)');
+      rect(-playX, -playY, viewW, viewH, ng);
+      // Keep exit softly visible through the dark
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      drawExit(exit, H, W, t);
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -677,13 +1020,8 @@ export function createHeroRenderer(artCtx, rnd) {
     const hop = Math.abs(Math.sin(t * 2.35)), x = 10 + Math.sin(t * 1.175) * 43;
     c.translate(x, -25 - 29 * hop);
     c.rotate(0.1 * Math.sin(t * 4));
-    c.shadowColor = shade; c.shadowBlur = 20;
-    ball(0, 0, 27, shade); c.shadowBlur = 0; ball(0, -3, 25, fill);
-    r(-13, -21, 13, 4, '#fff7dd'); r(-17, -17, 5, 4, '#fff7dd');
-    for (const j of [-7, 9]) r(j, -7, 5, t % 4.5 < 0.12 ? 2 : 10, '#31173b');
-    r(-13, 5, 7, 4, '#ff8974'); r(13, 5, 7, 4, '#ff8974');
-    c.lineWidth = 3.5; c.strokeStyle = '#301535';
-    c.beginPath(); c.arc(3, 5, 7, 0.16, 3); c.stroke();
+    c.scale(2.7, 2.7);
+    drawCharacter(c, skin, { mood: hop > 0.65 ? 'happy' : 'idle', blink: t % 4.5 < 0.12, t, glow: true });
     c.restore();
     for (const [sx, sy, a] of [[44, 104, 6], [330, 53, 4], [322, 247, 7], [66, 233, 4]]) {
       const b = a + Math.sin(t * 4 + sx) * 1.5;

@@ -20,60 +20,73 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 .topline{display:flex;align-items:center;justify-content:space-between;font-size:4.7cqw;font-weight:800}
 .gear,#sound{display:grid;place-items:center;width:11.5cqw;height:11.5cqw;background:#2c244c;color:#f8eefd;border:1px solid #55497d;border-radius:3.5cqw}
 #tally{color:#ffdc6b;display:flex;align-items:center;gap:2cqw;font:800 4.5cqw monospace}
-#city{width:100%;display:block;margin:0 auto 2.5cqw}
-.primary,#selects button,.row,.route,.avatar,.chap{font-weight:750;border-radius:4cqw}
-.primary{display:flex;align-items:center;justify-content:center;gap:4cqw;width:100%;padding:3cqw 2cqw;background:#ff658a;box-shadow:inset 0 .85cqw #ffa6ae,0 1.5cqw #ad325d,0 2.4cqw #10091d;color:#300d29;font-size:6.4cqw;line-height:1.04}
-.primary:before{content:'';border:3cqw solid transparent;border-left:4.7cqw solid;border-right:0}
-.primary small{display:block;font:700 3.6cqw system-ui;margin-top:1cqw}
+#city{width:100%;display:block;margin:0 auto 2cqw}
+.primary,#selects button,.row,.route,.avatar,.chap,#dailyBtn,.daily-card,.unlock-card{font-weight:750;border-radius:4cqw}
+.primary{display:flex;align-items:center;justify-content:center;gap:4cqw;width:100%;padding:2.8cqw 2cqw;background:#ff658a;box-shadow:inset 0 .85cqw #ffa6ae,0 1.5cqw #ad325d,0 2.4cqw #10091d;color:#300d29;font-size:6.2cqw;line-height:1.04}
+.primary:before{content:'';border:2.9cqw solid transparent;border-left:4.5cqw solid;border-right:0}
+.primary small{display:block;font:700 3.5cqw system-ui;margin-top:.8cqw}
 #selects,.route,.avatar,.chap{display:grid}
-#selects{grid-template-columns:1fr 1fr;gap:3cqw;margin:5.5cqw 0 6cqw}
-#selects button,.row,.route,.avatar,.chap{background:linear-gradient(#332b57,#262043);border:1px solid #524677;box-shadow:0 1cqw #0b081b}
-#selects button{display:flex;align-items:center;justify-content:center;gap:2.4cqw;font-size:4.1cqw;height:14cqw}
+#selects{grid-template-columns:1fr 1fr;gap:2.8cqw;margin:4cqw 0 2.8cqw}
+#selects button,.row,.route,.avatar,.chap,#dailyBtn,.daily-card{background:linear-gradient(#332b57,#262043);border:1px solid #524677;box-shadow:0 1cqw #0b081b}
+#selects button{display:flex;align-items:center;justify-content:center;gap:2cqw;font-size:4cqw;height:13.2cqw}
 #selects svg{color:#74f6d2}
-.marble{display:inline-block;width:6cqw;height:6cqw;border-radius:50%;background:radial-gradient(circle at 34% 23%,#fff5cf 0 8%,transparent 10%),radial-gradient(circle at 50% 36%,var(--orb) 57%,var(--shade) 60%);position:relative}
-.marble:after,.marble:before{content:'';position:absolute;width:10%;height:20%;top:40%;left:37%;background:#341936;border-radius:1cqw}
-.marble:after{left:66%}
+.skin-mini{width:8cqw;height:8cqw;display:block;flex:none}
+#dailyBtn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:2.4cqw 3.4cqw;margin-bottom:4cqw;border-color:#5b73a8;background:linear-gradient(135deg,#2a2658,#1f2e4e);font-size:3.6cqw;text-align:left}
+#dailyBtn.done{border-color:#4ea88a;background:linear-gradient(135deg,#203b4a,#1b2c43)}
+#dailyBtn b{display:block;color:#7bf4d6;font-size:3.8cqw}
+#dailyBtn small{display:block;color:#c9c2e8;font-weight:600;font-size:3.05cqw;margin-top:.3cqw}
+#dailyBtn .streak{font:800 3.5cqw monospace;color:#ffd866;background:#1a1533;border:1px solid #5d4f8a;padding:1cqw 2.2cqw;border-radius:2.5cqw;white-space:nowrap}
+.daily-card{padding:3.4cqw;margin:3cqw 0;border-color:#5d75a8;background:linear-gradient(135deg,#2b2559,#1e2a4a)}
+.daily-card h3{margin:0 0 1cqw;font-size:4.5cqw;color:#7bf4d6}
+.daily-card small{display:block;color:#d6cff0;font-size:3.4cqw;font-weight:550;line-height:1.35}
+.daily-stage{width:100%;margin-top:2.4cqw;padding:3cqw 3.6cqw;display:flex;justify-content:space-between;align-items:center;font-size:3.9cqw}
+.daily-stage.done{border-color:#4da888;color:#8ff5d4}
+.daily-stage span{font:700 3.3cqw monospace;color:#ffd866}
 #progress{height:1.8cqw;display:flex;gap:1cqw}
 #progress i{background:#433763;flex:1;border-radius:1cqw}
 #progress .yes{background:#76eac8}
 #progress .gold{background:#ffe168}
-#unlock{font-size:3.55cqw;font-weight:550;text-align:center;margin:2.4cqw auto;color:#d0c6eb}
+#unlock{font-size:3.45cqw;font-weight:550;text-align:center;margin:2.2cqw auto;color:#d0c6eb}
 #panel h2{margin:0;font-size:7cqw;letter-spacing:-.04em}
-#panel .primary{margin:5cqw 0;font-size:5.4cqw;padding:4cqw}
+#panel .primary{margin:4.5cqw 0;font-size:5.2cqw;padding:3.8cqw}
 #content{overflow-y:auto}
-#content p{font-size:3.75cqw;line-height:1.45;color:#e3daf8;margin:3.5cqw 0 3cqw}
-.chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqw;margin:3.5cqw 0 2.5cqw}
-.chap{place-items:center;align-content:center;height:14.5cqw;border-radius:2.8cqw;font-family:monospace;gap:.4cqw;border-top:3px solid var(--ch)}
-.chap b{font-size:4.6cqw}
-.chap small{font-size:2.8cqw;color:#b8add4}
+#content p{font-size:3.65cqw;line-height:1.42;color:#e3daf8;margin:3cqw 0 2.6cqw}
+.chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqw;margin:3cqw 0 2.5cqw}
+.chap{place-items:center;align-content:center;height:14.2cqw;border-radius:2.8cqw;font-family:monospace;gap:.4cqw;border-top:3px solid var(--ch)}
+.chap b{font-size:4.5cqw}
+.chap small{font-size:2.75cqw;color:#b8add4}
 .chap.gold small{color:#ffe168}
 .chap.current{background:#43305a;outline:2px solid var(--ch)}
-.chaphead{margin:2.5cqw 0 2.5cqw}
+.chaphead{margin:2.2cqw 0 2.2cqw}
 .chaphead h3{margin:0;font:800 4cqw monospace;letter-spacing:.05em;color:var(--ch)}
 .chaphead small{display:block;font-size:3.4cqw;color:#c9bfe4;margin-top:.8cqw}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqw}
-.route{font:900 5.4cqw monospace;justify-items:center;align-content:center;gap:1.2cqw;height:18.5cqw;border-radius:3cqw}
-.route small{font-size:3.5cqw;letter-spacing:-.12em;color:#b1a3cd}
+.route{position:relative;font:900 5.3cqw monospace;justify-items:center;align-content:center;gap:1.1cqw;height:18.5cqw;border-radius:3cqw}
+.route small{font-size:3.4cqw;letter-spacing:-.12em;color:#b1a3cd}
 .route em{font-style:normal;color:#ffdd6c}
+.route .crown{position:absolute;top:.7cqw;right:1.1cqw;font:700 3.2cqw system-ui;font-style:normal;color:#ffdf5e;text-shadow:0 0 8px #ffaa2499}
 .route.current,.avatar.current{background:#43305a;outline:2px solid #ff7e98}
-#closet{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw;margin-top:3cqw}
-.avatar{place-items:center;align-content:center;height:27cqw;gap:1cqw;font-size:3.3cqw;border-radius:3.2cqw}
-.avatar .marble{height:10cqw;width:10cqw}
-.avatar small{color:#ffe27c;font-size:2.9cqw}
-.avatar:disabled{opacity:.62}
-.row{width:100%;margin-top:3cqw;padding:3.8cqw;display:flex;justify-content:space-between;font-size:4.1cqw;align-items:center}
+#closet{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw;margin-top:2.8cqw}
+.avatar{place-items:center;align-content:center;height:31cqw;gap:.6cqw;font-size:3.25cqw;border-radius:3.2cqw;padding:1.4cqw 1cqw}
+.avatar canvas{width:13.5cqw;height:13.5cqw;display:block}
+.avatar .tag{color:#bdb3dc;font:550 2.35cqw system-ui;line-height:1.1;text-align:center}
+.avatar small{color:#ffe27c;font-size:2.8cqw}
+.avatar:disabled{opacity:.58;filter:saturate(.65)}
+.row{width:100%;margin-top:2.8cqw;padding:3.6cqw;display:flex;justify-content:space-between;font-size:4cqw;align-items:center}
 .row b{color:#80ead3}
 .row.danger{color:#ff94ad;border-color:#743c59}
 #logo{display:block;width:66%;image-rendering:pixelated}
-#objectives{display:flex;justify-content:space-between;margin:2cqw 0;font:600 3.35cqw system-ui;color:#bdb2d9}
-#objectives span{padding:1.3cqw 2.4cqw;border:1px solid #49416d;border-radius:4cqw;background:#1a1733}
+#objectives{display:flex;justify-content:space-between;margin:2cqw 0;font:600 3.3cqw system-ui;color:#bdb2d9}
+#objectives span{padding:1.2cqw 2.2cqw;border:1px solid #49416d;border-radius:4cqw;background:#1a1733}
 #objectives .done{color:#ffda61;border-color:#967344}
 #objectives .live{color:#89efd5;border-color:#37716f}
-.status{margin:0 0 1.7cqw;color:#b9b1d5;font:bold 2.9cqw ui-monospace,monospace;letter-spacing:0}
-.status b{color:#f9f4ff;font-size:4cqw}
-.status #name{font:700 3.65cqw system-ui}
+.status{margin:0 0 1.7cqw;color:#b9b1d5;font:bold 2.85cqw ui-monospace,monospace;letter-spacing:0}
+.status b{color:#f9f4ff;font-size:3.9cqw}
+.status #name{font:700 3.55cqw system-ui;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
 .status span{display:flex;align-items:center;gap:1cqw}
-#level{min-height:10cqw;padding:1cqw 1.8cqw;border:1px solid #625a88;border-radius:2cqw;color:#ffdd6e;background:#292345;font-size:3.45cqw}
+#timer{color:#74f6d2;font-size:3.2cqw;margin-right:1.2cqw}
+#level{min-height:10cqw;padding:1cqw 1.8cqw;border:1px solid #625a88;border-radius:2cqw;color:#ffdd6e;background:#292345;font-size:3.35cqw}
+#level.daily{color:#7bf4d6;border-color:#499b90;background:#1a3142}
 #moves{color:#ffdc60}
 .machine{position:relative;background:linear-gradient(#302956,#211e3c);border:1px solid #564d83;padding:2.3cqw;border-radius:5cqw;box-shadow:0 1.6cqw #15132d,0 1.9cqw #403966,0 4cqw 9cqw #07061488}
 #screen{position:relative;overflow:hidden;border-radius:3cqw;box-shadow:0 0 0 .55cqw #100d25}
@@ -91,23 +104,32 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 .keys button small{position:absolute;top:1cqw;right:1.6cqw;font:800 2.6cqw monospace;background:#3a1032;color:#ffdbe5;padding:.3cqw 1cqw;border-radius:1.2cqw}
 .keys button:disabled{opacity:.42;filter:saturate(.35)}
 .keys button:active,.keys button.down{transform:translateY(1cqw);box-shadow:inset 0 .75cqw #ffa2ad,0 .4cqw #ad325d}
-#win{position:absolute;inset:0;z-index:2;background:#100d29f9;border-radius:5cqw;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
-#win h2{color:#73ffcf;margin:2.8cqw;font-size:7cqw;letter-spacing:-.04em}
-#score{font:600 4cqw monospace;color:#ffe485}
-#prize{display:flex;justify-content:center;gap:4cqw;font-size:10cqw}
+#win{position:absolute;inset:0;z-index:2;background:#100d29f5;border-radius:5cqw;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:4cqw}
+#win h2{color:#73ffcf;margin:2.2cqw 0 1.5cqw;font-size:6.6cqw;letter-spacing:-.04em}
+#score{font:600 3.7cqw monospace;color:#ffe485}
+#prize{display:flex;justify-content:center;gap:4cqw;font-size:9.5cqw}
 #prize div{min-width:19cqw}
-#prize small{display:block;font:600 3.4cqw system-ui}
+#prize small{display:block;font:600 3.3cqw system-ui}
 .fresh{color:#ffdf62;text-shadow:0 0 18px #ffa62d80}
 .saved{color:#cfad60}
 .missed{color:#928bb2}
-#reward{font-size:3.4cqw;color:#c6bedc;margin-top:3cqw;text-align:center;padding:0 2cqw}
-#next{margin-top:5cqw;font-weight:800;font-size:4.4cqw;border-radius:3cqw;box-shadow:0 1.1cqw #338979;background:#6af6ca;color:#101933;padding:3.5cqw 6cqw}
-#retry{margin-top:5cqw;font-size:3.9cqw;color:#d9d2fa;padding:1cqw}
+#reward{font-size:3.4cqw;color:#c6bedc;margin-top:2.4cqw;text-align:center;padding:0 2cqw}
+#reward.crown{color:#ffe168;font-weight:750}
+#skinUnlock{margin-top:3cqw;width:88%;display:flex;align-items:center;gap:3cqw;padding:2.4cqw 3cqw;background:linear-gradient(135deg,#38255f,#24204c);border:1.5px solid #ffd966;border-radius:3.5cqw;box-shadow:0 0 22px #ffd85933;text-align:left;animation:appear .45s cubic-bezier(.15,1.8,.45,1) both}
+#skinUnlock canvas{width:13cqw;height:13cqw;flex:none}
+#skinUnlock .info{flex:1;min-width:0}
+#skinUnlock .info b{display:block;color:#ffe27a;font-size:3.6cqw}
+#skinUnlock .info small{display:block;color:#d6cff0;font-size:2.9cqw;font-weight:550;margin-top:.3cqw}
+#skinUnlock .equip{background:#ffdf63;color:#2e1233;font:800 3.2cqw system-ui;padding:1.8cqw 3cqw;border-radius:2.4cqw;flex:none}
+#skinUnlock .equip.done{background:#325c5a;color:#9cfbe0}
+#next{margin-top:4cqw;font-weight:800;font-size:4.3cqw;border-radius:3cqw;box-shadow:0 1.1cqw #338979;background:#6af6ca;color:#101933;padding:3.3cqw 6cqw}
+#retry{margin-top:4cqw;font-size:3.8cqw;color:#d9d2fa;padding:1cqw}
 .actions{margin:5cqw 1cqw 0;letter-spacing:0;font:600 3.8cqw system-ui}
 .actions button{display:flex;gap:1.4cqw;align-items:center;padding:2cqw 0;color:#d3cde7}
+.actions button:disabled{opacity:.38;cursor:default}
 #reset,#hint{min-height:10cqw}
 #hint{color:#79e8cf}
-#clue{justify-content:center;min-height:14cqw;font:500 3.85cqw/1.35 system-ui;color:#bdb5da;letter-spacing:0;text-align:center;margin-top:1cqw}
+#clue{justify-content:center;min-height:14cqw;font:500 3.8cqw/1.35 system-ui;color:#bdb5da;letter-spacing:0;text-align:center;margin-top:1cqw}
 #win:not([hidden]) #prize div{animation:appear .38s cubic-bezier(.15,1.9,.45,1) both}
 #prize div:nth-child(2){animation-delay:.11s!important}
 #prize div:nth-child(3){animation-delay:.22s!important}
@@ -116,11 +138,12 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 body{padding:0}
 main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 #home,#panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 4cqw max(12px,env(safe-area-inset-bottom))}
-#home .topline{margin-bottom:2cqw}
+#home .topline{margin-bottom:1.5cqw}
 #city{margin-top:auto}
-#selects{margin:5cqw 0 4cqw}
+#selects{margin:3.5cqw 0 2.5cqw}
+#dailyBtn{margin-bottom:3cqw}
 #progress{margin-top:auto}
-#unlock{margin:2.4cqw auto 0}
+#unlock{margin:2cqw auto 0}
 #board{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
 #board header,#objectives,#board .status,.keys,.actions,#clue{position:relative;z-index:2;padding-inline:3.5cqw}
 .machine{display:contents}
@@ -144,7 +167,8 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 <div class="topline"><span id="tally"></span><button class="gear" id="options" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 7H8m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
 <canvas id="city" width="760" height="620" role="img" aria-label="Prison 888"></canvas>
 <button id="play" class="primary"></button>
-<div id="selects"><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Parcours</button><button id="wardrobe"><i class="marble"></i>Mes billes</button></div>
+<div id="selects"><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Parcours</button><button id="wardrobe"><canvas id="homeSkin" class="skin-mini" width="64" height="64"></canvas>Mes billes</button></div>
+<button id="dailyBtn"></button>
 <div id="progress"></div><div id="unlock"></div>
 </section>
 <section id="panel" hidden><div class="topline"><h2 id="heading"></h2><button class="gear" id="dismiss" aria-label="Fermer">✕</button></div><div id="content"></div></section>
@@ -154,7 +178,7 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 <button id="sound" aria-label="Couper le son"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 </header>
 <div id="objectives"></div>
-<div class="status"><button id="level" aria-label="Choisir le parcours"></button><b id="name"></b><span>GESTES <b id="moves">00</b></span></div>
+<div class="status"><button id="level" aria-label="Choisir le parcours"></button><b id="name"></b><span><b id="timer" hidden>00.0s</b>GESTES <b id="moves">00</b></span></div>
 <div class="machine">
 <div id="screen">
 <canvas id="game" width="1080" height="1038" role="img" aria-label="La bille avance dans les chiffres néon vers la sortie verte."></canvas>
@@ -164,6 +188,7 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 <section id="win" hidden aria-live="polite">
 <div id="prize"></div>
 <h2 id="message"></h2><div id="score"></div><div id="reward"></div>
+<div id="skinUnlock" hidden></div>
 <button id="next"></button><button id="retry">Refaire ce défi</button>
 </section>
 </div>
@@ -187,19 +212,21 @@ const CHAPTERS = [
   { id: 9, name: 'Double circuit', sub: 'Portails inter-étages et câblage 2×2', color: '#9c9bff' },
   { id: 10, name: 'Prison 8888', sub: 'Le grand final multi-mécaniques', color: '#ff527b' },
 ];
+
+// [name, fill, shade, starsRequired, faceType, trailType, tagline]
 const SKINS = [
-  ['Soleil', '#ffe367', '#ffad2e', 0],
-  ['Menthe', '#84ffcf', '#13bea0', 10],
-  ['Framboise', '#ffa4c3', '#fb5185', 25],
-  ['Lagune', '#86eaff', '#4184ff', 45],
-  ['Lilas', '#d4afff', '#955cfa', 70],
-  ['Mandarine', '#ffc078', '#ff6b2e', 100],
-  ['Émeraude', '#9eff9e', '#1fa866', 135],
-  ['Corail', '#ff9e8e', '#e83e5e', 170],
-  ['Saphir', '#9ec5ff', '#2e5bff', 205],
-  ['Aurore', '#fff29e', '#ff70c8', 240],
-  ['Nébuleuse', '#c6f8ff', '#8e5aff', 270],
-  ['Perle', '#fffaf6', '#fea7de', 300],
+  ['Soleil', '#ffe367', '#ffad2e', 0, 'classic', 'spark', 'Sourire classique'],
+  ['Ninja', '#84ffcf', '#13bea0', 10, 'ninja', 'mint', 'Bandeau & discrétion'],
+  ['Cool', '#ffa4c3', '#fb5185', 25, 'cool', 'pixel', 'Lunettes néon'],
+  ['Cyclope', '#86eaff', '#4184ff', 45, 'cyclops', 'bubble', 'Œil géant & antenne'],
+  ['Chaton', '#d4afff', '#955cfa', 70, 'cat', 'star', 'Oreilles & moustaches'],
+  ['Pirate', '#ffc078', '#ff6b2e', 100, 'pirate', 'fire', 'Cache-œil intrépide'],
+  ['Robot', '#9eff9e', '#1fa866', 135, 'robot', 'matrix', 'Visière LED'],
+  ['Diablotin', '#ff9e8e', '#e83e5e', 170, 'devil', 'flame', 'Cornes espiègles'],
+  ['Mage', '#9ec5ff', '#2e5bff', 205, 'wizard', 'magic', 'Chapeau étoilé'],
+  ['Aurore', '#fff29e', '#ff70c8', 240, 'aurora', 'rainbow', 'Traînée arc-en-ciel'],
+  ['Fantôme', '#c6f8ff', '#8e5aff', 270, 'ghost', 'ghost', 'Aura spectrale'],
+  ['Roi 888', '#fffaf6', '#f2b84b', 300, 'king', 'royal', 'Couronne royale'],
 ];
 
 // Headless deterministic physics engine for Prison 888 (classic 3-digit & 2x2 Tower).
@@ -696,6 +723,302 @@ function drawLogo(logoCtx) {
     });
   }
 }
+
+// Shared character renderer (radius ~9.7 centered at 0,0, facing right)
+function drawCharacter(c, skinIdx, { mood = 'idle', blink = false, t = 0, glow = true } = {}) {
+  const s = SKINS[skinIdx] || SKINS[0];
+  const [, fill, shade, , face] = s;
+  const r = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+  const d = (x, y, rad, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill(); };
+  const ln = (x1, y1, x2, y2, col, lw = 1.6) => {
+    c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+  };
+
+  // Back accessories (ears / horns / fluttering ninja tails / halo)
+  if (face === 'ninja') {
+    const wave = Math.sin(t * 14) * 1.4;
+    ln(-8, -3, -13.5, -5 + wave, '#ff4873', 2.2);
+    ln(-8, -2, -13, -1 + wave * 0.7, '#ff4873', 1.8);
+  } else if (face === 'cat') {
+    c.fillStyle = shade;
+    c.beginPath(); c.moveTo(-7.5, -4); c.lineTo(-9, -13); c.lineTo(-2, -8); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(2, -8); c.lineTo(8.5, -13); c.lineTo(7.5, -4); c.closePath(); c.fill();
+    c.fillStyle = '#ffa4d8';
+    c.beginPath(); c.moveTo(-6.5, -5.5); c.lineTo(-7.5, -10.5); c.lineTo(-3.5, -7.5); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(3.5, -7.5); c.lineTo(7, -10.5); c.lineTo(6.5, -5.5); c.closePath(); c.fill();
+  } else if (face === 'devil') {
+    c.fillStyle = '#a61c4b';
+    c.strokeStyle = '#ff6b8f';
+    c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(-6, -6); c.lineTo(-9.5, -13.5); c.lineTo(-2.2, -8.5); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(2.2, -8.5); c.lineTo(9.5, -13.5); c.lineTo(6, -6); c.closePath(); c.fill(); c.stroke();
+  } else if (face === 'cyclops') {
+    ln(0, -9, 0, -13.5, '#60bfff', 1.5);
+    d(0, -14.2, 2, '#fff59c');
+  } else if (face === 'robot') {
+    r(-1, -13.5, 2, 4.5, '#59e8aa');
+    d(0, -14.2, 1.9, Math.sin(t * 8) > 0 ? '#74ffef' : '#ff6c9a');
+  } else if (face === 'aurora') {
+    c.save();
+    c.strokeStyle = '#fff59d';
+    c.lineWidth = 1.5;
+    c.beginPath(); c.ellipse(0, -12.5, 6.2, 1.9, 0, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+
+  // Body sphere (ghost has subtle wavy bottom + translucent shimmer)
+  if (glow) {
+    c.shadowBlur = 24;
+    c.shadowColor = shade;
+  }
+  if (face === 'ghost') {
+    c.fillStyle = shade;
+    c.beginPath();
+    c.arc(0, -0.5, 9.5, Math.PI, 0);
+    c.lineTo(9.5, 7.5);
+    for (let gx = 9.5; gx >= -9.5; gx -= 4.75) {
+      c.lineTo(gx - 2.375, 9.6 + Math.sin(t * 10 + gx) * 1.1);
+      c.lineTo(gx - 4.75, 6.8);
+    }
+    c.closePath();
+    c.fill();
+    c.shadowBlur = 0;
+    c.fillStyle = fill;
+    c.beginPath();
+    c.arc(0, -1.2, 8.3, Math.PI, 0);
+    c.lineTo(8.3, 6.2);
+    c.lineTo(-8.3, 6.2);
+    c.closePath();
+    c.fill();
+  } else {
+    d(0, 0, 9.7, shade);
+    c.shadowBlur = 0;
+    d(0, -1, 8.9, fill);
+  }
+  c.shadowBlur = 0;
+
+  // Gloss highlight
+  r(-5, -7, 4.8, 1.9, '#ffffffb8');
+
+  const happy = mood === 'happy';
+  const panic = mood === 'panic';
+  const air = mood === 'air';
+
+  // Face features per character
+  if (face === 'ninja') {
+    // Headband across forehead
+    r(-9.2, -5.8, 18.4, 3.2, '#222038');
+    r(-9.2, -4.4, 18.4, 1.1, '#ff4873');
+    // Sharp determined eyes
+    for (const k of [-2.3, 4.1]) {
+      if (happy) {
+        ln(k - 1.5, -0.4, k, -2.2, '#1f1636', 1.6);
+        ln(k, -2.2, k + 1.5, -0.4, '#1f1636', 1.6);
+      } else {
+        r(k - 1.4, -2, 2.8, blink ? 0.9 : (panic ? 3.2 : 2.1), '#1f1636');
+        if (!blink) r(k - 0.5, -1.7, 1, 1, '#fff');
+      }
+    }
+    // Lower face mask
+    c.fillStyle = '#25223d';
+    c.beginPath(); c.arc(0, 1.8, 7.6, 0.15, Math.PI - 0.15); c.fill();
+  } else if (face === 'cool') {
+    // Sleek dark pixel sunglasses + neon glint
+    r(-6.8, -3.5, 6.2, 4.1, '#1d1330');
+    r(1.6, -3.5, 6.6, 4.1, '#1d1330');
+    r(-0.8, -2.4, 2.6, 1.5, '#1d1330');
+    r(-5.6, -2.6, 2.4, 1.1, '#8cf7ff');
+    r(2.8, -2.6, 2.4, 1.1, '#8cf7ff');
+    if (panic) {
+      d(1, 3.6, 2.1, '#4b1c3b');
+    } else {
+      ln(-1.5, 3.4, 3.8, 2.2, '#4b1c3b', 1.6);
+    }
+  } else if (face === 'cyclops') {
+    // Giant expressive single eye
+    d(1, -1.5, 4.7, '#ffffff');
+    const py = panic ? -0.4 : air ? -2.4 : -1.4;
+    if (blink && !panic) {
+      ln(-2.5, -1.5, 4.5, -1.5, '#1c2b59', 1.8);
+    } else {
+      d(2.1, py, panic ? 1.6 : 2.4, '#1c2b59');
+      d(2.8, py - 0.9, 0.9, '#ffffff');
+    }
+    if (happy) {
+      c.beginPath(); c.arc(1, 4.2, 2.6, 0.2, Math.PI - 0.2);
+      c.lineWidth = 1.5; c.strokeStyle = '#1c2b59'; c.stroke();
+    } else if (panic || air) {
+      d(1, 5.2, 1.7, '#1c2b59');
+    } else {
+      ln(-1, 5, 3, 5, '#1c2b59', 1.4);
+    }
+  } else if (face === 'cat') {
+    for (const k of [-2.5, 4.1]) {
+      if (happy || air) {
+        ln(k - 1.5, -1, k, -2.9, '#3e1e54', 1.6);
+        ln(k, -2.9, k + 1.5, -1, '#3e1e54', 1.6);
+      } else {
+        d(k, -1.7, blink ? 0.6 : (panic ? 2 : 1.5), '#3e1e54');
+        if (!blink) d(k + 0.4, -2.2, 0.55, '#fff');
+      }
+    }
+    // Cute cat 'w' mouth + whiskers
+    ln(-1.4, 2.2, 0.3, 3.4, '#3e1e54', 1.3);
+    ln(0.3, 3.4, 1.4, 2.2, '#3e1e54', 1.3);
+    ln(1.4, 2.2, 3.1, 3.4, '#3e1e54', 1.3);
+    ln(-8.2, 1.2, -5.2, 1.6, '#563175', 1);
+    ln(-8.2, 3.3, -5.2, 2.9, '#563175', 1);
+    ln(6.2, 1.6, 9, 1.2, '#563175', 1);
+    ln(6.2, 2.9, 9, 3.3, '#563175', 1);
+  } else if (face === 'pirate') {
+    // Diagonal eyepatch strap + patch over left eye
+    ln(-8, -6.2, 7.6, -0.8, '#23162d', 1.6);
+    d(-2.3, -2, 2.8, '#23162d');
+    // Good right eye
+    if (happy || air) {
+      ln(2.5, -1, 4.1, -2.9, '#3a1a28', 1.6);
+      ln(4.1, -2.9, 5.7, -1, '#3a1a28', 1.6);
+    } else {
+      r(3.1, -3.2, 2.3, blink ? 0.9 : (panic ? 3.8 : 2.8), '#3a1a28');
+    }
+    // Cheeky toothy grin
+    if (panic) {
+      d(1, 3.5, 2.3, '#3a1a28');
+    } else {
+      c.beginPath(); c.arc(1, 1.6, 3.4, 0.15, Math.PI - 0.25);
+      c.lineWidth = 1.6; c.strokeStyle = '#3a1a28'; c.stroke();
+      r(1.5, 3.6, 1.7, 1.4, '#fff9e6');
+    }
+  } else if (face === 'robot') {
+    // Dark LED visor bar
+    r(-6.8, -4.2, 14.8, 5, '#13262d');
+    const eyeCol = panic ? '#ff5c7c' : happy ? '#ffe866' : '#5bffea';
+    if (!blink) {
+      r(-4.5, -2.8, 3.2, 2.3, eyeCol);
+      r(2.4, -2.8, 3.2, 2.3, eyeCol);
+    } else {
+      r(-4.5, -1.8, 3.2, 0.8, eyeCol);
+      r(2.4, -1.8, 3.2, 0.8, eyeCol);
+    }
+    // Segmented digital mouth
+    for (let mx = -3; mx <= 4; mx += 2.3) r(mx, 3.3, 1.4, 1.5, '#13262d');
+  } else if (face === 'devil') {
+    // Mischievous brows + eyes
+    ln(-4.5, -4.4, -0.6, -2.8, '#461028', 1.5);
+    ln(2.4, -2.8, 6.2, -4.4, '#461028', 1.5);
+    for (const k of [-2.3, 4.1]) {
+      r(k - 1, -2.2, 2.2, blink ? 0.9 : 2.7, '#461028');
+    }
+    c.beginPath(); c.arc(1, 1.4, 3.3, 0.15, Math.PI - 0.15);
+    c.lineWidth = 1.5; c.strokeStyle = '#461028'; c.stroke();
+    // Little fang
+    r(2.4, 3.2, 1.4, 1.6, '#fff8f0');
+  } else if (face === 'wizard') {
+    // Starry eyes + blush
+    for (const k of [-2.4, 4.1]) {
+      if (happy || air) {
+        r(k - 2, -2, 4, 1.2, '#ffe866');
+        r(k - 0.6, -3.4, 1.2, 4, '#ffe866');
+      } else {
+        d(k, -1.6, blink ? 0.6 : 1.5, '#182459');
+        if (!blink) d(k + 0.5, -2.2, 0.6, '#fff7a8');
+      }
+    }
+    c.beginPath(); c.arc(1, 1.6, 2.8, 0.2, Math.PI - 0.2);
+    c.lineWidth = 1.5; c.strokeStyle = '#182459'; c.stroke();
+    // Pointed wizard hat on top
+    c.fillStyle = '#4b63d6';
+    c.strokeStyle = '#8fa8ff';
+    c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(-9.4, -6.4); c.lineTo(9.4, -6.4); c.lineTo(6.6, -8.6); c.lineTo(-6.6, -8.6); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-6, -8.2); c.lineTo(1.5, -16.8); c.lineTo(6.2, -8.2); c.closePath(); c.fill(); c.stroke();
+    r(-5.8, -8.8, 11.6, 1.7, '#ffd859');
+    d(0.6, -12, 1.3, '#fff6a6');
+  } else if (face === 'aurora') {
+    // Sparkling anime star eyes
+    for (const k of [-2.5, 4.1]) {
+      d(k, -1.6, blink ? 0.7 : 2.1, '#4f1e4c');
+      if (!blink) {
+        r(k - 1.2, -2.1, 2.4, 0.9, '#fff9c4');
+        r(k - 0.45, -2.9, 0.9, 2.4, '#fff9c4');
+      }
+    }
+    r(-6.2, 1.1, 2.8, 1.8, '#ff7ab3');
+    r(4.8, 1.1, 2.8, 1.8, '#ff7ab3');
+    c.beginPath(); c.arc(1, 1.3, happy ? 3.5 : 2.6, 0.2, Math.PI - 0.2);
+    c.lineWidth = 1.5; c.strokeStyle = '#4f1e4c'; c.stroke();
+  } else if (face === 'ghost') {
+    // Spooky-cute glowing dark hollow eyes + ooh mouth
+    for (const k of [-2.4, 4]) {
+      d(k, -1.8, panic ? 2.3 : 1.9, '#24184d');
+      d(k + 0.5, -2.4, 0.7, '#d5ffff');
+    }
+    d(0.9, 2.8, happy ? 2.2 : 1.7, '#24184d');
+  } else if (face === 'king') {
+    // Regal smiling face + golden 3-point crown on top!
+    for (const k of [-2.4, 4.1]) {
+      if (happy || air) {
+        ln(k - 1.6, -1, k, -3, '#4c2640', 1.65);
+        ln(k, -3, k + 1.6, -1, '#4c2640', 1.65);
+      } else {
+        d(k, -1.7, blink ? 0.6 : 1.55, '#4c2640');
+        if (!blink) d(k + 0.5, -2.2, 0.55, '#fff');
+      }
+    }
+    r(-6, 1.2, 2.8, 1.7, '#ffa0b8');
+    r(4.8, 1.2, 2.8, 1.7, '#ffa0b8');
+    c.beginPath(); c.arc(1, 1.3, 3.1, 0.18, Math.PI - 0.18);
+    c.lineWidth = 1.55; c.strokeStyle = '#4c2640'; c.stroke();
+    // Golden crown with ruby gem
+    c.fillStyle = '#ffd84d';
+    c.beginPath();
+    c.moveTo(-6.2, -7.2);
+    c.lineTo(-6.8, -14.2);
+    c.lineTo(-2.5, -10.8);
+    c.lineTo(0.2, -15.4);
+    c.lineTo(2.9, -10.8);
+    c.lineTo(6.8, -14.2);
+    c.lineTo(6.2, -7.2);
+    c.closePath();
+    c.fill();
+    r(-6.2, -8.4, 12.4, 1.8, '#e39e25');
+    d(0.2, -10.2, 1.3, '#ff3b73');
+  } else {
+    // Classic Soleil
+    for (const k of [-2.5, 4]) {
+      if (happy || air) {
+        ln(k - 1.6, -1, k, -3, '#48203b', 1.65);
+        ln(k, -3, k + 1.6, -1, '#48203b', 1.65);
+      } else {
+        r(k - 1, -3, 2.4, blink ? 1 : panic ? 4 : 3, '#42214a');
+      }
+    }
+    if (panic || air) {
+      d(1, 3, 2.4, '#53223d');
+    } else {
+      c.beginPath();
+      c.arc(1, 1, happy ? 3.5 : 2.5, 0.2, Math.PI - 0.2);
+      c.lineWidth = 1.5;
+      c.strokeStyle = '#502140';
+      c.stroke();
+    }
+    if (happy) { r(-6, 1, 3, 2, '#ff9371'); r(5, 1, 2, 2, '#ff9371'); }
+  }
+}
+
+// Render a crisp miniature character portrait onto any <canvas> (for Mes billes & unlock popup)
+function renderSkinIcon(canvas, skinIdx, mood = 'idle') {
+  const c = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  c.clearRect(0, 0, w, h);
+  c.save();
+  c.translate(w / 2, h * 0.58);
+  const sc = Math.min(w, h) / 31;
+  c.scale(sc, sc);
+  drawCharacter(c, skinIdx, { mood, blink: false, t: 0.4, glow: false });
+  c.restore();
+}
 function createRenderer(ctx, rnd) {
   const sky = document.createElement('canvas');
   sky.width = 1080;
@@ -1001,40 +1324,59 @@ function createRenderer(ctx, rnd) {
     ctx.restore();
   }
 
+  function drawTrail(trail, skin, g, t) {
+    const style = SKINS[skin]?.[5] || 'spark';
+    const baseFill = SKINS[skin]?.[1] || '#ffe367';
+    const baseShade = SKINS[skin]?.[2] || '#ffad2e';
+    for (let i = 0; i < trail.length; i++) {
+      const [tx, ty] = trail[i];
+      const frac = (i + 1) / trail.length;
+      const rad = i * 0.72;
+      ctx.save();
+      ctx.globalAlpha = frac * 0.55;
+      if (style === 'pixel' || style === 'matrix') {
+        const sz = Math.max(2, rad * 1.35);
+        rect(tx - sz / 2, ty - sz / 2, sz, style === 'matrix' ? sz * 1.4 : sz, style === 'matrix' ? '#5dff9e' : baseFill);
+      } else if (style === 'bubble') {
+        ctx.strokeStyle = '#9cf5ff';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(tx, ty, Math.max(1.5, rad * 0.9), 0, Math.PI * 2); ctx.stroke();
+      } else if (style === 'star' || style === 'magic' || style === 'royal') {
+        const col = style === 'royal' ? (i % 2 ? '#ffe56b' : '#74f6ff') : (style === 'magic' ? (i % 2 ? '#8cb8ff' : '#ffe56b') : '#ebbfff');
+        const sz = Math.max(1.5, rad * 0.85);
+        rect(tx - sz, ty - 0.8, sz * 2, 1.6, col);
+        rect(tx - 0.8, ty - sz, 1.6, sz * 2, col);
+      } else if (style === 'rainbow') {
+        const hue = (t * 220 + i * 36) % 360;
+        disk(tx, ty, rad * 0.95, `hsl(${hue},95%,68%)`);
+      } else if (style === 'mint') {
+        line(tx - rad, ty - rad * 0.4, tx + rad, ty + rad * 0.4, '#6bffd6', 2);
+      } else if (style === 'fire' || style === 'flame') {
+        disk(tx, ty + (1 - frac) * 2, rad * 0.9, i % 2 ? '#ff6a38' : '#ffd159');
+      } else if (style === 'ghost') {
+        disk(tx, ty, rad * 1.05, '#c8f8ff');
+      } else {
+        disk(tx, ty, rad, g < 0 ? '#69e7ff' : baseShade);
+      }
+      ctx.restore();
+    }
+  }
+
   function drawBall(state, trail, skin, t) {
     const { x, y, vy, g, dir } = state.ball;
-    for (let i = 0; i < trail.length; i++) disk(...trail[i], i * 0.74, g < 0 ? '#69e7ff37' : '#ffb64337');
+    drawTrail(trail, skin, g, t);
     trail.push([x, y]);
-    if (trail.length > 9) trail.shift();
-    const panic = vy * g > 260, air = vy * g < -120, happy = state.got && !panic;
+    if (trail.length > 10) trail.shift();
+    const panic = vy * g > 250;
+    const air = vy * g < -115;
+    const happy = state.got && !panic;
+    const mood = panic ? 'panic' : air ? 'air' : happy ? 'happy' : 'idle';
+    const blink = t % 3.2 < 0.1;
     ctx.save();
     ctx.translate(x, y);
-    const squash = Math.min(0.14, Math.abs(vy) / 2850);
+    const squash = Math.min(0.18, Math.abs(vy) / 2300);
     ctx.scale(dir * (1 - squash), g * (1 + squash));
-    ctx.shadowBlur = 28;
-    ctx.shadowColor = SKINS[skin][2];
-    disk(0, 0, 9.7, SKINS[skin][2]);
-    ctx.shadowBlur = 0;
-    disk(0, -1, 8.9, SKINS[skin][1]);
-    rect(-5, -7, 5, 2, '#fff9c6');
-    for (const k of [-2.5, 4]) {
-      if (happy || air) {
-        line(k - 1.6, -1, k, -3, '#48203b', 1.65);
-        line(k, -3, k + 1.6, -1, '#48203b', 1.65);
-      } else {
-        rect(k - 1, -3, 2.4, t % 3.2 < 0.1 ? 1 : panic ? 4 : 3, '#42214a');
-      }
-    }
-    if (panic || air) {
-      disk(1, 3, 2.4, '#53223d');
-    } else {
-      ctx.beginPath();
-      ctx.arc(1, 1, happy ? 3.5 : 2.5, 0.2, Math.PI - 0.2);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#502140';
-      ctx.stroke();
-    }
-    if (happy) { rect(-6, 1, 3, 2, '#ff9371'); rect(5, 1, 2, 2, '#ff9371'); }
+    drawCharacter(ctx, skin, { mood, blink, t, glow: true });
     ctx.restore();
   }
 
@@ -1078,7 +1420,7 @@ function createRenderer(ctx, rnd) {
     ctx.fillText('SORTIE', ex, exit.y + 27);
   }
 
-  function draw({ state, hand, specks, trail, skin, playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
+  function draw({ state, hand, specks, rings = [], trail, skin, shake = 0, nightMode = false, playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
     const { L } = state;
     const { W, H, xs, exit, exitDigit, count } = layoutMetrics(L);
     const openBottom = new Set(L.openBottom ?? (L.layout === 'tower' ? [1, exit.top ? -1 : exitDigit] : [exit.top ? -1 : exitDigit]));
@@ -1104,7 +1446,9 @@ function createRenderer(ctx, rnd) {
     ctx.globalAlpha = 1;
 
     ctx.save();
-    ctx.translate(playX, playY);
+    const sxOff = shake > 0.1 ? (Math.sin(t * 97) * shake) : 0;
+    const syOff = shake > 0.1 ? (Math.cos(t * 113) * shake) : 0;
+    ctx.translate(playX + sxOff, playY + syOff);
     ctx.drawImage(sky, -playX, H - 346, viewW, 346);
 
     // Subtle tower shaft frame & mid-floor beam on 2x2 Tower levels
@@ -1225,11 +1569,37 @@ function createRenderer(ctx, rnd) {
       ctx.fillText('Nouvel essai !', 180, H / 2 - 2);
     }
     if (!state.won) drawBall(state, trail, skin, t);
+    // Expanding neon shockwave rings
+    for (const rg of rings) {
+      const p = 1 - rg.l / rg.maxL;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (1 - p) * 0.85);
+      ctx.strokeStyle = rg.c;
+      ctx.lineWidth = Math.max(1, 3 * (1 - p));
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r + (rg.maxR - rg.r) * p, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     for (const p of specks) {
       ctx.globalAlpha = Math.min(1, p.l * 5);
-      rect(p.x, p.y, 3, 3, p.c);
+      rect(p.x, p.y, p.sz || 3, p.sz || 3, p.c);
     }
     ctx.globalAlpha = 1;
+    // Optional Daily Challenge "Mode Nuit" neon spotlight around the ball
+    if (nightMode && !state.won) {
+      const bx = state.ball.x, by = state.ball.y;
+      const ng = ctx.createRadialGradient(bx, by, 34, bx, by, 128);
+      ng.addColorStop(0, 'rgba(9,6,23,0)');
+      ng.addColorStop(0.65, 'rgba(9,6,23,0.42)');
+      ng.addColorStop(1, 'rgba(9,6,23,0.88)');
+      rect(-playX, -playY, viewW, viewH, ng);
+      // Keep exit softly visible through the dark
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      drawExit(exit, H, W, t);
+      ctx.restore();
+    }
     ctx.restore();
   }
 
@@ -1340,13 +1710,8 @@ function createHeroRenderer(artCtx, rnd) {
     const hop = Math.abs(Math.sin(t * 2.35)), x = 10 + Math.sin(t * 1.175) * 43;
     c.translate(x, -25 - 29 * hop);
     c.rotate(0.1 * Math.sin(t * 4));
-    c.shadowColor = shade; c.shadowBlur = 20;
-    ball(0, 0, 27, shade); c.shadowBlur = 0; ball(0, -3, 25, fill);
-    r(-13, -21, 13, 4, '#fff7dd'); r(-17, -17, 5, 4, '#fff7dd');
-    for (const j of [-7, 9]) r(j, -7, 5, t % 4.5 < 0.12 ? 2 : 10, '#31173b');
-    r(-13, 5, 7, 4, '#ff8974'); r(13, 5, 7, 4, '#ff8974');
-    c.lineWidth = 3.5; c.strokeStyle = '#301535';
-    c.beginPath(); c.arc(3, 5, 7, 0.16, 3); c.stroke();
+    c.scale(2.7, 2.7);
+    drawCharacter(c, skin, { mood: hop > 0.65 ? 'happy' : 'idle', blink: t % 4.5 < 0.12, t, glow: true });
     c.restore();
     for (const [sx, sy, a] of [[44, 104, 6], [330, 53, 4], [322, 247, 7], [66, 233, 4]]) {
       const b = a + Math.sin(t * 4 + sx) * 1.5;
@@ -1374,16 +1739,53 @@ drawLogo($('#logo').getContext('2d'));
 const TOTAL = LEVELS.length;
 const MAX_STARS = TOTAL * 3;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
 
-let best = [], collected = [];
-let view = 'home', returnTo = 'home', skin = 0, haptic = false, resume = 0, on = true, local = true;
+const DAILY_MODS = [
+  { id: 'night', name: 'Mode Nuit', desc: 'Un halo lumineux suit la bille dans l’obscurité.' },
+  { id: 'nohint', name: 'Instinct pur', desc: 'Indice verrouillé : résous les 3 niveaux sans aide !' },
+  { id: 'crystal', name: 'Chasseur de cristal', desc: 'Attrape le cristal avant de sortir pour valider !' },
+  { id: 'par', name: 'Par strict', desc: 'Termine dans la limite de gestes max pour valider !' },
+];
+
+let best = [], collected = [], perfect = [], bestTime = [];
+let view = 'home', returnTo = 'home', skin = 0, haptic = false, timerOn = false, resume = 0, on = true, local = true;
 let mapChapter = 0;
+let dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
+let dailyStage = null; // null = normal mode, 0..2 = playing Daily Challenge stage
 
-// Load save (with seamless migration from v1 15-level save)
+function dateKey(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function getDailyPlan() {
+  const key = dateKey(0);
+  const seed = parseInt(key.replace(/-/g, ''), 10) * 31 + 888;
+  const r = createRng(seed);
+  const stages = [
+    Math.floor(r() * 30),
+    30 + Math.floor(r() * 30),
+    60 + Math.floor(r() * 40),
+  ];
+  const mod = DAILY_MODS[Math.floor(r() * DAILY_MODS.length)];
+  if (dailySave.date !== key) {
+    dailySave.date = key;
+    dailySave.done = [false, false, false];
+  }
+  return { key, stages, mod };
+}
+
+// Load save (with seamless migration from v1 15-level save & v2 2-array save)
 try {
   const v2 = localStorage.getItem('prison888.v2');
   if (v2) {
-    [best, collected] = JSON.parse(v2);
+    const parsed = JSON.parse(v2);
+    best = parsed[0] || [];
+    collected = parsed[1] || [];
+    perfect = parsed[2] || [];
+    bestTime = parsed[3] || [];
   } else {
     const v1 = localStorage.getItem('prison888.detours1');
     if (v1) {
@@ -1405,16 +1807,27 @@ try {
   const p = JSON.parse(localStorage.getItem('prison888.mobile') || '{}');
   if (Number.isInteger(p.skin) && SKINS[p.skin]?.[3] <= totalStars()) skin = p.skin;
   haptic = !!p.haptic;
+  timerOn = !!p.timerOn;
   on = p.on !== false;
   if (Number.isInteger(p.resume) && LEVELS[p.resume]) resume = p.resume;
+  const ds = JSON.parse(localStorage.getItem('prison888.daily') || 'null');
+  if (ds && typeof ds === 'object') {
+    dailySave = {
+      date: ds.date || '',
+      done: Array.isArray(ds.done) ? ds.done.slice(0, 3) : [false, false, false],
+      streak: Number.isInteger(ds.streak) ? ds.streak : 0,
+      lastCompleted: ds.lastCompleted || '',
+    };
+  }
 } catch {
   local = false;
 }
 
 function save() {
   try {
-    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, skin, resume }));
-    localStorage.setItem('prison888.v2', JSON.stringify([best, collected]));
+    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume }));
+    localStorage.setItem('prison888.v2', JSON.stringify([best, collected, perfect, bestTime]));
+    localStorage.setItem('prison888.daily', JSON.stringify(dailySave));
   } catch {
     local = false;
   }
@@ -1443,6 +1856,13 @@ function tone(f, d = 0.08, delay = 0, kind = 'sine') {
   o.stop(t + d);
 }
 
+let combo = 0;
+function comboTone(baseBoost = 0, kind = 'sine', d = 0.14) {
+  const idx = Math.min(PENTA.length - 1, combo + baseBoost);
+  tone(PENTA[idx], d, 0, kind);
+  combo = Math.min(PENTA.length - 1, combo + 1);
+}
+
 function buzz(ms) { if (haptic && navigator.vibrate) navigator.vibrate(ms); }
 
 function starsFor(i) {
@@ -1460,6 +1880,12 @@ function totalStars() {
   return n;
 }
 
+function totalCrowns() {
+  let n = 0;
+  for (let i = 0; i < TOTAL; i++) if (perfect[i]) n++;
+  return n;
+}
+
 function chapterStars(ch) {
   let n = 0;
   const from = ch * 10, to = Math.min(TOTAL, from + 10);
@@ -1470,6 +1896,8 @@ function chapterStars(ch) {
 function selectSkin() {
   document.documentElement.style.setProperty('--orb', SKINS[skin][1]);
   document.documentElement.style.setProperty('--shade', SKINS[skin][2]);
+  const hc = $('#homeSkin');
+  if (hc) renderSkinIcon(hc, skin, 'happy');
 }
 
 function soundIcon() {
@@ -1478,7 +1906,8 @@ function soundIcon() {
 }
 
 let level = 0, state = null, hand = null, hintStage = 0;
-let specks = [], trail = [];
+let specks = [], rings = [], trail = [];
+let shake = 0, hitstop = 0, runMs = 0;
 
 const INTRO_RULES = {
   0: 'Touche un chiffre pour ajouter 1. La bille roule vers la sortie verte.',
@@ -1498,10 +1927,34 @@ const INTRO_RULES = {
 let playX = 0, playY = 0, viewW = 360, viewH = 346;
 let last = 0, acc = 0, heroTime = 0;
 
-function burst(x, y, c, n) {
+function burst(x, y, c, n, speed = 100) {
   for (let j = 0; j < n; j++) {
-    const a = rnd() * Math.PI * 2, v = 25 + 100 * rnd();
-    specks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, c, l: 0.28 + rnd() * 0.35 });
+    const a = rnd() * Math.PI * 2, v = 25 + speed * rnd();
+    specks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 45, c, l: 0.3 + rnd() * 0.4, sz: 2.5 + rnd() * 2 });
+  }
+}
+
+function ring(x, y, maxR, c, maxL = 0.28) {
+  if (reduced) return;
+  rings.push({ x, y, r: 6, maxR, c, l: maxL, maxL });
+}
+
+function addShake(amount) {
+  if (!reduced) shake = Math.max(shake, amount);
+}
+
+function addHitstop(sec) {
+  if (!reduced) hitstop = Math.max(hitstop, sec);
+}
+
+function fireworks(H) {
+  if (reduced) return;
+  const cols = ['#ff6687', '#74f6d2', '#ffe168', '#c58bff', '#5be7ff'];
+  for (let k = 0; k < 4; k++) {
+    const fx = 65 + rnd() * 230, fy = 60 + rnd() * (H * 0.55);
+    const col = cols[k % cols.length];
+    burst(fx, fy, col, 24, 145);
+    ring(fx, fy, 42, col, 0.42);
   }
 }
 
@@ -1601,13 +2054,41 @@ function mountHandles() {
   });
 }
 
+function activeDailyMod() {
+  return dailyStage != null ? getDailyPlan().mod : null;
+}
+
 function updateHud() {
   const L = state.L;
-  $('#level').textContent = (level + 1) + '/' + TOTAL + ' ▾';
+  const mod = activeDailyMod();
+  const lvlBtn = $('#level');
+  if (dailyStage != null) {
+    lvlBtn.textContent = '⚡ ' + (dailyStage + 1) + '/3 ▾';
+    lvlBtn.classList.add('daily');
+    lvlBtn.setAttribute('aria-label', 'Retour au Défi du jour');
+  } else {
+    lvlBtn.textContent = (level + 1) + '/' + TOTAL + ' ▾';
+    lvlBtn.classList.remove('daily');
+    lvlBtn.setAttribute('aria-label', 'Choisir le parcours');
+  }
   $('#name').textContent = L.name;
   $('#moves').textContent = String(state.moves).padStart(2, '0');
-  $('#clue').textContent = hintStage === 2 ? L.help : hintStage === 1 ? (L.tip || L.help) : (INTRO_RULES[level] || '');
-  $('#hint').lastChild.textContent = hintStage === 0 ? 'Indice' : hintStage === 1 ? 'Solution' : 'Masquer';
+  const tEl = $('#timer');
+  tEl.hidden = !timerOn;
+  if (timerOn) tEl.textContent = (runMs / 1000).toFixed(1) + 's';
+
+  const hintLocked = mod?.id === 'nohint';
+  $('#hint').disabled = hintLocked;
+  if (hintLocked) hintStage = 0;
+  $('#clue').textContent = hintStage === 2
+    ? L.help
+    : hintStage === 1
+      ? (L.tip || L.help)
+      : mod
+        ? ('⚡ Défi du jour · ' + mod.name + ' — ' + mod.desc)
+        : (INTRO_RULES[level] || '');
+  $('#hint').lastChild.textContent = hintLocked ? 'Sans aide' : hintStage === 0 ? 'Indice' : hintStage === 1 ? 'Solution' : 'Masquer';
+
   $('#objectives').innerHTML = ['Sortie', 'Cristal', L.par + (L.par === 1 ? ' geste max' : ' gestes max')].map((s, i) => {
     const done = starsFor(level)[i];
     const live = [state.won, state.got, state.moves <= L.par][i];
@@ -1633,52 +2114,81 @@ function updateHud() {
 
 function handleEvent(ev, a, b, c) {
   const L = state.L;
-  const { W, xs, exit } = layoutMetrics(L);
+  const { W, xs } = layoutMetrics(L);
   if (ev === 'change') {
     buzz(9);
-    tone(300 + state.digits[a] * 34 + a * 66, 0.115, 0, 'triangle');
-    burst(xs[a] + W / 2, L.m[a] + L.h[a], '#ff87a6', 7);
+    tone(PENTA[(state.digits[a] + a) % PENTA.length] * 0.75, 0.11, 0, 'triangle');
+    const cx = xs[a] + W / 2, cy = L.m[a] + L.h[a];
+    burst(cx, cy, '#ff87a6', 8);
+    ring(cx, L.m[a], 36, '#ff87a6', 0.22);
     updateHud();
   } else if (ev === 'blocked') {
     tone(140, 0.08, 0, 'square');
+    addShake(2.2);
   } else if (ev === 'launchWait') {
     $('#clue').textContent = 'Attends que la bille soit sur la plaque orange.';
   } else if (ev === 'launch') {
-    burst(state.ball.x, state.ball.y, '#ffb757', 17);
-    tone(460); tone(880, 0.2, 0.05);
+    buzz(16);
+    burst(state.ball.x, state.ball.y, '#ffb757', 20, 125);
+    ring(state.ball.x, state.ball.y, 38, '#ffb757', 0.28);
+    addShake(4.8);
+    addHitstop(0.042);
+    comboTone(1, 'triangle', 0.18);
+    tone(880, 0.18, 0.05);
     updateHud();
   } else if (ev === 'tune') {
-    tone(b < 0 ? 740 : 410, 0.13);
+    tone(b < 0 ? 740 : 410, 0.12);
     updateHud();
   } else if (ev === 'spring') {
-    burst(state.ball.x, state.ball.y + 8 * state.ball.g, '#ffde72', 14);
-    tone(460, 0.16); tone(780, 0.19, 0.05);
+    buzz(12);
+    burst(state.ball.x, state.ball.y + 8 * state.ball.g, '#ffde72', 16, 115);
+    ring(state.ball.x, state.ball.y, 32, '#ffde72', 0.25);
+    addShake(3);
+    comboTone(0, 'sine', 0.16);
+    tone(PENTA[Math.min(PENTA.length - 1, combo + 1)], 0.16, 0.05);
   } else if (ev === 'bounce') {
-    tone(190, 0.095);
+    tone(190, 0.085);
     burst(state.ball.x, state.ball.y + 9 * state.ball.g, '#ffde72', 5);
   } else if (ev === 'turn') {
-    tone(580, 0.1); tone(420, 0.1, 0.04);
+    buzz(10);
+    comboTone(0, 'triangle', 0.12);
     burst(a, b, '#ffbe55', 14);
+    ring(a, b, 28, '#ffbe55', 0.24);
   } else if (ev === 'grav') {
+    buzz(14);
     tone(c < 0 ? 640 : 380, 0.14); tone(c < 0 ? 960 : 260, 0.18, 0.05);
-    burst(a, b, '#5be7ff', 18);
+    burst(a, b, '#5be7ff', 20, 120);
+    ring(a, b, 36, '#5be7ff', 0.3);
+    addShake(2.6);
   } else if (ev === 'warp') {
+    buzz(18);
     burst(a, b, '#c781ff', 18);
-    burst(c, state.ball.y, '#ba74ff', 18);
-    tone(520, 0.18); tone(1080, 0.15, 0.08);
+    ring(a, b, 34, '#c781ff', 0.28);
+    burst(c, state.ball.y, '#ba74ff', 20);
+    ring(c, state.ball.y, 38, '#e3a6ff', 0.3);
+    addShake(3.2);
+    addHitstop(0.045);
+    comboTone(2, 'sine', 0.18);
+    tone(1174.66, 0.16, 0.07);
     trail = [];
   } else if (ev === 'star') {
-    buzz(22);
-    burst(...L.star, '#ffe352', 24);
-    tone(880, 0.15); tone(1320, 0.21, 0.08);
+    buzz(24);
+    burst(...L.star, '#ffe352', 26, 130);
+    ring(L.star[0], L.star[1], 42, '#74f6ff', 0.34);
+    addShake(3);
+    addHitstop(0.045);
+    tone(880, 0.15); tone(1318.5, 0.22, 0.07);
     updateHud();
   } else if (ev === 'win') {
     finish();
   } else if (ev === 'fall') {
-    tone(123, 0.4);
-    burst(state.ball.x, a ? 14 : layoutMetrics(L).H - 14, '#ff7090', 14);
+    combo = 0;
+    buzz(30);
+    addShake(6.5);
+    tone(123, 0.38);
+    burst(state.ball.x, a ? 14 : layoutMetrics(L).H - 14, '#ff7090', 18, 125);
   } else if (ev === 'restart') {
-    start(level, true);
+    start(level, true, dailyStage);
   }
 }
 
@@ -1695,51 +2205,161 @@ function triggerBridge(i, dir = 0) {
   tuneBridge(state, i, dir, handleEvent);
 }
 
-function start(i, again = false) {
+function start(i, again = false, dailyIdx = null) {
+  dailyStage = dailyIdx;
   level = i;
-  resume = i;
-  mapChapter = Math.floor(i / 10);
+  if (dailyStage == null) {
+    resume = i;
+    mapChapter = Math.floor(i / 10);
+  }
   state = createState(LEVELS[i]);
   if (!again) hintStage = 0;
+  combo = 0;
+  shake = 0;
+  hitstop = 0;
+  runMs = 0;
   trail = [];
   specks = [];
+  rings = [];
   buildControls(state.L);
   mountHandles();
   $('#win').hidden = true;
+  $('#skinUnlock').hidden = true;
   switchScreen('game');
   save();
   updateHud();
 }
 
+function renderUnlockCard(unlockedIdx) {
+  const box = $('#skinUnlock');
+  if (unlockedIdx == null) { box.hidden = true; return; }
+  const s = SKINS[unlockedIdx];
+  box.hidden = false;
+  box.innerHTML = '<canvas width="88" height="88"></canvas>' +
+    '<div class="info"><b>Bille ' + s[0] + ' débloquée !</b><small>' + s[6] + '</small></div>' +
+    '<button class="equip" type="button">' + (skin === unlockedIdx ? 'Équipée ✓' : 'Équiper') + '</button>';
+  renderSkinIcon(box.querySelector('canvas'), unlockedIdx, 'happy');
+  const eq = box.querySelector('.equip');
+  if (skin === unlockedIdx) eq.classList.add('done');
+  eq.onclick = () => {
+    skin = unlockedIdx;
+    selectSkin();
+    save();
+    tone(784, 0.14);
+    tone(1046.5, 0.18, 0.06);
+    eq.textContent = 'Équipée ✓';
+    eq.classList.add('done');
+  };
+}
+
 function finish() {
   const L = state.L;
+  const { H, exit } = layoutMetrics(L);
   const before = totalStars();
+  const run = [true, state.got, state.moves <= L.par];
+  const isPerfectRun = run.every(Boolean);
+
   best[level] = Math.min(best[level] ?? Infinity, state.moves);
   if (state.got) collected[level] = true;
-  const remaining = LEVELS.findIndex((_, i) => best[i] == null);
-  resume = level < TOTAL - 1 && best[level + 1] == null ? level + 1 : remaining >= 0 ? remaining : level;
+  if (isPerfectRun) perfect[level] = true;
+
+  let newTimeRecord = false;
+  const elapsed = Math.max(100, Math.round(runMs));
+  if (bestTime[level] == null || elapsed < bestTime[level]) {
+    newTimeRecord = bestTime[level] != null;
+    bestTime[level] = elapsed;
+  }
+
+  // Daily Challenge validation
+  let dailyNote = '';
+  let dailyClearedAll = false;
+  if (dailyStage != null) {
+    const plan = getDailyPlan();
+    const ok = plan.mod.id === 'crystal' ? state.got : plan.mod.id === 'par' ? state.moves <= L.par : true;
+    if (ok) {
+      dailySave.done[dailyStage] = true;
+      if (dailySave.done.every(Boolean) && dailySave.lastCompleted !== plan.key) {
+        dailySave.streak = dailySave.lastCompleted === dateKey(-1) ? dailySave.streak + 1 : 1;
+        dailySave.lastCompleted = plan.key;
+        dailyClearedAll = true;
+      }
+      dailyNote = dailyClearedAll
+        ? ('🔥 Défi du jour 3/3 réussi ! Série : ' + dailySave.streak + (dailySave.streak > 1 ? ' jours' : ' jour') + ' !')
+        : ('⚡ Étape ' + (dailyStage + 1) + '/3 validée (' + plan.mod.name + ') !');
+    } else {
+      dailyNote = '⚠️ Condition « ' + plan.mod.name + ' » non remplie pour le Défi du jour.';
+    }
+  } else {
+    const remaining = LEVELS.findIndex((_, i) => best[i] == null);
+    resume = level < TOTAL - 1 && best[level + 1] == null ? level + 1 : remaining >= 0 ? remaining : level;
+  }
+
   save();
   buzz([24, 55, 40]);
   updateHud();
-  const { exit } = layoutMetrics(L);
-  burst(exit.x, exit.top ? 28 : exit.y + 4, '#70ffe1', 45);
-  [523, 659, 784, 1046].forEach((n, j) => tone(n, 0.33, j * 0.085));
+  burst(exit.x, exit.top ? 28 : exit.y + 4, '#70ffe1', 45, 135);
+  ring(exit.x, exit.top ? 28 : exit.y + 4, 54, '#70ffe1', 0.42);
+
+  const chapterEnd = dailyStage == null && ((level + 1) % 10 === 0);
+  const grandFinale = dailyStage == null && level === TOTAL - 1;
+  if (grandFinale || chapterEnd || dailyClearedAll) {
+    fireworks(H);
+    [523, 659, 784, 1046, 1318].forEach((n, j) => tone(n, 0.36, j * 0.08));
+  } else {
+    [523, 659, 784, 1046].forEach((n, j) => tone(n, 0.33, j * 0.085));
+  }
+
   const nowStars = totalStars();
-  $('#message').textContent = nowStars === MAX_STARS ? 'Les ' + MAX_STARS + ' étoiles !' : state.warped ? 'Raccourci réussi !' : 'Bille libérée !';
-  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + ' · ★ ' + nowStars + '/' + MAX_STARS;
-  const run = [true, state.got, state.moves <= L.par];
+  const ch = CHAPTERS[Math.floor(level / 10)];
+  $('#message').textContent = grandFinale
+    ? 'PRISON 8888 VAINCUE !'
+    : dailyClearedAll
+      ? 'Défi du jour réussi !'
+      : chapterEnd
+        ? 'Chapitre ' + ch.id + ' terminé !'
+        : nowStars === MAX_STARS
+          ? 'Les ' + MAX_STARS + ' étoiles !'
+          : state.warped
+            ? 'Raccourci réussi !'
+            : 'Bille libérée !';
+
+  const timeStr = timerOn ? (' · ' + (elapsed / 1000).toFixed(1) + 's' + (newTimeRecord ? ' ⚡' : '')) : '';
+  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + timeStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
+
   $('#prize').innerHTML = starsFor(level).map((earned, i) =>
     '<div class="' + (run[i] ? 'fresh' : earned ? 'saved' : 'missed') + '">' + (earned ? '★' : '☆') +
     '<small>' + ['Sortie', 'Cristal', '≤ ' + L.par + (L.par === 1 ? ' geste' : ' gestes')][i] + '</small></div>'
   ).join('');
-  $('#reward').textContent = run.every(Boolean)
-    ? 'Trois étoiles en une fois !'
+
+  const rew = $('#reward');
+  rew.classList.toggle('crown', isPerfectRun && !dailyNote);
+  rew.textContent = dailyNote || (isPerfectRun
+    ? '♛ Coup parfait ! 3 étoiles en une fois !'
     : starsFor(level).every(Boolean)
       ? 'Trois étoiles cumulées !'
-      : 'Les étoiles restent acquises entre les essais.';
-  const unlocked = SKINS.find(s => s[3] > before && s[3] <= nowStars);
-  if (unlocked) $('#reward').textContent = 'Bille ' + unlocked[0] + ' débloquée dans « Mes billes » !';
-  $('#next').textContent = level === TOTAL - 1 ? 'Voir les parcours' : 'Défi suivant →';
+      : 'Les étoiles restent acquises entre les essais.');
+
+  let unlockedIdx = null;
+  for (let i = SKINS.length - 1; i >= 0; i--) {
+    if (SKINS[i][3] > before && SKINS[i][3] <= nowStars) { unlockedIdx = i; break; }
+  }
+  renderUnlockCard(unlockedIdx);
+
+  if (dailyStage != null) {
+    $('#next').textContent = dailyStage < 2 ? 'Étape suivante (' + (dailyStage + 2) + '/3) →' : 'Voir le Défi du jour';
+  } else {
+    $('#next').textContent = level === TOTAL - 1 ? 'Voir les parcours' : 'Défi suivant →';
+  }
+}
+
+function updateDailyButton() {
+  const plan = getDailyPlan();
+  const doneCount = dailySave.done.filter(Boolean).length;
+  const btn = $('#dailyBtn');
+  btn.classList.toggle('done', doneCount === 3);
+  btn.innerHTML = '<div><b>⚡ Défi du jour · ' + plan.mod.name + '</b><small>' +
+    (doneCount === 3 ? 'Terminé aujourd’hui ! Reviens demain' : doneCount + '/3 étapes · 3 niveaux tirés au sort') +
+    '</small></div><span class="streak">🔥 ' + dailySave.streak + '</span>';
 }
 
 function switchScreen(to) {
@@ -1751,10 +2371,12 @@ function switchScreen(to) {
   $('#panel').hidden = to === 'home' || to === 'game';
   if (to === 'game') fitCanvas();
   if (to === 'home') {
+    dailyStage = null;
     const n = totalStars();
+    const crowns = totalCrowns();
     const next = SKINS.find(s => s[3] > n);
     const wonCount = best.filter(v => v != null).length;
-    $('#tally').textContent = '★ ' + n + ' / ' + MAX_STARS;
+    $('#tally').textContent = '★ ' + n + ' / ' + MAX_STARS + (crowns ? ' · ♛ ' + crowns : '');
     $('#play').innerHTML = '<span>' + (!wonCount && !resume ? 'Jouer' : wonCount === TOTAL ? 'Rejouer' : 'Continuer') +
       '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + '</small></span>';
     $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
@@ -1763,8 +2385,10 @@ function switchScreen(to) {
       return '<i class="' + (s === 30 ? 'gold' : any ? 'yes' : '') + '"></i>';
     }).join('');
     $('#unlock').textContent = local
-      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · Bille ' + next[0] + ' à ' + next[3] + ' ★' : ' · Toutes les billes débloquées !')
+      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · ' + next[0] + ' à ' + next[3] + ' ★' : ' · Les 12 billes débloquées !')
       : 'Sauvegarde locale indisponible';
+    updateDailyButton();
+    selectSkin();
     heroRenderer.hero(1.5, skin, reduced);
   }
 }
@@ -1816,26 +2440,59 @@ function panel(to) {
     for (let i = from; i < toIdx; i++) {
       const b = document.createElement('button');
       b.className = 'route' + (i === resume ? ' current' : '');
-      b.innerHTML = String(i + 1).padStart(2, '0') + '<small>' + starsFor(i).map(v => v ? '<em>★</em>' : '☆').join('') + '</small>';
-      b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name + ' ' + starsFor(i).filter(Boolean).length + ' étoiles');
+      b.innerHTML = (perfect[i] ? '<i class="crown" title="Parfait (3★ en un coup)">♛</i>' : '') +
+        String(i + 1).padStart(2, '0') + '<small>' + starsFor(i).map(v => v ? '<em>★</em>' : '☆').join('') + '</small>';
+      b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name + ' ' + starsFor(i).filter(Boolean).length + ' étoiles' + (perfect[i] ? ' parfait' : ''));
       b.onclick = () => start(i);
       g.append(b);
     }
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · Sortie, cristal et gestes. Chaque étoile se gagne séparément.');
+    text('★ ' + totalStars() + '/' + MAX_STARS + ' · ♛ ' + totalCrowns() + '/' + TOTAL + ' parfaits (3★ en un coup).');
+    button('Accueil', goHome);
+  } else if (to === 'daily') {
+    const plan = getDailyPlan();
+    const doneCount = dailySave.done.filter(Boolean).length;
+    $('#heading').textContent = 'Défi du jour';
+    const card = document.createElement('div');
+    card.className = 'daily-card';
+    card.innerHTML = '<h3>⚡ ' + plan.mod.name + ' · ' + plan.key + '</h3>' +
+      '<small>' + plan.mod.desc + '<br>🔥 Série actuelle : <b>' + dailySave.streak + (dailySave.streak > 1 ? ' jours' : ' jour') + '</b> · ' + doneCount + '/3 validés</small>';
+    body.append(card);
+
+    plan.stages.forEach((lvlIdx, sIdx) => {
+      const done = !!dailySave.done[sIdx];
+      const L = LEVELS[lvlIdx];
+      const b = button(
+        (done ? '✓ ' : '') + 'Étape ' + (sIdx + 1) + ' · #' + String(lvlIdx + 1).padStart(2, '0') + ' ' + L.name +
+        '<span>' + (done ? 'VALIDÉ' : 'JOUER →') + '</span>',
+        () => start(lvlIdx, false, sIdx),
+        'row daily-stage' + (done ? ' done' : '')
+      );
+      b.setAttribute('aria-label', 'Étape ' + (sIdx + 1) + ' niveau ' + (lvlIdx + 1) + ' ' + L.name);
+    });
+
+    const nextIdx = dailySave.done.findIndex(v => !v);
+    button(
+      nextIdx >= 0 ? ('Lancer l’étape ' + (nextIdx + 1) + '/3') : 'Rejouer l’étape 1/3',
+      () => start(plan.stages[nextIdx >= 0 ? nextIdx : 0], false, nextIdx >= 0 ? nextIdx : 0),
+      'primary'
+    );
     button('Accueil', goHome);
   } else if (to === 'skins') {
     $('#heading').textContent = 'Mes billes';
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · Débloque 12 billes au fil des 10 chapitres.');
+    text('★ ' + totalStars() + '/' + MAX_STARS + ' · 12 personnages uniques avec leurs expressions et traînées.');
     const g = document.createElement('div');
     g.id = 'closet';
     body.append(g);
-    SKINS.forEach(([name, a, b, n], i) => {
+    SKINS.forEach(([name, , , n, , , tagline], i) => {
       const locked = n > totalStars();
       const el = document.createElement('button');
       el.className = 'avatar' + (skin === i ? ' current' : '');
-      el.innerHTML = '<i class="marble" style="--orb:' + a + ';--shade:' + b + '"></i>' + name + '<small>' + (locked ? n + ' ★' : skin === i ? 'Équipée' : 'Choisir') + '</small>';
+      el.innerHTML = '<canvas width="88" height="88"></canvas>' + name +
+        '<span class="tag">' + tagline + '</span>' +
+        '<small>' + (locked ? n + ' ★' : skin === i ? 'Équipée' : 'Choisir') + '</small>';
+      renderSkinIcon(el.querySelector('canvas'), i, skin === i ? 'happy' : 'idle');
       el.disabled = locked;
-      el.onclick = () => { skin = i; selectSkin(); save(); tone(690); panel(to); };
+      el.onclick = () => { skin = i; selectSkin(); save(); tone(690); tone(880, 0.12, 0.05); panel(to); };
       g.append(el);
     });
   } else {
@@ -1843,23 +2500,28 @@ function panel(to) {
     $('#heading').textContent = paused ? 'Pause' : 'Réglages';
     if (paused) {
       const ch = CHAPTERS[Math.floor(level / 10)];
-      text('Ch.' + ch.id + ' · Niveau ' + (level + 1) + ' · ' + state.L.name + (best[level] != null ? ' · Record ' + best[level] : ''));
+      const bt = bestTime[level] != null ? (' · ' + (bestTime[level] / 1000).toFixed(1) + 's') : '';
+      text((dailyStage != null ? '⚡ Défi du jour ' + (dailyStage + 1) + '/3 · ' : 'Ch.' + ch.id + ' · ') +
+        'Niveau ' + (level + 1) + ' · ' + state.L.name + (best[level] != null ? ' · Record ' + best[level] : '') + bt);
       button('Reprendre', () => switchScreen('game'), 'primary');
-      button('Recommencer', () => start(level));
+      button('Recommencer', () => start(level, false, dailyStage));
     }
     button('Son <b>' + (on ? 'Activé' : 'Coupé') + '</b>', () => { $('#sound').click(); panel(to); });
+    button('Chrono speedrun <b>' + (timerOn ? 'Activé' : 'Coupé') + '</b>', () => { timerOn = !timerOn; save(); tone(587, 0.08); panel(to); });
     if (navigator.vibrate) {
       button('Vibrations <b>' + (haptic ? 'Activées' : 'Coupées') + '</b>', () => { haptic = !haptic; save(); buzz(28); panel(to); });
     }
     if (paused) {
-      button('Parcours', () => panel('map'));
+      button(dailyStage != null ? 'Défi du jour' : 'Parcours', () => panel(dailyStage != null ? 'daily' : 'map'));
       button('Accueil', goHome);
     } else {
-      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0) {
+      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0 || dailySave.streak > 0) {
         let armed = false;
         const wipe = button('Réinitialiser la progression', () => {
           if (!armed) { armed = true; wipe.textContent = 'Confirmer la réinitialisation ?'; return; }
-          best = []; collected = []; resume = 0; skin = 0; selectSkin(); save(); tone(280, 0.15); panel(to);
+          best = []; collected = []; perfect = []; bestTime = []; resume = 0; skin = 0;
+          dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
+          selectSkin(); save(); tone(280, 0.15); panel(to);
         }, 'row danger');
       }
       text('Touche un chiffre pour lui ajouter 1. Glisse ou touche les plateformes orange. Sur clavier : 1-4, A/Z (ou Q/W), R et Échap.');
@@ -1881,12 +2543,33 @@ $('#play').onclick = () => { tone(523); tone(784, 0.18, 0.09); start(resume); };
 $('#options').onclick = () => panel('prefs');
 $('#wardrobe').onclick = () => panel('skins');
 $('#browse').onclick = () => { mapChapter = Math.floor(resume / 10); panel('map'); };
-$('#level').onclick = () => { mapChapter = Math.floor(level / 10); panel('map'); };
+$('#dailyBtn').onclick = () => { tone(659, 0.09); panel('daily'); };
+$('#level').onclick = () => {
+  if (dailyStage != null) panel('daily');
+  else { mapChapter = Math.floor(level / 10); panel('map'); }
+};
 $('#dismiss').onclick = window.backGame;
 $('#sound').onclick = () => { on = !on; save(); soundIcon(); tone(625); };
-$('#reset').onclick = $('#retry').onclick = () => start(level);
-$('#hint').onclick = () => { hintStage = (hintStage + 1) % 3; updateHud(); };
-$('#next').onclick = () => { if (level === TOTAL - 1) panel('map'); else start(level + 1); };
+$('#reset').onclick = $('#retry').onclick = () => start(level, false, dailyStage);
+$('#hint').onclick = () => {
+  if (activeDailyMod()?.id === 'nohint') return;
+  hintStage = (hintStage + 1) % 3;
+  updateHud();
+};
+$('#next').onclick = () => {
+  if (dailyStage != null) {
+    if (dailyStage < 2) {
+      const plan = getDailyPlan();
+      start(plan.stages[dailyStage + 1], false, dailyStage + 1);
+    } else {
+      panel('daily');
+    }
+  } else if (level === TOTAL - 1) {
+    panel('map');
+  } else {
+    start(level + 1);
+  }
+};
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
@@ -1907,26 +2590,44 @@ document.addEventListener('keydown', e => {
   const digitIdx = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]
     ?? { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
   if (digitIdx != null && digitIdx < state.digits.length) triggerDigit(digitIdx);
-  if (k === 'r') start(level);
+  if (k === 'r') start(level, false, dailyStage);
 });
 
 window.addEventListener('resize', () => { if (view === 'game') fitCanvas(); });
 
+let lastTimerTick = 0;
 function frame(now) {
   if (view === 'game' && state) {
-    acc += Math.min(0.06, (now - last) / 1000);
+    const dtFrame = Math.min(0.06, (now - last) / 1000);
+    if (hitstop > 0) {
+      hitstop = Math.max(0, hitstop - dtFrame);
+    } else {
+      acc += dtFrame;
+    }
     while (acc >= 1 / 120) {
       for (const s of specks) { s.x += s.vx / 120; s.y += s.vy / 120; s.vy += 210 / 120; s.l -= 1 / 120; }
       specks = specks.filter(s => s.l > 0);
+      for (const rg of rings) rg.l -= 1 / 120;
+      rings = rings.filter(rg => rg.l > 0);
+      if (shake > 0) shake = Math.max(0, shake - 28 / 120);
       if (state.won) {
-        if (!specks.length) $('#win').hidden = false;
+        if (!specks.length && !rings.length) $('#win').hidden = false;
       } else {
+        runMs += 1000 / 120;
         stepState(state, 1 / 120, hand, handleEvent);
       }
       acc -= 1 / 120;
     }
+    if (timerOn && !state.won && now - lastTimerTick > 80) {
+      lastTimerTick = now;
+      $('#timer').textContent = (runMs / 1000).toFixed(1) + 's';
+    }
     if (!state.won || $('#win').hidden) {
-      renderer.draw({ state, hand, specks, trail, skin, playX, playY, viewW, viewH, t: now / 1000 });
+      renderer.draw({
+        state, hand, specks, rings, trail, skin, shake,
+        nightMode: activeDailyMod()?.id === 'night',
+        playX, playY, viewW, viewH, t: now / 1000,
+      });
     }
   } else if (view === 'home' && !reduced && now - heroTime > 33) {
     heroTime = now;
