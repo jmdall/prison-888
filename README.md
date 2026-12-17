@@ -20,3 +20,19 @@ Le code source modulaire se trouve dans `src/` (`engine.js`, `render.js`, `ui.js
 Le projet utilise une WebView en portrait et embarque `assets/index.html`. Il ne demande aucun accès réseau. Sur Android 8 ou plus récent, utiliser une version à jour d’Android System WebView.
 
 Pour compiler sous Linux avec JDK 21, zip, Android SDK Platform 35 et Build Tools 35.0.0, définir `JAVA_HOME` et `ANDROID_HOME` puis lancer `bash build.sh`. Le script écrit `Prison-888-Mobile.apk` dans le dossier parent (surchargeable via `APK_OUT`). Par défaut, une clé de test temporaire est générée. Pour conserver la même signature entre vos propres versions de test, définir `DEBUG_KEY` (et éventuellement `DEBUG_KEY_PASS`, par défaut `android`) avant la première compilation. La clé de l’APK fourni est exclue de cette archive. Pour une diffusion publique, utiliser sa propre signature de publication.
+
+### Publication Google Play (.aab via GitHub Actions)
+
+Le workflow `.github/workflows/release-play.yml` (et le script `scripts/build-aab.sh`) vérifie les 100 niveaux, reconstruit `assets/index.html`, puis génère et signe un **Android App Bundle (`.aab`)** et un `.apk` release avec ton fichier `.p12`.
+
+Secrets à configurer dans **GitHub → Settings → Secrets and variables → Actions** :
+
+- `KEYSTORE_BASE64` *(requis)* : contenu de ton `.p12` encodé en base64 (`base64 -w 0 ton-fichier.p12`)
+- `KEYSTORE_PASS` *(requis)* : mot de passe du `.p12`
+- `KEY_ALIAS` *(optionnel)* : détecté automatiquement depuis le `.p12` si absent
+- `KEY_PASS` *(optionnel)* : utilise `KEYSTORE_PASS` par défaut
+- `PLAY_SERVICE_ACCOUNT_JSON` *(optionnel)* : JSON d'un compte de service Google Cloud relié à la Play Console, uniquement pour l'envoi automatique sur une piste (`internal` / `alpha` / `beta` / `production`)
+
+Lance ensuite **Actions → Release Android (AAB & Play Store) → Run workflow** :
+- Avec `play_track = none`, le workflow produit le `.aab` et le `.apk` signés en artefacts prêts à téléverser dans Google Play Console.
+- Avec `play_track = internal` (ou `beta` / `production`), il publie directement sur Google Play.

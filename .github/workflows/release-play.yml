@@ -1,0 +1,153 @@
+name: Release Android (AAB & Play Store)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Override android:versionCode (ex: 2). Laisse vide pour utiliser AndroidManifest.xml"
+        required: false
+        default: ""
+      version_name:
+        description: "Override android:versionName (ex: 2.0). Laisse vide pour utiliser AndroidManifest.xml"
+        required: false
+        default: ""
+      play_track:
+        description: "Piste Google Play (choisir 'none' pour juste générer et télécharger l'AAB signé)"
+        type: choice
+        required: true
+        default: "none"
+        options:
+          - none
+          - internal
+          - alpha
+          - beta
+          - production
+      release_status:
+        description: "Statut de la release Google Play ('draft' requis si l'app n'a jamais été publiée)"
+        type: choice
+        required: true
+        default: "completed"
+        options:
+          - completed
+          - draft
+          - inProgress
+          - halted
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    env:
+      BUNDLETOOL_VERSION: "1.17.2"
+      BUILD_TOOLS: "35.0.0"
+      COMPILE_SDK: "35"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify all 100 levels & rebuild web bundle
+        run: |
+          node scripts/verify-levels.mjs
+          node scripts/build-web.mjs
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK 35 & build-tools 35.0.0
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK" ]; then
+            echo "ERROR: ANDROID_HOME is not set on runner." >&2
+            exit 1
+          fi
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-${COMPILE_SDK}" \
+            "build-tools;${BUILD_TOOLS}"
+
+      - name: Download bundletool
+        run: |
+          curl -fsSL \
+            "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar" \
+            -o "$RUNNER_TEMP/bundletool.jar"
+
+      - name: Extract package & version metadata
+        id: meta
+        env:
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, re
+          txt = open('AndroidManifest.xml', encoding='utf-8').read()
+          pkg = re.search(r'package="([^"]+)"', txt).group(1)
+          vc = os.environ.get('INPUT_VERSION_CODE') or re.search(r'android:versionCode="([^"]+)"', txt).group(1)
+          vn = os.environ.get('INPUT_VERSION_NAME') or re.search(r'android:versionName="([^"]+)"', txt).group(1)
+          print(f"package={pkg}")
+          print(f"version_code={vc}")
+          print(f"version_name={vn}")
+          PY
+
+      - name: Build & sign AAB and APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "ERROR: Configure GitHub Secrets KEYSTORE_BASE64 and KEYSTORE_PASS first." >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.p12"
+          chmod 600 "$RUNNER_TEMP/release.p12"
+          KEYSTORE_PATH="$RUNNER_TEMP/release.p12" \
+          BUNDLETOOL_JAR="$RUNNER_TEMP/bundletool.jar" \
+          AAB_OUT="dist/Prison-888-Mobile-${VERSION_NAME}-vc${VERSION_CODE}.aab" \
+          APK_OUT="dist/Prison-888-Mobile-${VERSION_NAME}-vc${VERSION_CODE}.apk" \
+          bash scripts/build-aab.sh
+
+      - name: Cleanup keystore from runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
+
+      - name: Upload signed AAB & APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: prison-888-android-${{ steps.meta.outputs.version_name }}-vc${{ steps.meta.outputs.version_code }}
+          path: dist/*
+          retention-days: 30
+
+      - name: Validate Google Play credentials when publishing
+        if: inputs.play_track != 'none'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "ERROR: Secret PLAY_SERVICE_ACCOUNT_JSON is required when play_track != 'none'." >&2
+            exit 1
+          fi
+
+      - name: Publish AAB to Google Play Store
+        if: inputs.play_track != 'none'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.meta.outputs.package }}
+          releaseFiles: dist/Prison-888-Mobile-${{ steps.meta.outputs.version_name }}-vc${{ steps.meta.outputs.version_code }}.aab
+          track: ${{ inputs.play_track }}
+          status: ${{ inputs.release_status }}
+          releaseName: Prison 888 ${{ steps.meta.outputs.version_name }} (${{ steps.meta.outputs.version_code }})
