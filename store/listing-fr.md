@@ -5,18 +5,18 @@
 ## Nom de l'application (max 30 caractères)
 `Prison 888` *(10 caractères)*
 
-*(Alternative si tu veux un sous-titre ASO — 28 caractères :)*
-`Prison 888 : Puzzle 7-Seg`
+*(Alternative si tu veux un sous-titre ASO — 29 caractères :)*
+`Prison 888 : Casse-tête Néon`
 
 ## Brève description (max 80 caractères)
-`100 puzzles sur afficheurs 7 segments. 100 % hors ligne, sans pub ni compte.`
-*(76 caractères)*
+`Change les chiffres néon pour libérer la bille ! 100 puzzles, 0 pub, hors ligne.`
+*(80 caractères)*
 
 ## Description complète (max 4 000 caractères)
 ```text
 Libère la bille des chiffres néon !
 
-Dans Prison 888, chaque chiffre d'un afficheur 7 segments est une prison vivante. Touche un chiffre pour lui ajouter 1 : ses barres lumineuses s'allument ou s'éteignent, ouvrant des passages, créant des sols ou bloquant des impasses. À toi d'enchaîner les bons clics au bon moment pour guider la bille jusqu'à la sortie verte !
+Dans Prison 888, chaque chiffre lumineux est une prison vivante. Touche un chiffre pour lui ajouter 1 : ses barres néon s'allument ou s'éteignent, ouvrant des passages, créant des ponts ou bloquant des impasses. À toi d'enchaîner les bons clics au bon moment pour guider la bille jusqu'à la sortie verte !
 
 UN PUZZLE MALIN, RAPIDE À COMPRENDRE, RICHE À MAÎTRISER
 • 100 niveaux faits main répartis en 10 chapitres thématiques
