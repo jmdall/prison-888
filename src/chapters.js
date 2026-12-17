@@ -11,7 +11,7 @@ export const CHAPTERS = [
   { id: 10, name: 'Prison 8888', sub: 'Le grand final multi-mécaniques', color: '#ff527b' },
 ];
 
-// [name, fill, shade, starsRequired, faceType, trailType, tagline]
+// [name, fill, shade, starsRequired, faceType, trailType, tagline, optionalAchievementsRequired]
 export const SKINS = [
   ['Soleil', '#ffe367', '#ffad2e', 0, 'classic', 'spark', 'Sourire classique'],
   ['Ninja', '#84ffcf', '#13bea0', 10, 'ninja', 'mint', 'Bandeau & discrétion'],
@@ -25,4 +25,6 @@ export const SKINS = [
   ['Aurore', '#fff29e', '#ff70c8', 240, 'aurora', 'rainbow', 'Traînée arc-en-ciel'],
   ['Fantôme', '#c6f8ff', '#8e5aff', 270, 'ghost', 'ghost', 'Aura spectrale'],
   ['Roi 888', '#fffaf6', '#f2b84b', 300, 'king', 'royal', 'Couronne royale'],
+  ['Comète', '#ffbc87', '#e03274', null, 'cat', 'fire', 'Chat de feu', 6],
+  ['Éclipse', '#a8fff6', '#5541db', null, 'ninja', 'magic', 'Ninja astral', 15],
 ];

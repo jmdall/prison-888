@@ -115,7 +115,10 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 .missed{color:#928bb2}
 #reward{font-size:3.4cqw;color:#c6bedc;margin-top:2.4cqw;text-align:center;padding:0 2cqw}
 #reward.crown{color:#ffe168;font-weight:750}
-#skinUnlock{margin-top:3cqw;width:88%;display:flex;align-items:center;gap:3cqw;padding:2.4cqw 3cqw;background:linear-gradient(135deg,#38255f,#24204c);border:1.5px solid #ffd966;border-radius:3.5cqw;box-shadow:0 0 22px #ffd85933;text-align:left;animation:appear .45s cubic-bezier(.15,1.8,.45,1) both}
+#skinUnlock{width:88%}
+#win{overflow-y:auto;justify-content:safe center}
+#win>*{flex-shrink:0}
+.unlock-card{margin-top:3cqw;display:flex;align-items:center;gap:3cqw;padding:2.4cqw 3cqw;background:linear-gradient(135deg,#38255f,#24204c);border:1.5px solid #ffd966;border-radius:3.5cqw;box-shadow:0 0 22px #ffd85933;text-align:left;animation:appear .45s cubic-bezier(.15,1.8,.45,1) both}
 #skinUnlock canvas{width:13cqw;height:13cqw;flex:none}
 #skinUnlock .info{flex:1;min-width:0}
 #skinUnlock .info b{display:block;color:#ffe27a;font-size:3.6cqw}
@@ -162,9 +165,24 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 #win{border-radius:0;z-index:4}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#panel.scroll-panel{display:flex;flex-direction:column;max-height:96vh;max-height:96svh;min-height:0}
+#panel.scroll-panel .topline{flex:none}
+@media(max-aspect-ratio:3/4){#panel.scroll-panel{max-height:100vh;max-height:100svh}}
+#home .topline{gap:1cqw;flex-wrap:wrap}
+#tally{font-size:4cqw;white-space:nowrap}
+#trophies{padding:2.4cqw 3cqw;border:1px solid #816331;border-radius:6cqw;background:#382941;color:#ffe47d;font-size:3.6cqw}
+.trophy{display:grid;grid-template-columns:1fr auto;gap:1cqw 2cqw;padding:3.4cqw;margin:2.4cqw 0;background:#292345;border:1px solid #504474;border-radius:3cqw;font-size:4cqw}
+.trophy span,.trophy progress{grid-column:1/-1;color:#ddd5f7;font-size:3.5cqw}
+.trophy b{color:#74f6d2;font-size:3.6cqw}
+.trophy progress{width:100%;height:1.6cqw;accent-color:#74f6d2;margin-top:1cqw}
+.trophy.earned{border-color:#957440;color:#ffe47d;background:linear-gradient(115deg,#493349,#282141)}
+#trophyToast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;width:max-content;max-width:90cqw;text-align:center;padding:3cqw 4cqw;background:#29203f;color:#ffe47d;border:1px solid #ddaf55;border-radius:4cqw;box-shadow:0 2cqw 5cqw #09052088;font:bold 3.8cqw system-ui}
+@media(prefers-reduced-motion:no-preference){#trophyToast{animation:notify .25s ease-out}}
+@keyframes notify{from{opacity:0;transform:translate(-50%,-100%)}}
 </style>
 <main><section id="home">
-<div class="topline"><span id="tally"></span><button class="gear" id="options" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 7H8m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
+<div class="topline"><span id="tally"></span><button id="trophies"></button><button class="gear" id="options" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 7H8m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
 <canvas id="city" width="760" height="620" role="img" aria-label="Prison 888"></canvas>
 <button id="play" class="primary"></button>
 <div id="selects"><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Parcours</button><button id="wardrobe"><canvas id="homeSkin" class="skin-mini" width="64" height="64"></canvas>Mes billes</button></div>
@@ -197,7 +215,7 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Indice</button>
 </div>
 <footer id="clue" aria-live="polite"></footer>
-</div></main>
+</div><div id="trophyToast" role="status" hidden></div></main>
 <script>
 'use strict';
 const CHAPTERS = [
@@ -213,7 +231,7 @@ const CHAPTERS = [
   { id: 10, name: 'Prison 8888', sub: 'Le grand final multi-mécaniques', color: '#ff527b' },
 ];
 
-// [name, fill, shade, starsRequired, faceType, trailType, tagline]
+// [name, fill, shade, starsRequired, faceType, trailType, tagline, optionalAchievementsRequired]
 const SKINS = [
   ['Soleil', '#ffe367', '#ffad2e', 0, 'classic', 'spark', 'Sourire classique'],
   ['Ninja', '#84ffcf', '#13bea0', 10, 'ninja', 'mint', 'Bandeau & discrétion'],
@@ -227,7 +245,54 @@ const SKINS = [
   ['Aurore', '#fff29e', '#ff70c8', 240, 'aurora', 'rainbow', 'Traînée arc-en-ciel'],
   ['Fantôme', '#c6f8ff', '#8e5aff', 270, 'ghost', 'ghost', 'Aura spectrale'],
   ['Roi 888', '#fffaf6', '#f2b84b', 300, 'king', 'royal', 'Couronne royale'],
+  ['Comète', '#ffbc87', '#e03274', null, 'cat', 'fire', 'Chat de feu', 6],
+  ['Éclipse', '#a8fff6', '#5541db', null, 'ninja', 'magic', 'Ninja astral', 15],
 ];
+
+const mechanics = ['spring', 'turn', 'grav', 'warp', 'launch'];
+function readStats(raw, total) {
+  let input;
+  try { input = JSON.parse(raw); } catch { return {}; }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
+  const result = {};
+  for (const key of ['moves', 'chain', 'retries', 'daily', 'blind', 'faster', 'fewer', ...mechanics]) {
+    if (Number.isSafeInteger(input[key]) && input[key] > 0) result[key] = input[key];
+  }
+  if (Array.isArray(input.hints)) {
+    result.hints = [...new Set(input.hints.filter(i => Number.isInteger(i) && i >= 0 && i < total))];
+  }
+  return result;
+}
+
+// Permanent records only. Current attempts and streaks belong to the play session.
+function achievementList({ wins, chapters, stars, crowns, crystals, daily, stats }) {
+  const list = [];
+  function add(name, goal, value, target = 1, secret = false) {
+    list.push({ name, goal, value: Math.min(value || 0, target), target, secret, earned: value >= target });
+  }
+  add('Première évasion', 'Terminer un niveau', wins);
+  add('Sans filet', 'Réussir un coup parfait sans consulter d’indice', stats.blind);
+  add('Intouchable', 'Enchaîner 5 niveaux différents sans chute ni redémarrage', stats.chain, 5);
+  add('Obstiné', 'Gagner après 20 chutes sur le même niveau', stats.retries, 20, true);
+  add('Seconde chance', 'Améliorer son temps sur un niveau', stats.faster);
+  add('Économe', 'Battre son record de gestes', stats.fewer);
+  add('Sur ressorts', 'Finir un niveau après un saut sur ressort', stats.spring);
+  add('Détour gagnant', 'Finir après un demi-tour', stats.turn);
+  add('À l’envers', 'Finir après une inversion de gravité', stats.grav);
+  add('Passe-muraille', 'Finir après avoir traversé un portail', stats.warp);
+  add('En orbite', 'Finir après un tir de catapulte', stats.launch);
+  add('Prisonnier 888', 'Effectuer 888 gestes', stats.moves, 888, true);
+  add('Évasion parfaite', 'Obtenir 30 étoiles dans un chapitre', Math.max(0, ...chapters), 30);
+  add('Collection royale', 'Réussir 10 niveaux avec 3 étoiles en un essai chacun', crowns, 10);
+  add('Rendez-vous', 'Valider les 3 étapes du défi du jour', daily);
+  add('Fidèle au poste', 'Réussir le défi du jour 3 jours de suite', daily, 3);
+  add('Mi-parcours', 'Terminer 50 niveaux', wins, 50);
+  add('Liberté', 'Terminer les 100 niveaux', wins, 100);
+  add('Collectionneur', 'Ramasser tous les cristaux', crystals, 100);
+  add('Légende', 'Obtenir toutes les étoiles', stars, 300);
+  add('La couronne absolue', 'Réussir un coup parfait dans chaque niveau', crowns, 100, true);
+  return list;
+}
 
 // Headless deterministic physics engine for Prison 888 (classic 3-digit & 2x2 Tower).
 // Zero DOM dependencies — runs identically in browser and Node verifier.
@@ -1728,6 +1793,7 @@ function createHeroRenderer(artCtx, rnd) {
 
 
 
+
 const $ = s => document.querySelector(s);
 const ctx = $('#game').getContext('2d');
 const scale = Math.min(2, window.devicePixelRatio || 1);
@@ -1777,6 +1843,48 @@ function getDailyPlan() {
   return { key, stages, mod };
 }
 
+let stats = {}, feats = {}, chain = [], retries = 0, attemptOpen = false;
+let toastTimer;
+const announcements = [], pendingSkins = new Set();
+
+function showAnnouncement() {
+  const toast = $('#trophyToast');
+  toast.hidden = true;
+  toastTimer = null;
+  if (!announcements.length) return;
+  toast.textContent = announcements.shift();
+  void toast.offsetWidth; // Restart the animation for consecutive unlocks.
+  toast.hidden = false;
+  toastTimer = setTimeout(showAnnouncement, 3200);
+}
+
+function trophies() {
+  return achievementList({
+    wins: best.filter(v => v != null).length, chapters: CHAPTERS.map((_, i) => chapterStars(i)),
+    stars: totalStars(), crowns: totalCrowns(), crystals: collected.filter(Boolean).length,
+    daily: Math.max(stats.daily || 0, dailySave.streak), stats,
+  });
+}
+function earnedCount(list = trophies()) {
+  return list.filter(t => t.earned).length;
+}
+function canEquip(s) {
+  return s && (s[7] ? earnedCount() >= s[7] : totalStars() >= s[3]);
+}
+function announce(before) {
+  const after = trophies();
+  const names = after.filter((t, i) => t.earned && !before[i].earned).map(t => t.name);
+  if (!names.length) return;
+  const bonus = SKINS.filter(s => s[7] > earnedCount(before) && s[7] <= earnedCount(after));
+  for (const s of bonus) pendingSkins.add(SKINS.indexOf(s));
+  announcements.push('🏆 ' + names.join(' · ') + bonus.map(s => ' • Bille ' + s[0] + ' débloquée').join(''));
+  if (!toastTimer) showAnnouncement();
+}
+function saveStats() {
+  try { localStorage.setItem('prison888.achievements', JSON.stringify(stats)); }
+  catch { local = false; }
+}
+
 // Load save (with seamless migration from v1 15-level save & v2 2-array save)
 try {
   const v2 = localStorage.getItem('prison888.v2');
@@ -1805,7 +1913,7 @@ try {
     }
   }
   const p = JSON.parse(localStorage.getItem('prison888.mobile') || '{}');
-  if (Number.isInteger(p.skin) && SKINS[p.skin]?.[3] <= totalStars()) skin = p.skin;
+
   haptic = !!p.haptic;
   timerOn = !!p.timerOn;
   on = p.on !== false;
@@ -1819,11 +1927,15 @@ try {
       lastCompleted: ds.lastCompleted || '',
     };
   }
+  stats = readStats(localStorage.getItem('prison888.achievements'), TOTAL);
+  stats.daily = Math.max(stats.daily || 0, dailySave.streak);
+  if (Number.isInteger(p.skin) && canEquip(SKINS[p.skin])) skin = p.skin;
 } catch {
   local = false;
 }
 
 function save() {
+  saveStats();
   try {
     localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume }));
     localStorage.setItem('prison888.v2', JSON.stringify([best, collected, perfect, bestTime]));
@@ -2113,6 +2225,13 @@ function updateHud() {
 }
 
 function handleEvent(ev, a, b, c) {
+  if (['change', 'launch', 'tune'].includes(ev) && !(stats.moves >= 888)) {
+    const before = stats.moves === 887 ? trophies() : null;
+    stats.moves = (stats.moves || 0) + 1;
+    saveStats();
+    if (before) announce(before);
+  }
+  if (mechanics.includes(ev)) feats[ev] = 1;
   const L = state.L;
   const { W, xs } = layoutMetrics(L);
   if (ev === 'change') {
@@ -2182,6 +2301,7 @@ function handleEvent(ev, a, b, c) {
   } else if (ev === 'win') {
     finish();
   } else if (ev === 'fall') {
+    retries++;
     combo = 0;
     buzz(30);
     addShake(6.5);
@@ -2206,6 +2326,10 @@ function triggerBridge(i, dir = 0) {
 }
 
 function start(i, again = false, dailyIdx = null) {
+  if (attemptOpen) chain = [];
+  if (!attemptOpen || i !== level) retries = 0;
+  attemptOpen = true;
+  feats = {};
   dailyStage = dailyIdx;
   level = i;
   if (dailyStage == null) {
@@ -2231,10 +2355,10 @@ function start(i, again = false, dailyIdx = null) {
 }
 
 function renderUnlockCard(unlockedIdx) {
-  const box = $('#skinUnlock');
-  if (unlockedIdx == null) { box.hidden = true; return; }
+  const box = document.createElement('div');
+  box.className = 'unlock-card';
+  $('#skinUnlock').append(box);
   const s = SKINS[unlockedIdx];
-  box.hidden = false;
   box.innerHTML = '<canvas width="88" height="88"></canvas>' +
     '<div class="info"><b>Bille ' + s[0] + ' débloquée !</b><small>' + s[6] + '</small></div>' +
     '<button class="equip" type="button">' + (skin === unlockedIdx ? 'Équipée ✓' : 'Équiper') + '</button>';
@@ -2247,6 +2371,10 @@ function renderUnlockCard(unlockedIdx) {
     save();
     tone(784, 0.14);
     tone(1046.5, 0.18, 0.06);
+    for (const other of document.querySelectorAll('#skinUnlock .done')) {
+      other.textContent = 'Équiper';
+      other.classList.remove('done');
+    }
     eq.textContent = 'Équipée ✓';
     eq.classList.add('done');
   };
@@ -2255,7 +2383,11 @@ function renderUnlockCard(unlockedIdx) {
 function finish() {
   const L = state.L;
   const { H, exit } = layoutMetrics(L);
+  const previous = trophies();
   const before = totalStars();
+  attemptOpen = false;
+  const fewer = best[level] != null && state.moves < best[level];
+  let qualified = true;
   const run = [true, state.got, state.moves <= L.par];
   const isPerfectRun = run.every(Boolean);
 
@@ -2287,6 +2419,7 @@ function finish() {
         ? ('🔥 Défi du jour 3/3 réussi ! Série : ' + dailySave.streak + (dailySave.streak > 1 ? ' jours' : ' jour') + ' !')
         : ('⚡ Étape ' + (dailyStage + 1) + '/3 validée (' + plan.mod.name + ') !');
     } else {
+      qualified = false;
       dailyNote = '⚠️ Condition « ' + plan.mod.name + ' » non remplie pour le Défi du jour.';
     }
   } else {
@@ -2294,6 +2427,21 @@ function finish() {
     resume = level < TOTAL - 1 && best[level + 1] == null ? level + 1 : remaining >= 0 ? remaining : level;
   }
 
+  if (qualified) {
+    chain = chain.slice(chain.indexOf(level) + 1);
+    chain.push(level);
+    if (fewer) stats.fewer = 1;
+    if (newTimeRecord) stats.faster = 1;
+    if (isPerfectRun && !stats.hints?.includes(level)) stats.blind = 1;
+    if (stats.hints) stats.hints = stats.hints.filter(i => i !== level);
+    for (const key of mechanics) if (feats[key]) stats[key] = 1;
+    stats.chain = Math.max(stats.chain || 0, chain.length);
+    stats.retries = Math.max(stats.retries || 0, retries);
+  } else {
+    chain = [];
+  }
+  stats.daily = Math.max(stats.daily || 0, dailySave.streak);
+  announce(previous);
   save();
   buzz([24, 55, 40]);
   updateHud();
@@ -2339,11 +2487,13 @@ function finish() {
       ? 'Trois étoiles cumulées !'
       : 'Les étoiles restent acquises entre les essais.');
 
-  let unlockedIdx = null;
-  for (let i = SKINS.length - 1; i >= 0; i--) {
-    if (SKINS[i][3] > before && SKINS[i][3] <= nowStars) { unlockedIdx = i; break; }
-  }
-  renderUnlockCard(unlockedIdx);
+  SKINS.forEach((s, i) => {
+    if (s[3] > before && s[3] <= nowStars) pendingSkins.add(i);
+  });
+  $('#skinUnlock').replaceChildren();
+  $('#skinUnlock').hidden = !pendingSkins.size;
+  pendingSkins.forEach(renderUnlockCard);
+  pendingSkins.clear();
 
   if (dailyStage != null) {
     $('#next').textContent = dailyStage < 2 ? 'Étape suivante (' + (dailyStage + 2) + '/3) →' : 'Voir le Défi du jour';
@@ -2366,6 +2516,7 @@ function switchScreen(to) {
   hand = null;
   acc = 0;
   view = to;
+  $('#panel').classList.toggle('scroll-panel', to === 'trophies' || to === 'skins');
   $('#home').hidden = to !== 'home';
   $('#board').hidden = to !== 'game';
   $('#panel').hidden = to === 'home' || to === 'game';
@@ -2376,7 +2527,7 @@ function switchScreen(to) {
     const crowns = totalCrowns();
     const next = SKINS.find(s => s[3] > n);
     const wonCount = best.filter(v => v != null).length;
-    $('#tally').textContent = '★ ' + n + ' / ' + MAX_STARS + (crowns ? ' · ♛ ' + crowns : '');
+    $('#tally').textContent = '★' + n + '/' + MAX_STARS + (crowns ? ' ♛' + crowns : '');
     $('#play').innerHTML = '<span>' + (!wonCount && !resume ? 'Jouer' : wonCount === TOTAL ? 'Rejouer' : 'Continuer') +
       '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + '</small></span>';
     $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
@@ -2385,8 +2536,9 @@ function switchScreen(to) {
       return '<i class="' + (s === 30 ? 'gold' : any ? 'yes' : '') + '"></i>';
     }).join('');
     $('#unlock').textContent = local
-      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · ' + next[0] + ' à ' + next[3] + ' ★' : ' · Les 12 billes débloquées !')
+      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · ' + next[0] + ' à ' + next[3] + ' ★' : ' · Toutes les billes ★ obtenues !')
       : 'Sauvegarde locale indisponible';
+    $('#trophies').textContent = '🏆 Succès · ' + earnedCount() + '/' + trophies().length;
     updateDailyButton();
     selectSkin();
     heroRenderer.hero(1.5, skin, reduced);
@@ -2399,6 +2551,7 @@ function panel(to) {
   if (view !== to) returnTo = view;
   switchScreen(to);
   const body = $('#content');
+  const scroll = view === 'skins' && body.querySelector('#closet') ? body.scrollTop : 0;
   body.replaceChildren();
   const button = (title, fn, cl = 'row') => {
     const b = document.createElement('button');
@@ -2477,24 +2630,43 @@ function panel(to) {
       'primary'
     );
     button('Accueil', goHome);
+  } else if (to === 'trophies') {
+    const list = trophies(), count = earnedCount(list);
+    $('#heading').textContent = 'Succès · ' + count + '/' + list.length;
+    const bonus = SKINS.find(s => s[7] > count);
+    text(bonus ? 'Prochaine bille · ' + bonus[0] + ' à ' + bonus[7] + ' succès' : 'Comète et Éclipse disponibles dans Mes billes !');
+    for (const t of list) {
+      const row = document.createElement('div');
+      row.className = 'trophy' + (t.earned ? ' earned' : '');
+      const hidden = t.secret && !t.earned;
+      row.innerHTML = '<strong>' + (hidden ? 'Succès secret' : t.name) + '</strong><b>' +
+        (t.earned ? '✓' : hidden ? '?' : t.value + '/' + t.target) + '</b><span>' +
+        (hidden ? 'À découvrir en jouant' : t.goal) + '</span>';
+      if (!hidden && !t.earned && t.target > 1) {
+        row.innerHTML += '<progress max="' + t.target + '" value="' + t.value + '"></progress>';
+      }
+      body.append(row);
+    }
+    body.scrollTop = 0;
   } else if (to === 'skins') {
     $('#heading').textContent = 'Mes billes';
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · 12 personnages uniques avec leurs expressions et traînées.');
+    text('★ ' + totalStars() + '/' + MAX_STARS + ' · 12 billes avec les étoiles et 2 avec les succès.');
     const g = document.createElement('div');
     g.id = 'closet';
     body.append(g);
     SKINS.forEach(([name, , , n, , , tagline], i) => {
-      const locked = n > totalStars();
+      const locked = !canEquip(SKINS[i]);
       const el = document.createElement('button');
       el.className = 'avatar' + (skin === i ? ' current' : '');
       el.innerHTML = '<canvas width="88" height="88"></canvas>' + name +
         '<span class="tag">' + tagline + '</span>' +
-        '<small>' + (locked ? n + ' ★' : skin === i ? 'Équipée' : 'Choisir') + '</small>';
+        '<small>' + (locked ? (SKINS[i][7] ? SKINS[i][7] + ' succès' : n + ' ★') : skin === i ? 'Équipée' : 'Choisir') + '</small>';
       renderSkinIcon(el.querySelector('canvas'), i, skin === i ? 'happy' : 'idle');
       el.disabled = locked;
       el.onclick = () => { skin = i; selectSkin(); save(); tone(690); tone(880, 0.12, 0.05); panel(to); };
       g.append(el);
     });
+    body.scrollTop = scroll;
   } else {
     const paused = to === 'pause';
     $('#heading').textContent = paused ? 'Pause' : 'Réglages';
@@ -2515,10 +2687,17 @@ function panel(to) {
       button(dailyStage != null ? 'Défi du jour' : 'Parcours', () => panel(dailyStage != null ? 'daily' : 'map'));
       button('Accueil', goHome);
     } else {
-      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0 || dailySave.streak > 0) {
+      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0 || dailySave.streak > 0 ||
+          perfect.some(Boolean) || bestTime.some(Boolean) || dailySave.done.some(Boolean) ||
+          Object.values(stats).some(v => Array.isArray(v) ? v.length : v)) {
         let armed = false;
         const wipe = button('Réinitialiser la progression', () => {
           if (!armed) { armed = true; wipe.textContent = 'Confirmer la réinitialisation ?'; return; }
+          stats = {}; chain = []; retries = 0; attemptOpen = false;
+          clearTimeout(toastTimer);
+          announcements.length = 0;
+          pendingSkins.clear();
+          showAnnouncement();
           best = []; collected = []; perfect = []; bestTime = []; resume = 0; skin = 0;
           dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
           selectSkin(); save(); tone(280, 0.15); panel(to);
@@ -2541,6 +2720,7 @@ window.backGame = () => {
 $('#pause').onclick = () => state?.won ? goHome() : panel('pause');
 $('#play').onclick = () => { tone(523); tone(784, 0.18, 0.09); start(resume); };
 $('#options').onclick = () => panel('prefs');
+$('#trophies').onclick = () => panel('trophies');
 $('#wardrobe').onclick = () => panel('skins');
 $('#browse').onclick = () => { mapChapter = Math.floor(resume / 10); panel('map'); };
 $('#dailyBtn').onclick = () => { tone(659, 0.09); panel('daily'); };
@@ -2553,6 +2733,11 @@ $('#sound').onclick = () => { on = !on; save(); soundIcon(); tone(625); };
 $('#reset').onclick = $('#retry').onclick = () => start(level, false, dailyStage);
 $('#hint').onclick = () => {
   if (activeDailyMod()?.id === 'nohint') return;
+  stats.hints ??= [];
+  if (!stats.hints.includes(level)) {
+    stats.hints.push(level);
+    saveStats();
+  }
   hintStage = (hintStage + 1) % 3;
   updateHud();
 };

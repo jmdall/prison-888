@@ -1,0 +1,28 @@
+name: Vérification des succès
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  achievements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Vérifier les règles et reconstruire le jeu
+        run: |
+          node scripts/verify-achievements.mjs
+          node scripts/build-web.mjs
+          git diff --exit-code --stat -- assets/index.html
+      - name: Tester les succès dans Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.60.0
+          npx playwright install --with-deps chromium
+          node scripts/verify-achievements-ui.cjs

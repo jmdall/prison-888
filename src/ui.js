@@ -1,3 +1,4 @@
+import { achievementList, mechanics, readStats } from './achievements.js';
 import { layoutMetrics, isManualBridge, createState, changeDigit, tuneBridge, stepState } from './engine.js';
 import { CHAPTERS, SKINS } from './chapters.js';
 import { createRng, drawLogo, renderSkinIcon, createRenderer, createHeroRenderer } from './render.js';
@@ -52,6 +53,48 @@ function getDailyPlan() {
   return { key, stages, mod };
 }
 
+let stats = {}, feats = {}, chain = [], retries = 0, attemptOpen = false;
+let toastTimer;
+const announcements = [], pendingSkins = new Set();
+
+function showAnnouncement() {
+  const toast = $('#trophyToast');
+  toast.hidden = true;
+  toastTimer = null;
+  if (!announcements.length) return;
+  toast.textContent = announcements.shift();
+  void toast.offsetWidth; // Restart the animation for consecutive unlocks.
+  toast.hidden = false;
+  toastTimer = setTimeout(showAnnouncement, 3200);
+}
+
+function trophies() {
+  return achievementList({
+    wins: best.filter(v => v != null).length, chapters: CHAPTERS.map((_, i) => chapterStars(i)),
+    stars: totalStars(), crowns: totalCrowns(), crystals: collected.filter(Boolean).length,
+    daily: Math.max(stats.daily || 0, dailySave.streak), stats,
+  });
+}
+function earnedCount(list = trophies()) {
+  return list.filter(t => t.earned).length;
+}
+function canEquip(s) {
+  return s && (s[7] ? earnedCount() >= s[7] : totalStars() >= s[3]);
+}
+function announce(before) {
+  const after = trophies();
+  const names = after.filter((t, i) => t.earned && !before[i].earned).map(t => t.name);
+  if (!names.length) return;
+  const bonus = SKINS.filter(s => s[7] > earnedCount(before) && s[7] <= earnedCount(after));
+  for (const s of bonus) pendingSkins.add(SKINS.indexOf(s));
+  announcements.push('🏆 ' + names.join(' · ') + bonus.map(s => ' • Bille ' + s[0] + ' débloquée').join(''));
+  if (!toastTimer) showAnnouncement();
+}
+function saveStats() {
+  try { localStorage.setItem('prison888.achievements', JSON.stringify(stats)); }
+  catch { local = false; }
+}
+
 // Load save (with seamless migration from v1 15-level save & v2 2-array save)
 try {
   const v2 = localStorage.getItem('prison888.v2');
@@ -80,7 +123,7 @@ try {
     }
   }
   const p = JSON.parse(localStorage.getItem('prison888.mobile') || '{}');
-  if (Number.isInteger(p.skin) && SKINS[p.skin]?.[3] <= totalStars()) skin = p.skin;
+
   haptic = !!p.haptic;
   timerOn = !!p.timerOn;
   on = p.on !== false;
@@ -94,11 +137,15 @@ try {
       lastCompleted: ds.lastCompleted || '',
     };
   }
+  stats = readStats(localStorage.getItem('prison888.achievements'), TOTAL);
+  stats.daily = Math.max(stats.daily || 0, dailySave.streak);
+  if (Number.isInteger(p.skin) && canEquip(SKINS[p.skin])) skin = p.skin;
 } catch {
   local = false;
 }
 
 function save() {
+  saveStats();
   try {
     localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume }));
     localStorage.setItem('prison888.v2', JSON.stringify([best, collected, perfect, bestTime]));
@@ -388,6 +435,13 @@ function updateHud() {
 }
 
 function handleEvent(ev, a, b, c) {
+  if (['change', 'launch', 'tune'].includes(ev) && !(stats.moves >= 888)) {
+    const before = stats.moves === 887 ? trophies() : null;
+    stats.moves = (stats.moves || 0) + 1;
+    saveStats();
+    if (before) announce(before);
+  }
+  if (mechanics.includes(ev)) feats[ev] = 1;
   const L = state.L;
   const { W, xs } = layoutMetrics(L);
   if (ev === 'change') {
@@ -457,6 +511,7 @@ function handleEvent(ev, a, b, c) {
   } else if (ev === 'win') {
     finish();
   } else if (ev === 'fall') {
+    retries++;
     combo = 0;
     buzz(30);
     addShake(6.5);
@@ -481,6 +536,10 @@ function triggerBridge(i, dir = 0) {
 }
 
 function start(i, again = false, dailyIdx = null) {
+  if (attemptOpen) chain = [];
+  if (!attemptOpen || i !== level) retries = 0;
+  attemptOpen = true;
+  feats = {};
   dailyStage = dailyIdx;
   level = i;
   if (dailyStage == null) {
@@ -506,10 +565,10 @@ function start(i, again = false, dailyIdx = null) {
 }
 
 function renderUnlockCard(unlockedIdx) {
-  const box = $('#skinUnlock');
-  if (unlockedIdx == null) { box.hidden = true; return; }
+  const box = document.createElement('div');
+  box.className = 'unlock-card';
+  $('#skinUnlock').append(box);
   const s = SKINS[unlockedIdx];
-  box.hidden = false;
   box.innerHTML = '<canvas width="88" height="88"></canvas>' +
     '<div class="info"><b>Bille ' + s[0] + ' débloquée !</b><small>' + s[6] + '</small></div>' +
     '<button class="equip" type="button">' + (skin === unlockedIdx ? 'Équipée ✓' : 'Équiper') + '</button>';
@@ -522,6 +581,10 @@ function renderUnlockCard(unlockedIdx) {
     save();
     tone(784, 0.14);
     tone(1046.5, 0.18, 0.06);
+    for (const other of document.querySelectorAll('#skinUnlock .done')) {
+      other.textContent = 'Équiper';
+      other.classList.remove('done');
+    }
     eq.textContent = 'Équipée ✓';
     eq.classList.add('done');
   };
@@ -530,7 +593,11 @@ function renderUnlockCard(unlockedIdx) {
 function finish() {
   const L = state.L;
   const { H, exit } = layoutMetrics(L);
+  const previous = trophies();
   const before = totalStars();
+  attemptOpen = false;
+  const fewer = best[level] != null && state.moves < best[level];
+  let qualified = true;
   const run = [true, state.got, state.moves <= L.par];
   const isPerfectRun = run.every(Boolean);
 
@@ -562,6 +629,7 @@ function finish() {
         ? ('🔥 Défi du jour 3/3 réussi ! Série : ' + dailySave.streak + (dailySave.streak > 1 ? ' jours' : ' jour') + ' !')
         : ('⚡ Étape ' + (dailyStage + 1) + '/3 validée (' + plan.mod.name + ') !');
     } else {
+      qualified = false;
       dailyNote = '⚠️ Condition « ' + plan.mod.name + ' » non remplie pour le Défi du jour.';
     }
   } else {
@@ -569,6 +637,21 @@ function finish() {
     resume = level < TOTAL - 1 && best[level + 1] == null ? level + 1 : remaining >= 0 ? remaining : level;
   }
 
+  if (qualified) {
+    chain = chain.slice(chain.indexOf(level) + 1);
+    chain.push(level);
+    if (fewer) stats.fewer = 1;
+    if (newTimeRecord) stats.faster = 1;
+    if (isPerfectRun && !stats.hints?.includes(level)) stats.blind = 1;
+    if (stats.hints) stats.hints = stats.hints.filter(i => i !== level);
+    for (const key of mechanics) if (feats[key]) stats[key] = 1;
+    stats.chain = Math.max(stats.chain || 0, chain.length);
+    stats.retries = Math.max(stats.retries || 0, retries);
+  } else {
+    chain = [];
+  }
+  stats.daily = Math.max(stats.daily || 0, dailySave.streak);
+  announce(previous);
   save();
   buzz([24, 55, 40]);
   updateHud();
@@ -614,11 +697,13 @@ function finish() {
       ? 'Trois étoiles cumulées !'
       : 'Les étoiles restent acquises entre les essais.');
 
-  let unlockedIdx = null;
-  for (let i = SKINS.length - 1; i >= 0; i--) {
-    if (SKINS[i][3] > before && SKINS[i][3] <= nowStars) { unlockedIdx = i; break; }
-  }
-  renderUnlockCard(unlockedIdx);
+  SKINS.forEach((s, i) => {
+    if (s[3] > before && s[3] <= nowStars) pendingSkins.add(i);
+  });
+  $('#skinUnlock').replaceChildren();
+  $('#skinUnlock').hidden = !pendingSkins.size;
+  pendingSkins.forEach(renderUnlockCard);
+  pendingSkins.clear();
 
   if (dailyStage != null) {
     $('#next').textContent = dailyStage < 2 ? 'Étape suivante (' + (dailyStage + 2) + '/3) →' : 'Voir le Défi du jour';
@@ -641,6 +726,7 @@ function switchScreen(to) {
   hand = null;
   acc = 0;
   view = to;
+  $('#panel').classList.toggle('scroll-panel', to === 'trophies' || to === 'skins');
   $('#home').hidden = to !== 'home';
   $('#board').hidden = to !== 'game';
   $('#panel').hidden = to === 'home' || to === 'game';
@@ -651,7 +737,7 @@ function switchScreen(to) {
     const crowns = totalCrowns();
     const next = SKINS.find(s => s[3] > n);
     const wonCount = best.filter(v => v != null).length;
-    $('#tally').textContent = '★ ' + n + ' / ' + MAX_STARS + (crowns ? ' · ♛ ' + crowns : '');
+    $('#tally').textContent = '★' + n + '/' + MAX_STARS + (crowns ? ' ♛' + crowns : '');
     $('#play').innerHTML = '<span>' + (!wonCount && !resume ? 'Jouer' : wonCount === TOTAL ? 'Rejouer' : 'Continuer') +
       '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + '</small></span>';
     $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
@@ -660,8 +746,9 @@ function switchScreen(to) {
       return '<i class="' + (s === 30 ? 'gold' : any ? 'yes' : '') + '"></i>';
     }).join('');
     $('#unlock').textContent = local
-      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · ' + next[0] + ' à ' + next[3] + ' ★' : ' · Les 12 billes débloquées !')
+      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · ' + next[0] + ' à ' + next[3] + ' ★' : ' · Toutes les billes ★ obtenues !')
       : 'Sauvegarde locale indisponible';
+    $('#trophies').textContent = '🏆 Succès · ' + earnedCount() + '/' + trophies().length;
     updateDailyButton();
     selectSkin();
     heroRenderer.hero(1.5, skin, reduced);
@@ -674,6 +761,7 @@ function panel(to) {
   if (view !== to) returnTo = view;
   switchScreen(to);
   const body = $('#content');
+  const scroll = view === 'skins' && body.querySelector('#closet') ? body.scrollTop : 0;
   body.replaceChildren();
   const button = (title, fn, cl = 'row') => {
     const b = document.createElement('button');
@@ -752,24 +840,43 @@ function panel(to) {
       'primary'
     );
     button('Accueil', goHome);
+  } else if (to === 'trophies') {
+    const list = trophies(), count = earnedCount(list);
+    $('#heading').textContent = 'Succès · ' + count + '/' + list.length;
+    const bonus = SKINS.find(s => s[7] > count);
+    text(bonus ? 'Prochaine bille · ' + bonus[0] + ' à ' + bonus[7] + ' succès' : 'Comète et Éclipse disponibles dans Mes billes !');
+    for (const t of list) {
+      const row = document.createElement('div');
+      row.className = 'trophy' + (t.earned ? ' earned' : '');
+      const hidden = t.secret && !t.earned;
+      row.innerHTML = '<strong>' + (hidden ? 'Succès secret' : t.name) + '</strong><b>' +
+        (t.earned ? '✓' : hidden ? '?' : t.value + '/' + t.target) + '</b><span>' +
+        (hidden ? 'À découvrir en jouant' : t.goal) + '</span>';
+      if (!hidden && !t.earned && t.target > 1) {
+        row.innerHTML += '<progress max="' + t.target + '" value="' + t.value + '"></progress>';
+      }
+      body.append(row);
+    }
+    body.scrollTop = 0;
   } else if (to === 'skins') {
     $('#heading').textContent = 'Mes billes';
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · 12 personnages uniques avec leurs expressions et traînées.');
+    text('★ ' + totalStars() + '/' + MAX_STARS + ' · 12 billes avec les étoiles et 2 avec les succès.');
     const g = document.createElement('div');
     g.id = 'closet';
     body.append(g);
     SKINS.forEach(([name, , , n, , , tagline], i) => {
-      const locked = n > totalStars();
+      const locked = !canEquip(SKINS[i]);
       const el = document.createElement('button');
       el.className = 'avatar' + (skin === i ? ' current' : '');
       el.innerHTML = '<canvas width="88" height="88"></canvas>' + name +
         '<span class="tag">' + tagline + '</span>' +
-        '<small>' + (locked ? n + ' ★' : skin === i ? 'Équipée' : 'Choisir') + '</small>';
+        '<small>' + (locked ? (SKINS[i][7] ? SKINS[i][7] + ' succès' : n + ' ★') : skin === i ? 'Équipée' : 'Choisir') + '</small>';
       renderSkinIcon(el.querySelector('canvas'), i, skin === i ? 'happy' : 'idle');
       el.disabled = locked;
       el.onclick = () => { skin = i; selectSkin(); save(); tone(690); tone(880, 0.12, 0.05); panel(to); };
       g.append(el);
     });
+    body.scrollTop = scroll;
   } else {
     const paused = to === 'pause';
     $('#heading').textContent = paused ? 'Pause' : 'Réglages';
@@ -790,10 +897,17 @@ function panel(to) {
       button(dailyStage != null ? 'Défi du jour' : 'Parcours', () => panel(dailyStage != null ? 'daily' : 'map'));
       button('Accueil', goHome);
     } else {
-      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0 || dailySave.streak > 0) {
+      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0 || dailySave.streak > 0 ||
+          perfect.some(Boolean) || bestTime.some(Boolean) || dailySave.done.some(Boolean) ||
+          Object.values(stats).some(v => Array.isArray(v) ? v.length : v)) {
         let armed = false;
         const wipe = button('Réinitialiser la progression', () => {
           if (!armed) { armed = true; wipe.textContent = 'Confirmer la réinitialisation ?'; return; }
+          stats = {}; chain = []; retries = 0; attemptOpen = false;
+          clearTimeout(toastTimer);
+          announcements.length = 0;
+          pendingSkins.clear();
+          showAnnouncement();
           best = []; collected = []; perfect = []; bestTime = []; resume = 0; skin = 0;
           dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
           selectSkin(); save(); tone(280, 0.15); panel(to);
@@ -816,6 +930,7 @@ window.backGame = () => {
 $('#pause').onclick = () => state?.won ? goHome() : panel('pause');
 $('#play').onclick = () => { tone(523); tone(784, 0.18, 0.09); start(resume); };
 $('#options').onclick = () => panel('prefs');
+$('#trophies').onclick = () => panel('trophies');
 $('#wardrobe').onclick = () => panel('skins');
 $('#browse').onclick = () => { mapChapter = Math.floor(resume / 10); panel('map'); };
 $('#dailyBtn').onclick = () => { tone(659, 0.09); panel('daily'); };
@@ -828,6 +943,11 @@ $('#sound').onclick = () => { on = !on; save(); soundIcon(); tone(625); };
 $('#reset').onclick = $('#retry').onclick = () => start(level, false, dailyStage);
 $('#hint').onclick = () => {
   if (activeDailyMod()?.id === 'nohint') return;
+  stats.hints ??= [];
+  if (!stats.hints.includes(level)) {
+    stats.hints.push(level);
+    saveStats();
+  }
   hintStage = (hintStage + 1) % 3;
   updateHud();
 };

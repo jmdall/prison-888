@@ -1,6 +1,12 @@
 # Prison 888 · Mobile
 
-Jeu de puzzle hors ligne sur afficheurs 7 segments : **100 niveaux** répartis en **10 chapitres** (300 étoiles et 12 billes à débloquer), incluant les modes **Demi-tour**, **Gravité inversée**, **Câblage** et la **Tour verticale 2×2 (88/88)**.
+Jeu de puzzle hors ligne sur afficheurs 7 segments : **100 niveaux** répartis en **10 chapitres** (300 étoiles, 21 succès et 14 billes), incluant les modes **Demi-tour**, **Gravité inversée**, **Câblage** et la **Tour verticale 2×2 (88/88)**.
+
+Le menu **Succès** affiche 21 objectifs dont 3 secrets. Comète devient disponible à 6 succès et Éclipse à 15. Les anciennes sauvegardes donnent automatiquement les succès déductibles des records et de la série quotidienne enregistrée. Les nouveaux compteurs démarrent à la mise à jour. Les séries en cours pour Intouchable et Obstiné se jouent en une session.
+
+- **Obstiné** compte uniquement les chutes sur un même niveau. Un redémarrage manuel ne rapporte aucune chute.
+- **Sans filet** exige un coup parfait sans aide. Un indice consulté reste enregistré pour ce niveau jusqu’à sa prochaine victoire validée, même après fermeture du jeu.
+- Une sortie sans remplir la condition du défi quotidien conserve les étoiles, cristaux, records et gestes du parcours. Elle interrompt la série Intouchable et ne valide aucun exploit propre à cet essai.
 
 Ouvrir `assets/index.html` dans un navigateur moderne (fonctionne 100 % hors ligne). Au clavier : `1`–`4` modifient les chiffres, `A`/`Z` ou `Q`/`W` actionnent les plateformes orange, `R` recommence le niveau et `Échap` ouvre la pause.
 
@@ -8,12 +14,14 @@ Les records, les cristaux, le prochain niveau, la bille et les réglages sont co
 
 ## Développement & vérification
 
-Le code source modulaire se trouve dans `src/` (`engine.js`, `render.js`, `ui.js`, `chapters.js`, `template.html` et `levels/ch01.js`…`ch10.js`).
+Le code source modulaire se trouve dans `src/` (`achievements.js`, `engine.js`, `render.js`, `ui.js`, `chapters.js`, `template.html` et `levels/ch01.js`…`ch10.js`).
 
 - Recompiler `assets/index.html` (sans dépendance, Node.js requis) :
   `node scripts/build-web.mjs`
 - Vérifier automatiquement la physique et la solvabilité des 100 niveaux (sortie, cristal et `par`) :
   `node scripts/verify-levels.mjs`
+- Vérifier les succès et les sauvegardes avec `node scripts/verify-achievements.mjs`.
+- Tester l’interface après compilation avec `node scripts/verify-achievements-ui.cjs`. Ce test utilise Playwright et Chromium. Pour installer les outils de test, lancer `npm install --no-save --package-lock=false playwright@1.60.0` puis `npx playwright install chromium`.
 
 ## Android
 

@@ -115,7 +115,10 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 .missed{color:#928bb2}
 #reward{font-size:3.4cqw;color:#c6bedc;margin-top:2.4cqw;text-align:center;padding:0 2cqw}
 #reward.crown{color:#ffe168;font-weight:750}
-#skinUnlock{margin-top:3cqw;width:88%;display:flex;align-items:center;gap:3cqw;padding:2.4cqw 3cqw;background:linear-gradient(135deg,#38255f,#24204c);border:1.5px solid #ffd966;border-radius:3.5cqw;box-shadow:0 0 22px #ffd85933;text-align:left;animation:appear .45s cubic-bezier(.15,1.8,.45,1) both}
+#skinUnlock{width:88%}
+#win{overflow-y:auto;justify-content:safe center}
+#win>*{flex-shrink:0}
+.unlock-card{margin-top:3cqw;display:flex;align-items:center;gap:3cqw;padding:2.4cqw 3cqw;background:linear-gradient(135deg,#38255f,#24204c);border:1.5px solid #ffd966;border-radius:3.5cqw;box-shadow:0 0 22px #ffd85933;text-align:left;animation:appear .45s cubic-bezier(.15,1.8,.45,1) both}
 #skinUnlock canvas{width:13cqw;height:13cqw;flex:none}
 #skinUnlock .info{flex:1;min-width:0}
 #skinUnlock .info b{display:block;color:#ffe27a;font-size:3.6cqw}
@@ -162,9 +165,24 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 #win{border-radius:0;z-index:4}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#panel.scroll-panel{display:flex;flex-direction:column;max-height:96vh;max-height:96svh;min-height:0}
+#panel.scroll-panel .topline{flex:none}
+@media(max-aspect-ratio:3/4){#panel.scroll-panel{max-height:100vh;max-height:100svh}}
+#home .topline{gap:1cqw;flex-wrap:wrap}
+#tally{font-size:4cqw;white-space:nowrap}
+#trophies{padding:2.4cqw 3cqw;border:1px solid #816331;border-radius:6cqw;background:#382941;color:#ffe47d;font-size:3.6cqw}
+.trophy{display:grid;grid-template-columns:1fr auto;gap:1cqw 2cqw;padding:3.4cqw;margin:2.4cqw 0;background:#292345;border:1px solid #504474;border-radius:3cqw;font-size:4cqw}
+.trophy span,.trophy progress{grid-column:1/-1;color:#ddd5f7;font-size:3.5cqw}
+.trophy b{color:#74f6d2;font-size:3.6cqw}
+.trophy progress{width:100%;height:1.6cqw;accent-color:#74f6d2;margin-top:1cqw}
+.trophy.earned{border-color:#957440;color:#ffe47d;background:linear-gradient(115deg,#493349,#282141)}
+#trophyToast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;width:max-content;max-width:90cqw;text-align:center;padding:3cqw 4cqw;background:#29203f;color:#ffe47d;border:1px solid #ddaf55;border-radius:4cqw;box-shadow:0 2cqw 5cqw #09052088;font:bold 3.8cqw system-ui}
+@media(prefers-reduced-motion:no-preference){#trophyToast{animation:notify .25s ease-out}}
+@keyframes notify{from{opacity:0;transform:translate(-50%,-100%)}}
 </style>
 <main><section id="home">
-<div class="topline"><span id="tally"></span><button class="gear" id="options" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 7H8m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
+<div class="topline"><span id="tally"></span><button id="trophies"></button><button class="gear" id="options" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 7H8m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
 <canvas id="city" width="760" height="620" role="img" aria-label="Prison 888"></canvas>
 <button id="play" class="primary"></button>
 <div id="selects"><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Parcours</button><button id="wardrobe"><canvas id="homeSkin" class="skin-mini" width="64" height="64"></canvas>Mes billes</button></div>
@@ -197,7 +215,7 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Indice</button>
 </div>
 <footer id="clue" aria-live="polite"></footer>
-</div></main>
+</div><div id="trophyToast" role="status" hidden></div></main>
 <script>
 /*BUNDLE*/
 </script>
