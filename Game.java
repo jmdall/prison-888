@@ -20,9 +20,9 @@ public final class Game extends Activity {
  @Override public void onCreate(Bundle state) {
   super.onCreate(state);
   game=new WebView(this);
-  game.setBackgroundColor(0xff100e25);
+  game.setBackgroundColor(0xff0d0a20);
   root=new FrameLayout(this);
-  root.setBackgroundColor(0xff100e25);
+  root.setBackgroundColor(0xff0d0a20);
   root.addView(game);
   setContentView(root);
   root.setOnApplyWindowInsetsListener(this::applyInsets);
