@@ -1,0 +1,6 @@
+dist/
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.aab
