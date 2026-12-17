@@ -1,0 +1,582 @@
+import { layoutMetrics, isManualBridge, createState, changeDigit, tuneBridge, stepState } from './engine.js';
+import { CHAPTERS, SKINS } from './chapters.js';
+import { createRng, drawLogo, createRenderer, createHeroRenderer } from './render.js';
+import { LEVELS } from './levels/index.js';
+
+const $ = s => document.querySelector(s);
+const ctx = $('#game').getContext('2d');
+const scale = Math.min(2, window.devicePixelRatio || 1);
+const rnd = createRng(888);
+const renderer = createRenderer(ctx, rnd);
+const heroRenderer = createHeroRenderer($('#city').getContext('2d'), rnd);
+drawLogo($('#logo').getContext('2d'));
+
+const TOTAL = LEVELS.length;
+const MAX_STARS = TOTAL * 3;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let best = [], collected = [];
+let view = 'home', returnTo = 'home', skin = 0, haptic = false, resume = 0, on = true, local = true;
+let mapChapter = 0;
+
+// Load save (with seamless migration from v1 15-level save)
+try {
+  const v2 = localStorage.getItem('prison888.v2');
+  if (v2) {
+    [best, collected] = JSON.parse(v2);
+  } else {
+    const v1 = localStorage.getItem('prison888.detours1');
+    if (v1) {
+      const [b1, c1] = JSON.parse(v1);
+      const oldNames = [
+        'Premier saut', 'L’aiguillage', 'Tremplin', 'Deux étages', 'À temps',
+        'Monte-charge', 'Le treuil', 'Haute voltige', 'La bascule', 'Le passage',
+        'Le détour', 'Catapulte', 'Deux ascenseurs', 'Ricochet', 'La grande fuite',
+      ];
+      oldNames.forEach((nm, oi) => {
+        const ni = LEVELS.findIndex(l => l.name === nm);
+        if (ni >= 0) {
+          if (b1[oi] != null) best[ni] = b1[oi];
+          if (c1[oi]) collected[ni] = true;
+        }
+      });
+    }
+  }
+  const p = JSON.parse(localStorage.getItem('prison888.mobile') || '{}');
+  if (Number.isInteger(p.skin) && SKINS[p.skin]?.[3] <= totalStars()) skin = p.skin;
+  haptic = !!p.haptic;
+  on = p.on !== false;
+  if (Number.isInteger(p.resume) && LEVELS[p.resume]) resume = p.resume;
+} catch {
+  local = false;
+}
+
+function save() {
+  try {
+    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, skin, resume }));
+    localStorage.setItem('prison888.v2', JSON.stringify([best, collected]));
+  } catch {
+    local = false;
+  }
+}
+
+let chime = null;
+function unlockAudio() {
+  if (window.AudioContext) {
+    chime ??= new AudioContext();
+    if (chime.state === 'suspended') chime.resume();
+  }
+}
+document.addEventListener('pointerdown', unlockAudio);
+
+function tone(f, d = 0.08, delay = 0, kind = 'sine') {
+  if (!on || !chime) return;
+  const t = chime.currentTime + delay;
+  const o = chime.createOscillator(), v = chime.createGain();
+  o.type = kind;
+  o.frequency.value = f;
+  v.gain.setValueAtTime(0.072, t);
+  v.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(v);
+  v.connect(chime.destination);
+  o.start(t);
+  o.stop(t + d);
+}
+
+function buzz(ms) { if (haptic && navigator.vibrate) navigator.vibrate(ms); }
+
+function starsFor(i) {
+  return [best[i] != null, !!collected[i], best[i] != null && best[i] <= LEVELS[i].par];
+}
+
+function totalStars() {
+  let n = 0;
+  for (let i = 0; i < TOTAL; i++) {
+    const s = starsFor(i);
+    if (s[0]) n++;
+    if (s[1]) n++;
+    if (s[2]) n++;
+  }
+  return n;
+}
+
+function chapterStars(ch) {
+  let n = 0;
+  const from = ch * 10, to = Math.min(TOTAL, from + 10);
+  for (let i = from; i < to; i++) n += starsFor(i).filter(Boolean).length;
+  return n;
+}
+
+function selectSkin() {
+  document.documentElement.style.setProperty('--orb', SKINS[skin][1]);
+  document.documentElement.style.setProperty('--shade', SKINS[skin][2]);
+}
+
+function soundIcon() {
+  $('#waves').setAttribute('d', on ? 'M16 8q4 4 0 8M19 5q7 7 0 14' : 'M16 9l6 6m0-6-6 6');
+  $('#sound').setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+}
+
+let level = 0, state = null, hand = null, hintStage = 0;
+let specks = [], trail = [];
+
+const INTRO_RULES = {
+  0: 'Touche un chiffre pour ajouter 1. La bille roule vers la sortie verte.',
+  1: 'Touche ou glisse le pont orange pour changer son inclinaison.',
+  2: 'Le ressort jaune propulse la bille vers le haut.',
+  10: 'Le pont turquoise disparaît quand sa jauge se vide.',
+  11: 'La nacelle violette monte et descend automatiquement.',
+  12: 'Glisse ou touche la nacelle orange pour la déplacer.',
+  14: 'Chaque +1 inverse la pente de la bascule bleue.',
+  20: 'Les anneaux violets téléportent la bille.',
+  22: 'Tire ou touche la plaque orange quand la bille est dessus.',
+  30: 'Le losange doré inverse le sens de la bille.',
+  40: 'L’anneau cyan-rose inverse la gravité.',
+  50: 'Les câbles relient les chiffres (+1 rose, -1 bleu).',
+  60: 'Tour 2×2 : touche directement un chiffre ou les 4 boutons.',
+};
+let playX = 0, playY = 0, viewW = 360, viewH = 346;
+let last = 0, acc = 0, heroTime = 0;
+
+function burst(x, y, c, n) {
+  for (let j = 0; j < n; j++) {
+    const a = rnd() * Math.PI * 2, v = 25 + 100 * rnd();
+    specks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, c, l: 0.28 + rnd() * 0.35 });
+  }
+}
+
+function fitCanvas() {
+  const L = state ? state.L : LEVELS[level];
+  const { H } = layoutMetrics(L);
+  const screen = $('#screen'), g = $('#game');
+  screen.style.aspectRatio = '360/' + H;
+  const sr = screen.getBoundingClientRect?.(), br = $('#board').getBoundingClientRect?.();
+  const full = sr && br && br.height > 0 && sr.width > 0 && window.innerWidth / window.innerHeight <= 0.75;
+  if (full) {
+    const left = sr.left - br.left;
+    const top = sr.top - br.top;
+    g.style.left = -left + 'px';
+    g.style.top = -top + 'px';
+    g.style.width = br.width + 'px';
+    g.style.height = br.height + 'px';
+    playX = left * 360 / sr.width;
+    playY = top * 360 / sr.width;
+    viewW = br.width * 360 / sr.width;
+    viewH = br.height * 360 / sr.width;
+  } else {
+    g.style.left = '';
+    g.style.top = '';
+    g.style.width = '';
+    g.style.height = '';
+    playX = 0;
+    playY = 0;
+    viewW = 360;
+    viewH = H;
+  }
+  const cw = Math.round(viewW * scale), ch = Math.round(viewH * scale);
+  if (ctx.canvas.width !== cw || ctx.canvas.height !== ch) {
+    ctx.canvas.width = cw;
+    ctx.canvas.height = ch;
+  }
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+}
+
+function buildControls(L) {
+  const { count } = layoutMetrics(L);
+  const tower = L.layout === 'tower';
+  $('#board').classList.toggle('tower', tower);
+
+  const tZone = $('.targets'), kZone = $('.keys');
+  tZone.replaceChildren();
+  kZone.replaceChildren();
+
+  for (let i = 0; i < count; i++) {
+    const tb = document.createElement('button');
+    tb.dataset.i = i;
+    tb.tabIndex = -1;
+    tb.onclick = () => triggerDigit(i);
+    tZone.append(tb);
+
+    const kb = document.createElement('button');
+    kb.dataset.i = i;
+    kb.innerHTML = '<span>+1</span>';
+    kb.onclick = () => triggerDigit(i);
+    kZone.append(kb);
+  }
+}
+
+function mountHandles() {
+  hand = null;
+  const zone = $('#handles');
+  zone.replaceChildren();
+  const { H } = layoutMetrics(state.L);
+  state.bridges.forEach((p, i) => {
+    if (!isManualBridge(p)) return;
+    const b = document.createElement('button');
+    b.className = 'handle';
+    b.style.left = (p.x / 3.6) + '%';
+    b.style.width = ((p.w || 60) / 3.6) + '%';
+    const lo = p.type === 'pull' ? p.to : p.initial - 32;
+    const hi = p.type === 'launch' ? p.initial + 42 : p.initial + 32;
+    b.style.top = ((lo - 24) / (H / 100)) + '%';
+    b.style.height = ((hi - lo + 48) / (H / 100)) + '%';
+    b.setAttribute('aria-label', p.type === 'pull' ? 'Déplacer la nacelle' : p.type === 'launch' ? 'Actionner la catapulte' : 'Incliner le pont');
+    b.onpointerdown = e => {
+      if (hand || state.won || state.fall) return;
+      b.setPointerCapture(e.pointerId);
+      hand = { i, y: e.clientY, id: e.pointerId, delta: 0 };
+    };
+    b.onpointermove = e => {
+      if (hand?.id === e.pointerId) hand.delta = (e.clientY - hand.y) * 360 / $('#screen').clientWidth;
+    };
+    b.onpointerup = e => {
+      if (hand?.id !== e.pointerId) return;
+      const dy = (e.clientY - hand.y) * 360 / $('#screen').clientWidth;
+      hand = null;
+      triggerBridge(i, Math.abs(dy) < 8 ? 0 : Math.sign(dy));
+    };
+    b.onlostpointercapture = b.onpointercancel = () => { hand = null; };
+    b.onclick = e => { if (!e.detail && e.pointerType !== 'touch' && e.pointerType !== 'mouse') triggerBridge(i); };
+    zone.append(b);
+  });
+}
+
+function updateHud() {
+  const L = state.L;
+  $('#level').textContent = (level + 1) + '/' + TOTAL + ' ▾';
+  $('#name').textContent = L.name;
+  $('#moves').textContent = String(state.moves).padStart(2, '0');
+  $('#clue').textContent = hintStage === 2 ? L.help : hintStage === 1 ? (L.tip || L.help) : (INTRO_RULES[level] || '');
+  $('#hint').lastChild.textContent = hintStage === 0 ? 'Indice' : hintStage === 1 ? 'Solution' : 'Masquer';
+  $('#objectives').innerHTML = ['Sortie', 'Cristal', L.par + (L.par === 1 ? ' geste max' : ' gestes max')].map((s, i) => {
+    const done = starsFor(level)[i];
+    const live = [state.won, state.got, state.moves <= L.par][i];
+    return '<span class="' + (done ? 'done' : live ? 'live' : '') + '">' + (done ? '★ ' : '☆ ') + s + '</span>';
+  }).join('');
+
+  const labels = L.layout === 'tower' ? ['Haut gauche', 'Haut droite', 'Bas gauche', 'Bas droite'] : ['Gauche', 'Milieu', 'Droite'];
+  const keyBtns = $('.keys').children;
+  for (let i = 0; i < state.digits.length; i++) {
+    const cap = L.caps?.[i];
+    const rem = cap != null ? Math.max(0, cap - state.used[i]) : null;
+    const kb = keyBtns[i];
+    if (kb) {
+      kb.disabled = rem === 0;
+      const linked = L.links?.some(l => l[0] === i);
+      const tag = rem != null ? (rem === 0 ? 'FIXE' : '×' + rem) : (linked ? '⚡' : '');
+      kb.innerHTML = (L.layout === 'tower' ? '<i>' + (i + 1) + '</i>' : '') + '+1' + (tag ? '<small>' + tag + '</small>' : '');
+    }
+    const aria = labels[i] + ' · ' + state.digits[i] + ' → ' + ((state.digits[i] + 1) % 10);
+    document.querySelectorAll('[data-i="' + i + '"]').forEach(el => el.setAttribute('aria-label', aria));
+  }
+}
+
+function handleEvent(ev, a, b, c) {
+  const L = state.L;
+  const { W, xs, exit } = layoutMetrics(L);
+  if (ev === 'change') {
+    buzz(9);
+    tone(300 + state.digits[a] * 34 + a * 66, 0.115, 0, 'triangle');
+    burst(xs[a] + W / 2, L.m[a] + L.h[a], '#ff87a6', 7);
+    updateHud();
+  } else if (ev === 'blocked') {
+    tone(140, 0.08, 0, 'square');
+  } else if (ev === 'launchWait') {
+    $('#clue').textContent = 'Attends que la bille soit sur la plaque orange.';
+  } else if (ev === 'launch') {
+    burst(state.ball.x, state.ball.y, '#ffb757', 17);
+    tone(460); tone(880, 0.2, 0.05);
+    updateHud();
+  } else if (ev === 'tune') {
+    tone(b < 0 ? 740 : 410, 0.13);
+    updateHud();
+  } else if (ev === 'spring') {
+    burst(state.ball.x, state.ball.y + 8 * state.ball.g, '#ffde72', 14);
+    tone(460, 0.16); tone(780, 0.19, 0.05);
+  } else if (ev === 'bounce') {
+    tone(190, 0.095);
+    burst(state.ball.x, state.ball.y + 9 * state.ball.g, '#ffde72', 5);
+  } else if (ev === 'turn') {
+    tone(580, 0.1); tone(420, 0.1, 0.04);
+    burst(a, b, '#ffbe55', 14);
+  } else if (ev === 'grav') {
+    tone(c < 0 ? 640 : 380, 0.14); tone(c < 0 ? 960 : 260, 0.18, 0.05);
+    burst(a, b, '#5be7ff', 18);
+  } else if (ev === 'warp') {
+    burst(a, b, '#c781ff', 18);
+    burst(c, state.ball.y, '#ba74ff', 18);
+    tone(520, 0.18); tone(1080, 0.15, 0.08);
+    trail = [];
+  } else if (ev === 'star') {
+    buzz(22);
+    burst(...L.star, '#ffe352', 24);
+    tone(880, 0.15); tone(1320, 0.21, 0.08);
+    updateHud();
+  } else if (ev === 'win') {
+    finish();
+  } else if (ev === 'fall') {
+    tone(123, 0.4);
+    burst(state.ball.x, a ? 14 : layoutMetrics(L).H - 14, '#ff7090', 14);
+  } else if (ev === 'restart') {
+    start(level, true);
+  }
+}
+
+function triggerDigit(i) {
+  if (view !== 'game') return;
+  if (changeDigit(state, i, handleEvent)) {
+    const key = $('.keys').children[i];
+    if (key) { key.classList.add('down'); setTimeout(() => key.classList.remove('down'), 90); }
+  }
+}
+
+function triggerBridge(i, dir = 0) {
+  if (view !== 'game') return;
+  tuneBridge(state, i, dir, handleEvent);
+}
+
+function start(i, again = false) {
+  level = i;
+  resume = i;
+  mapChapter = Math.floor(i / 10);
+  state = createState(LEVELS[i]);
+  if (!again) hintStage = 0;
+  trail = [];
+  specks = [];
+  buildControls(state.L);
+  mountHandles();
+  $('#win').hidden = true;
+  switchScreen('game');
+  save();
+  updateHud();
+}
+
+function finish() {
+  const L = state.L;
+  const before = totalStars();
+  best[level] = Math.min(best[level] ?? Infinity, state.moves);
+  if (state.got) collected[level] = true;
+  const remaining = LEVELS.findIndex((_, i) => best[i] == null);
+  resume = level < TOTAL - 1 && best[level + 1] == null ? level + 1 : remaining >= 0 ? remaining : level;
+  save();
+  buzz([24, 55, 40]);
+  updateHud();
+  const { exit } = layoutMetrics(L);
+  burst(exit.x, exit.top ? 28 : exit.y + 4, '#70ffe1', 45);
+  [523, 659, 784, 1046].forEach((n, j) => tone(n, 0.33, j * 0.085));
+  const nowStars = totalStars();
+  $('#message').textContent = nowStars === MAX_STARS ? 'Les ' + MAX_STARS + ' étoiles !' : state.warped ? 'Raccourci réussi !' : 'Bille libérée !';
+  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + ' · ★ ' + nowStars + '/' + MAX_STARS;
+  const run = [true, state.got, state.moves <= L.par];
+  $('#prize').innerHTML = starsFor(level).map((earned, i) =>
+    '<div class="' + (run[i] ? 'fresh' : earned ? 'saved' : 'missed') + '">' + (earned ? '★' : '☆') +
+    '<small>' + ['Sortie', 'Cristal', '≤ ' + L.par + (L.par === 1 ? ' geste' : ' gestes')][i] + '</small></div>'
+  ).join('');
+  $('#reward').textContent = run.every(Boolean)
+    ? 'Trois étoiles en une fois !'
+    : starsFor(level).every(Boolean)
+      ? 'Trois étoiles cumulées !'
+      : 'Les étoiles restent acquises entre les essais.';
+  const unlocked = SKINS.find(s => s[3] > before && s[3] <= nowStars);
+  if (unlocked) $('#reward').textContent = 'Bille ' + unlocked[0] + ' débloquée dans « Mes billes » !';
+  $('#next').textContent = level === TOTAL - 1 ? 'Voir les parcours' : 'Défi suivant →';
+}
+
+function switchScreen(to) {
+  hand = null;
+  acc = 0;
+  view = to;
+  $('#home').hidden = to !== 'home';
+  $('#board').hidden = to !== 'game';
+  $('#panel').hidden = to === 'home' || to === 'game';
+  if (to === 'game') fitCanvas();
+  if (to === 'home') {
+    const n = totalStars();
+    const next = SKINS.find(s => s[3] > n);
+    const wonCount = best.filter(v => v != null).length;
+    $('#tally').textContent = '★ ' + n + ' / ' + MAX_STARS;
+    $('#play').innerHTML = '<span>' + (!wonCount && !resume ? 'Jouer' : wonCount === TOTAL ? 'Rejouer' : 'Continuer') +
+      '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + '</small></span>';
+    $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
+      const s = chapterStars(ch);
+      const any = Array.from({ length: 10 }, (__, k) => best[ch * 10 + k] != null).some(Boolean);
+      return '<i class="' + (s === 30 ? 'gold' : any ? 'yes' : '') + '"></i>';
+    }).join('');
+    $('#unlock').textContent = local
+      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · Bille ' + next[0] + ' à ' + next[3] + ' ★' : ' · Toutes les billes débloquées !')
+      : 'Sauvegarde locale indisponible';
+    heroRenderer.hero(1.5, skin, reduced);
+  }
+}
+
+function goHome() { switchScreen('home'); }
+
+function panel(to) {
+  if (view !== to) returnTo = view;
+  switchScreen(to);
+  const body = $('#content');
+  body.replaceChildren();
+  const button = (title, fn, cl = 'row') => {
+    const b = document.createElement('button');
+    b.innerHTML = title;
+    b.className = cl;
+    b.onclick = fn;
+    body.append(b);
+    return b;
+  };
+  const text = msg => { const p = document.createElement('p'); p.textContent = msg; body.append(p); };
+
+  if (to === 'map') {
+    $('#heading').textContent = 'Parcours';
+    const tabs = document.createElement('div');
+    tabs.className = 'chapters';
+    CHAPTERS.forEach((ch, idx) => {
+      const st = chapterStars(idx);
+      const b = document.createElement('button');
+      b.className = 'chap' + (idx === mapChapter ? ' current' : '') + (st === 30 ? ' gold' : '');
+      b.style.setProperty('--ch', ch.color);
+      b.innerHTML = '<b>' + String(ch.id).padStart(2, '0') + '</b><small>' + st + '/30</small>';
+      b.setAttribute('aria-label', 'Chapitre ' + ch.id + ' ' + ch.name + ' ' + st + ' sur 30 étoiles');
+      b.onclick = () => { mapChapter = idx; tone(520 + idx * 24, 0.06); panel('map'); };
+      tabs.append(b);
+    });
+    body.append(tabs);
+
+    const ch = CHAPTERS[mapChapter];
+    const head = document.createElement('div');
+    head.className = 'chaphead';
+    head.style.setProperty('--ch', ch.color);
+    head.innerHTML = '<h3>' + String(ch.id).padStart(2, '0') + ' · ' + ch.name.toUpperCase() + '</h3><small>' + ch.sub + '</small>';
+    body.append(head);
+
+    const g = document.createElement('div');
+    g.className = 'grid';
+    body.append(g);
+    const from = mapChapter * 10, toIdx = Math.min(TOTAL, from + 10);
+    for (let i = from; i < toIdx; i++) {
+      const b = document.createElement('button');
+      b.className = 'route' + (i === resume ? ' current' : '');
+      b.innerHTML = String(i + 1).padStart(2, '0') + '<small>' + starsFor(i).map(v => v ? '<em>★</em>' : '☆').join('') + '</small>';
+      b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name + ' ' + starsFor(i).filter(Boolean).length + ' étoiles');
+      b.onclick = () => start(i);
+      g.append(b);
+    }
+    text('★ ' + totalStars() + '/' + MAX_STARS + ' · Sortie, cristal et gestes. Chaque étoile se gagne séparément.');
+    button('Accueil', goHome);
+  } else if (to === 'skins') {
+    $('#heading').textContent = 'Mes billes';
+    text('★ ' + totalStars() + '/' + MAX_STARS + ' · Débloque 12 billes au fil des 10 chapitres.');
+    const g = document.createElement('div');
+    g.id = 'closet';
+    body.append(g);
+    SKINS.forEach(([name, a, b, n], i) => {
+      const locked = n > totalStars();
+      const el = document.createElement('button');
+      el.className = 'avatar' + (skin === i ? ' current' : '');
+      el.innerHTML = '<i class="marble" style="--orb:' + a + ';--shade:' + b + '"></i>' + name + '<small>' + (locked ? n + ' ★' : skin === i ? 'Équipée' : 'Choisir') + '</small>';
+      el.disabled = locked;
+      el.onclick = () => { skin = i; selectSkin(); save(); tone(690); panel(to); };
+      g.append(el);
+    });
+  } else {
+    const paused = to === 'pause';
+    $('#heading').textContent = paused ? 'Pause' : 'Réglages';
+    if (paused) {
+      const ch = CHAPTERS[Math.floor(level / 10)];
+      text('Ch.' + ch.id + ' · Niveau ' + (level + 1) + ' · ' + state.L.name + (best[level] != null ? ' · Record ' + best[level] : ''));
+      button('Reprendre', () => switchScreen('game'), 'primary');
+      button('Recommencer', () => start(level));
+    }
+    button('Son <b>' + (on ? 'Activé' : 'Coupé') + '</b>', () => { $('#sound').click(); panel(to); });
+    if (navigator.vibrate) {
+      button('Vibrations <b>' + (haptic ? 'Activées' : 'Coupées') + '</b>', () => { haptic = !haptic; save(); buzz(28); panel(to); });
+    }
+    if (paused) {
+      button('Parcours', () => panel('map'));
+      button('Accueil', goHome);
+    } else {
+      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0) {
+        let armed = false;
+        const wipe = button('Réinitialiser la progression', () => {
+          if (!armed) { armed = true; wipe.textContent = 'Confirmer la réinitialisation ?'; return; }
+          best = []; collected = []; resume = 0; skin = 0; selectSkin(); save(); tone(280, 0.15); panel(to);
+        }, 'row danger');
+      }
+      text('Touche un chiffre pour lui ajouter 1. Glisse ou touche les plateformes orange. Sur clavier : 1-4, A/Z (ou Q/W), R et Échap.');
+    }
+    if (!local) text('Stockage local indisponible. Les étoiles restent disponibles pour cette session.');
+  }
+}
+
+window.pauseGame = () => { if (view === 'game' && state && !state.won) panel('pause'); };
+window.backGame = () => {
+  if (view === 'home') return false;
+  if (view === 'game') { if (state?.won) goHome(); else panel('pause'); }
+  else switchScreen(returnTo);
+  return true;
+};
+
+$('#pause').onclick = () => state?.won ? goHome() : panel('pause');
+$('#play').onclick = () => { tone(523); tone(784, 0.18, 0.09); start(resume); };
+$('#options').onclick = () => panel('prefs');
+$('#wardrobe').onclick = () => panel('skins');
+$('#browse').onclick = () => { mapChapter = Math.floor(resume / 10); panel('map'); };
+$('#level').onclick = () => { mapChapter = Math.floor(level / 10); panel('map'); };
+$('#dismiss').onclick = window.backGame;
+$('#sound').onclick = () => { on = !on; save(); soundIcon(); tone(625); };
+$('#reset').onclick = $('#retry').onclick = () => start(level);
+$('#hint').onclick = () => { hintStage = (hintStage + 1) % 3; updateHud(); };
+$('#next').onclick = () => { if (level === TOTAL - 1) panel('map'); else start(level + 1); };
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    window.pauseGame();
+    if (chime?.state === 'running') chime.suspend();
+  }
+});
+
+document.addEventListener('keydown', e => {
+  unlockAudio();
+  if (e.repeat) return;
+  if (e.key === 'Escape') { window.backGame(); return; }
+  if (view === 'home' && e.key === 'Enter' && document.activeElement === document.body) $('#play').click();
+  if (view !== 'game' || !state) return;
+  const k = e.key.toLowerCase();
+  if (e.code === 'KeyQ' || k === 'q' || k === 'a') triggerBridge(0);
+  else if (e.code === 'KeyW' || k === 'w' || k === 'z') triggerBridge(1);
+  const digitIdx = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]
+    ?? { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
+  if (digitIdx != null && digitIdx < state.digits.length) triggerDigit(digitIdx);
+  if (k === 'r') start(level);
+});
+
+window.addEventListener('resize', () => { if (view === 'game') fitCanvas(); });
+
+function frame(now) {
+  if (view === 'game' && state) {
+    acc += Math.min(0.06, (now - last) / 1000);
+    while (acc >= 1 / 120) {
+      for (const s of specks) { s.x += s.vx / 120; s.y += s.vy / 120; s.vy += 210 / 120; s.l -= 1 / 120; }
+      specks = specks.filter(s => s.l > 0);
+      if (state.won) {
+        if (!specks.length) $('#win').hidden = false;
+      } else {
+        stepState(state, 1 / 120, hand, handleEvent);
+      }
+      acc -= 1 / 120;
+    }
+    if (!state.won || $('#win').hidden) {
+      renderer.draw({ state, hand, specks, trail, skin, playX, playY, viewW, viewH, t: now / 1000 });
+    }
+  } else if (view === 'home' && !reduced && now - heroTime > 33) {
+    heroTime = now;
+    heroRenderer.hero(now / 1000, skin, reduced);
+  }
+  last = now;
+  requestAnimationFrame(frame);
+}
+
+soundIcon();
+selectSkin();
+goHome();
+requestAnimationFrame(frame);

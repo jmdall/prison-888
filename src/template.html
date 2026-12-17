@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a20">
+<title>Prison 888 • Mobile</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--orb:#ffe367;--shade:#ffad2e}
+html{background:#0d0a20}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 32%,#332054 0%,#181331 54%,#0d0a20 92%);color:#fff9ed;font-family:system-ui,sans-serif;user-select:none;overscroll-behavior:none;padding:8px 0}
+main{width:min(94vw,466px,59vh);width:min(94vw,466px,59svh);container-type:inline-size}
+header,footer,.status,.actions{display:flex;align-items:center;justify-content:space-between}
+button{color:inherit;cursor:pointer;touch-action:manipulation;font:inherit;background:none;border:0;padding:0}
+button:focus-visible{outline:3px solid #ffdc65;outline-offset:3px}
+button:active{transform:translateY(.65cqw)}
+svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#home,#panel{padding:1cqw 2cqw;min-height:147cqw}
+.topline{display:flex;align-items:center;justify-content:space-between;font-size:4.7cqw;font-weight:800}
+.gear,#sound{display:grid;place-items:center;width:11.5cqw;height:11.5cqw;background:#2c244c;color:#f8eefd;border:1px solid #55497d;border-radius:3.5cqw}
+#tally{color:#ffdc6b;display:flex;align-items:center;gap:2cqw;font:800 4.5cqw monospace}
+#city{width:100%;display:block;margin:0 auto 2.5cqw}
+.primary,#selects button,.row,.route,.avatar,.chap{font-weight:750;border-radius:4cqw}
+.primary{display:flex;align-items:center;justify-content:center;gap:4cqw;width:100%;padding:3cqw 2cqw;background:#ff658a;box-shadow:inset 0 .85cqw #ffa6ae,0 1.5cqw #ad325d,0 2.4cqw #10091d;color:#300d29;font-size:6.4cqw;line-height:1.04}
+.primary:before{content:'';border:3cqw solid transparent;border-left:4.7cqw solid;border-right:0}
+.primary small{display:block;font:700 3.6cqw system-ui;margin-top:1cqw}
+#selects,.route,.avatar,.chap{display:grid}
+#selects{grid-template-columns:1fr 1fr;gap:3cqw;margin:5.5cqw 0 6cqw}
+#selects button,.row,.route,.avatar,.chap{background:linear-gradient(#332b57,#262043);border:1px solid #524677;box-shadow:0 1cqw #0b081b}
+#selects button{display:flex;align-items:center;justify-content:center;gap:2.4cqw;font-size:4.1cqw;height:14cqw}
+#selects svg{color:#74f6d2}
+.marble{display:inline-block;width:6cqw;height:6cqw;border-radius:50%;background:radial-gradient(circle at 34% 23%,#fff5cf 0 8%,transparent 10%),radial-gradient(circle at 50% 36%,var(--orb) 57%,var(--shade) 60%);position:relative}
+.marble:after,.marble:before{content:'';position:absolute;width:10%;height:20%;top:40%;left:37%;background:#341936;border-radius:1cqw}
+.marble:after{left:66%}
+#progress{height:1.8cqw;display:flex;gap:1cqw}
+#progress i{background:#433763;flex:1;border-radius:1cqw}
+#progress .yes{background:#76eac8}
+#progress .gold{background:#ffe168}
+#unlock{font-size:3.55cqw;font-weight:550;text-align:center;margin:2.4cqw auto;color:#d0c6eb}
+#panel h2{margin:0;font-size:7cqw;letter-spacing:-.04em}
+#panel .primary{margin:5cqw 0;font-size:5.4cqw;padding:4cqw}
+#content{overflow-y:auto}
+#content p{font-size:3.75cqw;line-height:1.45;color:#e3daf8;margin:3.5cqw 0 3cqw}
+.chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqw;margin:3.5cqw 0 2.5cqw}
+.chap{place-items:center;align-content:center;height:14.5cqw;border-radius:2.8cqw;font-family:monospace;gap:.4cqw;border-top:3px solid var(--ch)}
+.chap b{font-size:4.6cqw}
+.chap small{font-size:2.8cqw;color:#b8add4}
+.chap.gold small{color:#ffe168}
+.chap.current{background:#43305a;outline:2px solid var(--ch)}
+.chaphead{margin:2.5cqw 0 2.5cqw}
+.chaphead h3{margin:0;font:800 4cqw monospace;letter-spacing:.05em;color:var(--ch)}
+.chaphead small{display:block;font-size:3.4cqw;color:#c9bfe4;margin-top:.8cqw}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqw}
+.route{font:900 5.4cqw monospace;justify-items:center;align-content:center;gap:1.2cqw;height:18.5cqw;border-radius:3cqw}
+.route small{font-size:3.5cqw;letter-spacing:-.12em;color:#b1a3cd}
+.route em{font-style:normal;color:#ffdd6c}
+.route.current,.avatar.current{background:#43305a;outline:2px solid #ff7e98}
+#closet{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw;margin-top:3cqw}
+.avatar{place-items:center;align-content:center;height:27cqw;gap:1cqw;font-size:3.3cqw;border-radius:3.2cqw}
+.avatar .marble{height:10cqw;width:10cqw}
+.avatar small{color:#ffe27c;font-size:2.9cqw}
+.avatar:disabled{opacity:.62}
+.row{width:100%;margin-top:3cqw;padding:3.8cqw;display:flex;justify-content:space-between;font-size:4.1cqw;align-items:center}
+.row b{color:#80ead3}
+.row.danger{color:#ff94ad;border-color:#743c59}
+#logo{display:block;width:66%;image-rendering:pixelated}
+#objectives{display:flex;justify-content:space-between;margin:2cqw 0;font:600 3.35cqw system-ui;color:#bdb2d9}
+#objectives span{padding:1.3cqw 2.4cqw;border:1px solid #49416d;border-radius:4cqw;background:#1a1733}
+#objectives .done{color:#ffda61;border-color:#967344}
+#objectives .live{color:#89efd5;border-color:#37716f}
+.status{margin:0 0 1.7cqw;color:#b9b1d5;font:bold 2.9cqw ui-monospace,monospace;letter-spacing:0}
+.status b{color:#f9f4ff;font-size:4cqw}
+.status #name{font:700 3.65cqw system-ui}
+.status span{display:flex;align-items:center;gap:1cqw}
+#level{min-height:10cqw;padding:1cqw 1.8cqw;border:1px solid #625a88;border-radius:2cqw;color:#ffdd6e;background:#292345;font-size:3.45cqw}
+#moves{color:#ffdc60}
+.machine{position:relative;background:linear-gradient(#302956,#211e3c);border:1px solid #564d83;padding:2.3cqw;border-radius:5cqw;box-shadow:0 1.6cqw #15132d,0 1.9cqw #403966,0 4cqw 9cqw #07061488}
+#screen{position:relative;overflow:hidden;border-radius:3cqw;box-shadow:0 0 0 .55cqw #100d25}
+#game{display:block;width:100%;touch-action:none}
+.keys,.targets{display:grid;grid-template-columns:repeat(3,1fr);padding-inline:0}
+.targets{position:absolute;inset:0 0 15%}
+#board.tower .targets{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;inset:6% 4% 12%}
+#board.tower .keys{grid-template-columns:repeat(4,1fr);gap:1.5cqw}
+#handles{position:absolute;inset:0;pointer-events:none}
+.handle{position:absolute;width:16.67%;touch-action:none;pointer-events:auto}
+.keys{margin:3.2cqw 0 2cqw;justify-items:center}
+.keys button{position:relative;width:87%;height:12cqw;border-radius:2.6cqw;background:#ff6687;color:#3a1032;font:bold 6cqw monospace;box-shadow:inset 0 .75cqw #ffa2ad,0 1.3cqw #ad325d,0 2cqw #110e26;transition:transform 60ms;display:flex;align-items:center;justify-content:center;gap:1cqw}
+#board.tower .keys button{width:95%;font-size:5cqw}
+.keys button i{position:absolute;top:1cqw;left:1.8cqw;font:800 2.7cqw monospace;font-style:normal;opacity:.65}
+.keys button small{position:absolute;top:1cqw;right:1.6cqw;font:800 2.6cqw monospace;background:#3a1032;color:#ffdbe5;padding:.3cqw 1cqw;border-radius:1.2cqw}
+.keys button:disabled{opacity:.42;filter:saturate(.35)}
+.keys button:active,.keys button.down{transform:translateY(1cqw);box-shadow:inset 0 .75cqw #ffa2ad,0 .4cqw #ad325d}
+#win{position:absolute;inset:0;z-index:2;background:#100d29f9;border-radius:5cqw;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+#win h2{color:#73ffcf;margin:2.8cqw;font-size:7cqw;letter-spacing:-.04em}
+#score{font:600 4cqw monospace;color:#ffe485}
+#prize{display:flex;justify-content:center;gap:4cqw;font-size:10cqw}
+#prize div{min-width:19cqw}
+#prize small{display:block;font:600 3.4cqw system-ui}
+.fresh{color:#ffdf62;text-shadow:0 0 18px #ffa62d80}
+.saved{color:#cfad60}
+.missed{color:#928bb2}
+#reward{font-size:3.4cqw;color:#c6bedc;margin-top:3cqw;text-align:center;padding:0 2cqw}
+#next{margin-top:5cqw;font-weight:800;font-size:4.4cqw;border-radius:3cqw;box-shadow:0 1.1cqw #338979;background:#6af6ca;color:#101933;padding:3.5cqw 6cqw}
+#retry{margin-top:5cqw;font-size:3.9cqw;color:#d9d2fa;padding:1cqw}
+.actions{margin:5cqw 1cqw 0;letter-spacing:0;font:600 3.8cqw system-ui}
+.actions button{display:flex;gap:1.4cqw;align-items:center;padding:2cqw 0;color:#d3cde7}
+#reset,#hint{min-height:10cqw}
+#hint{color:#79e8cf}
+#clue{justify-content:center;min-height:14cqw;font:500 3.85cqw/1.35 system-ui;color:#bdb5da;letter-spacing:0;text-align:center;margin-top:1cqw}
+#win:not([hidden]) #prize div{animation:appear .38s cubic-bezier(.15,1.9,.45,1) both}
+#prize div:nth-child(2){animation-delay:.11s!important}
+#prize div:nth-child(3){animation-delay:.22s!important}
+@keyframes appear{from{transform:translateY(12px) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@media(max-aspect-ratio:3/4){
+body{padding:0}
+main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+#home,#panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 4cqw max(12px,env(safe-area-inset-bottom))}
+#home .topline{margin-bottom:2cqw}
+#city{margin-top:auto}
+#selects{margin:5cqw 0 4cqw}
+#progress{margin-top:auto}
+#unlock{margin:2.4cqw auto 0}
+#board{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
+#board header,#objectives,#board .status,.keys,.actions,#clue{position:relative;z-index:2;padding-inline:3.5cqw}
+.machine{display:contents}
+#screen{position:relative;width:100%;margin-top:auto;overflow:visible;border-radius:0;box-shadow:none}
+#board.tower #screen{width:min(100%,43svh);margin-inline:auto}
+#game{position:absolute;left:0;width:100%;z-index:0;pointer-events:none}
+.targets,#handles{z-index:2}
+.keys{margin:clamp(3cqw,3svh,7cqw) 0 0}
+#board.tower .keys{margin:clamp(2cqw,1.8svh,4cqw) 0 0}
+.keys button{height:clamp(12cqw,6.8svh,15.5cqw)}
+#board.tower .keys button{height:clamp(11cqw,5.8svh,13.5cqw)}
+.actions{margin:auto 0 1cqw;padding-top:2cqw}
+#board.tower .actions{padding-top:1cqw;margin-bottom:0}
+#clue{min-height:11cqw;margin-top:0}
+#board.tower #clue{min-height:9cqw;font-size:3.5cqw}
+#win{border-radius:0;z-index:4}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main><section id="home">
+<div class="topline"><span id="tally"></span><button class="gear" id="options" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 7H8m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
+<canvas id="city" width="760" height="620" role="img" aria-label="Prison 888"></canvas>
+<button id="play" class="primary"></button>
+<div id="selects"><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Parcours</button><button id="wardrobe"><i class="marble"></i>Mes billes</button></div>
+<div id="progress"></div><div id="unlock"></div>
+</section>
+<section id="panel" hidden><div class="topline"><h2 id="heading"></h2><button class="gear" id="dismiss" aria-label="Fermer">✕</button></div><div id="content"></div></section>
+<div id="board" hidden>
+<header><button class="gear" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
+<canvas id="logo" width="247" height="28" role="img" aria-label="Prison 888"></canvas>
+<button id="sound" aria-label="Couper le son"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+</header>
+<div id="objectives"></div>
+<div class="status"><button id="level" aria-label="Choisir le parcours"></button><b id="name"></b><span>GESTES <b id="moves">00</b></span></div>
+<div class="machine">
+<div id="screen">
+<canvas id="game" width="1080" height="1038" role="img" aria-label="La bille avance dans les chiffres néon vers la sortie verte."></canvas>
+<div class="targets"></div><div id="handles"></div>
+</div>
+<div class="keys"></div>
+<section id="win" hidden aria-live="polite">
+<div id="prize"></div>
+<h2 id="message"></h2><div id="score"></div><div id="reward"></div>
+<button id="next"></button><button id="retry">Refaire ce défi</button>
+</section>
+</div>
+<div class="actions">
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Recommencer</button>
+<button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg>Indice</button>
+</div>
+<footer id="clue" aria-live="polite"></footer>
+</div></main>
+<script>
+/*BUNDLE*/
+</script>
+</html>
