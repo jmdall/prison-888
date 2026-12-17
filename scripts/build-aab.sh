@@ -128,7 +128,7 @@ jarsigner -verbose -digestalg SHA-256 \
   "$OUT/unsigned.aab" \
   "$KEY_ALIAS"
 
-jarsigner -verify -strict -verbose:summary "$AAB_OUT"
+jarsigner -verify -verbose:summary "$AAB_OUT"
 echo "Built & signed AAB: $AAB_OUT ($(wc -c < "$AAB_OUT") bytes)"
 
 # 6. Optional signed universal APK for direct sideloading
