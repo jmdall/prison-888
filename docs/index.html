@@ -280,6 +280,13 @@ body:has(#codeHost:not([hidden])){padding:0}
 .milestones span{font-size:3.3cqw;background:#2c244c;color:#d9ceed;padding:2cqw;border-radius:2cqw}
 .milestones .earned{color:#7dffe3;background:#174043}
 #content input[type=time]{color:white;min-height:44px;width:100%;font-size:4cqw}
+#premiumCard{display:grid;justify-items:center;gap:2cqw;padding:4cqw 2cqw;margin:3cqw auto;text-align:center;border-radius:6cqw;border:1px solid #ffc96a99;background:radial-gradient(ellipse at 50% 25%,#603475,#221736 70%);font:700 4.3cqw system-ui}
+#premiumCard canvas{width:20cqw}
+#premiumCard strong{font:900 8cqw system-ui;color:#ffdd79}
+#premiumCard small{color:#8affdf;margin-bottom:2cqw}
+#content #buy{background:#ffdf80;color:#301840;font-weight:900;text-align:center}
+#content #buy,#content #restore{justify-content:center;min-height:44px}
+button.saga-summit{width:93%;min-height:48px;color:#ffdf80}
 </style>
 <template id="codeTemplate"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -357,7 +364,7 @@ footer{gap:3px;font-size:clamp(11px,3.25cqw,15px)}
 <button id="play"></button><button id="secret"></button>
 <button id="dailyBtn"></button><button id="arcade"></button></div>
 <div id="selects"><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Parcours</button><button id="wardrobe"><canvas id="homeSkin" class="skin-mini" width="64" height="64"></canvas>Mes billes</button></div>
-<a id="download" hidden>94 autres niveaux sur Google Play ↗</a><div id="progress"></div><div id="unlock"></div>
+<a id="download" hidden>30 niveaux gratuits sur Android ↗</a><div id="progress"></div><div id="unlock"></div>
 </section>
 <section hidden id="codeHost"></section><section id="panel" hidden><div class="topline"><h2 id="heading"></h2><button class="gear" id="dismiss" aria-label="Fermer">✕</button></div><div id="content"></div></section>
 <div id="board" hidden>
@@ -562,15 +569,15 @@ Solve the daily code|Resuelve el código diario|Löse den Tagescode|Resolva o c�
 Regular|Constancia|Stammgast|Constância
 Clear the daily challenge 3 days in a row|Resuelve el reto 3 días seguidos|Löse den Tagescode 3 Tage in Folge|Resolva o desafio por 3 dias seguidos
 Halfway|A medio camino|Halbzeit|Metade do caminho
-Clear 50 levels|Supera 50 niveles|Schaffe 50 Level|Complete 50 fases
+Clear 15 levels|Supera 15 niveles|Schaffe 15 Level|Complete 15 fases
 Freedom|Libertad|Freiheit|Liberdade
-Clear 100 levels|Supera 100 niveles|Schaffe 100 Level|Complete 100 fases
+Clear 30 levels|Supera 30 niveles|Schaffe 30 Level|Complete 30 fases
 Collector|Coleccionista|Sammler|Colecionador
-Collect every crystal|Recoge todos los cristales|Sammle alle Kristalle|Colete todos os cristais
+Collect 30 crystals|Recoge 30 cristales|Sammle 30 Kristalle|Colete 30 cristais
 Legend|Leyenda|Legende|Lenda
-Earn every star|Consigue todas las estrellas|Hole alle Sterne|Obtenha todas as estrelas
+Earn 90 stars|Consigue 90 estrellas|Hole 90 Sterne|Obtenha 90 estrelas
 Ultimate crown|Corona suprema|Letzte Krone|Coroa suprema
-Earn all 100 crowns|Consigue las 100 coronas|Hole alle 100 Kronen|Ganhe todas as 100 coroas
+Earn 30 crowns|Consigue 30 coronas|Hole 30 Kronen|Ganhe todas 30 coroas
 Locksmith|Cerrajero|Schlosser|Chaveiro
 Open 5 cells|Abre 5 celdas|Öffne 5 Zellen|Abra 5 celas
 Pure gold|Oro puro|Pures Gold|Ouro puro
@@ -724,7 +731,7 @@ function localizeGame() {
     reset: 'Restart',
     hint: 'Hint',
     rate: 'Review on Google Play ↗',
-    download: '94 more levels on Google Play ↗',
+    download: downloadText,
   };
   for (const [id, label] of Object.entries(buttons))
     document.getElementById(id).lastChild.textContent = translate(label);
@@ -763,6 +770,7 @@ function localizeGame() {
     ['Pulsar', 'Legendary · Orbit'],
   ];
   SKINS.forEach((s, i) => {
+    if(s[9])return;
     if(s[8])s[0]=milestones.find(([d])=>d===s[8])[1];
     else [s[0], s[6]] = skins[i].map(translate);
   });
@@ -790,11 +798,11 @@ const awardLabels = [
   ['Royal collection', 'Earn 10 crowns'],
   ['Rendezvous', 'Solve the daily code'],
   ['Regular', 'Clear the daily challenge 3 days in a row'],
-  ['Halfway', 'Clear 50 levels'],
-  ['Freedom', 'Clear 100 levels'],
-  ['Collector', 'Collect every crystal'],
-  ['Legend', 'Earn every star'],
-  ['Ultimate crown', 'Earn all 100 crowns'],
+  ['Halfway', 'Clear 15 levels'],
+  ['Freedom', 'Clear 30 levels'],
+  ['Collector', 'Collect 30 crystals'],
+  ['Legend', 'Earn 90 stars'],
+  ['Ultimate crown', 'Earn 30 crowns'],
 ];
 
 const CHAPTERS = [
@@ -826,16 +834,16 @@ const CHAPTER_THEMES = [
 const SKINS = [
   ['Soleil', '#ffe367', '#ffad2e', 0, 'classic', 'spark', 'Sourire classique'],
   ['Ninja', '#84ffcf', '#13bea0', 10, 'ninja', 'mint', 'Bandeau & discrétion'],
-  ['Cool', '#ffa4c3', '#fb5185', 25, 'cool', 'pixel', 'Lunettes néon'],
-  ['Cyclope', '#86eaff', '#4184ff', 45, 'cyclops', 'bubble', 'Œil géant & antenne'],
-  ['Chaton', '#d4afff', '#955cfa', 70, 'cat', 'star', 'Oreilles & moustaches'],
-  ['Pirate', '#ffc078', '#ff6b2e', 100, 'pirate', 'fire', 'Cache-œil intrépide'],
-  ['Robot', '#9eff9e', '#1fa866', 135, 'robot', 'matrix', 'Visière LED'],
-  ['Diablotin', '#ff9e8e', '#e83e5e', 170, 'devil', 'flame', 'Cornes espiègles'],
-  ['Mage', '#9ec5ff', '#2e5bff', 205, 'wizard', 'magic', 'Chapeau étoilé'],
-  ['Aurore', '#fff29e', '#ff70c8', 240, 'aurora', 'rainbow', 'Traînée arc-en-ciel'],
-  ['Fantôme', '#c6f8ff', '#8e5aff', 270, 'ghost', 'ghost', 'Aura spectrale'],
-  ['Roi 888', '#fffaf6', '#f2b84b', 300, 'king', 'royal', 'Couronne royale'],
+  ['Cool', '#ffa4c3', '#fb5185', 18, 'cool', 'pixel', 'Lunettes néon'],
+  ['Cyclope', '#86eaff', '#4184ff', 26, 'cyclops', 'bubble', 'Œil géant & antenne'],
+  ['Chaton', '#d4afff', '#955cfa', 34, 'cat', 'star', 'Oreilles & moustaches'],
+  ['Pirate', '#ffc078', '#ff6b2e', 42, 'pirate', 'fire', 'Cache-œil intrépide'],
+  ['Robot', '#9eff9e', '#1fa866', 50, 'robot', 'matrix', 'Visière LED'],
+  ['Diablotin', '#ff9e8e', '#e83e5e', 58, 'devil', 'flame', 'Cornes espiègles'],
+  ['Mage', '#9ec5ff', '#2e5bff', 66, 'wizard', 'magic', 'Chapeau étoilé'],
+  ['Aurore', '#fff29e', '#ff70c8', 74, 'aurora', 'rainbow', 'Traînée arc-en-ciel'],
+  ['Fantôme', '#c6f8ff', '#8e5aff', 82, 'ghost', 'ghost', 'Aura spectrale'],
+  ['Roi 888', '#fffaf6', '#f2b84b', 90, 'king', 'royal', 'Couronne royale'],
   ['Comète', '#ffbc87', '#e03274', null, 'cat', 'fire', 'Chat de feu', 6],
   ['Éclipse', '#a8fff6', '#5541db', null, 'ninja', 'magic', 'Ninja astral', 15],
   ['Nova', '#ffed91', '#ff4e83', null, 'king', 'nova', 'Légendaire · Duo solaire', 18],
@@ -843,6 +851,7 @@ const SKINS = [
   ['Étincelle','#fff1a1','#fc6722',null,'cat','fire','✦ 3',null,3],
   ['Galaxie','#ecabff','#5761ff',null,'wizard','pulsar','✦ 30',null,30],
   ['Prison 888','#76ffdb','#ff3273',null,'king','nova','✦ 90',null,90],
+  ['Prisma','#fff5a9','#0be8ff',null,'ninja','rainbow','Premium',null,null,true],
 ];
 
 const mechanics = ['spring', 'turn', 'grav', 'warp', 'launch'];
@@ -882,11 +891,11 @@ function achievementList({ wins, chapters, stars, crowns, crystals, daily, stats
   add('Collection royale', 'Obtenir 10 couronnes', crowns, 10);
   add('Rendez-vous', 'Réussir le code du jour', daily);
   add('Fidèle au poste', 'Réussir le défi du jour 3 jours de suite', daily, 3);
-  add('Mi-parcours', 'Terminer 50 niveaux', wins, 50);
-  add('Liberté', 'Terminer les 100 niveaux', wins, 100);
-  add('Collectionneur', 'Ramasser tous les cristaux', crystals, 100);
-  add('Légende', 'Obtenir toutes les étoiles', stars, 300);
-  add('La couronne absolue', 'Obtenir les 100 couronnes', crowns, 100, true);
+  add('Mi-parcours', 'Terminer 15 niveaux', wins, 15);
+  add('Liberté', 'Terminer 30 niveaux', wins, 30);
+  add('Collectionneur', 'Ramasser 30 cristaux', crystals, 30);
+  add('Légende', 'Obtenir 90 étoiles', stars, 90);
+  add('La couronne absolue', 'Obtenir 30 couronnes', crowns, 30, true);
   return list;
 }
 
@@ -2908,6 +2917,76 @@ function dailyPrizes(text) {
   document.querySelector('#content').append(list);
 }
 
+// Route positions are for display only. All saves keep the original level IDs.
+const sample = [0,1,2,3,4,5,6,7,8,9,10,11,12,14,20,22,24,30,31,34,40,41,44,50,51,52,60,61,70,80];
+let premium = !DEMO && !!window.PlayStore?.owned();
+const limited = () => !DEMO && !premium;
+const positionOf = i => limited()?sample.indexOf(i):i;
+const levelAt = pos => limited()?sample[pos]:pos;
+const routeLength = () => limited()?sample.length:TOTAL;
+const codeLimit = () => limited()?10:30;
+const chapterFor = i => Math.floor(positionOf(i)/10);
+const chapterList = () => limited()?[CHAPTERS[0],{...CHAPTERS[1],sub:words('Machines et portails','Machines and portals','Máquinas y portales','Maschinen und Portale','Máquinas e portais')},{...CHAPTERS[2],name:words('Vertige','Vertigo','Vértigo','Höhenflug','Vertigem'),sub:words('Gravité, câbles et tours','Gravity, circuits and towers','Gravedad, cables y torres','Schwerkraft und Türme','Gravidade e torres')}]:CHAPTERS;
+const downloadText=words('30 niveaux gratuits sur Android ↗','30 free levels on Android ↗','30 niveles gratis en Android ↗','30 Gratislevel auf Android ↗','30 fases grátis no Android ↗');
+function pathCount(gold){
+ let n=0;
+ for(let i=0;i<codeLimit();i++)if([codeProgress.path[i],codeProgress.legacy[i]].some(b=>gold?b?.best?.gold:b?.best))n++;
+ return n;
+}
+function offer(){
+ if(DEMO)return;
+ returnTo='home';switchScreen('premium');
+ const body=$('#content');body.replaceChildren();
+ $('#heading').textContent='Prison 888';
+ const store=window.PlayStore;
+ const state=store?.status()||'web';
+ const price=store?.amount();
+ const put=(tag,value,parent=body)=>{
+  const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
+ };
+ const card=put('div','');card.id='premiumCard';
+ const art=put('canvas','',card);art.width=art.height=180;
+ renderSkinIcon(art,19,'happy');
+ put('strong',premium?'Premium ✓':'Premium',card);
+ put('small',words('Achat unique · Sans abonnement','Pay once · No subscription','Pago único · Sin suscripción','Einmalkauf · Kein Abo','Compra única · Sem assinatura'),card);
+ put('div',words('+70 niveaux Évasion','+70 Escape levels','+70 niveles de Fuga','+70 Fluchtlevel','+70 fases de Fuga'),card);
+ put('div',words('+20 cellules Code secret','+20 Secret Code cells','+20 celdas de Código secreto','+20 Geheimcode-Zellen','+20 celas de Código secreto'),card);
+ put('div',words('Bille exclusive Prisma','Exclusive Prisma marble','Canica exclusiva Prisma','Exklusive Prisma-Kugel','Bolinha exclusiva Prisma'),card);
+ const msg={
+ offline:words('Google Play indisponible. Réessaie plus tard.','Google Play unavailable. Try again later.','Google Play no disponible.','Google Play nicht verfügbar.','Google Play indisponível.'),
+ empty:words('Aucun achat sur ce compte.','No purchase found on this account.','Sin compras en esta cuenta.','Kein Kauf für dieses Konto.','Nenhuma compra nesta conta.'),
+ cancel:words('Achat annulé.','Purchase cancelled.','Compra cancelada.','Kauf abgebrochen.','Compra cancelada.'),
+ pending:words('Paiement en attente de confirmation.','Payment pending.','Pago pendiente.','Zahlung ausstehend.','Pagamento pendente.'),
+ loading:'Google Play…',
+ ack:words('Reconnecte-toi pour confirmer ton achat.','Reconnect to confirm your purchase.','Conéctate para confirmar la compra.','Zum Bestätigen erneut verbinden.','Reconecte para confirmar a compra.')
+ }[state];
+ if(msg)put('p',msg).setAttribute('role','status');
+ const button=(label,fn)=>{const b=put('button',label);b.className='row';b.onclick=fn;return b};
+ if(!premium&&price&&['ready','empty','cancel'].includes(state)){
+  const buy=button(words('Débloquer','Unlock','Desbloquear','Freischalten','Desbloquear')+' · '+price,()=>{buy.disabled=true;store.buy()});
+  buy.id='buy';
+ }
+ if(store&&(!premium||state==='ack')){
+  const restore=button(words('Restaurer mes achats','Restore purchases','Restaurar compras','Käufe wiederherstellen','Restaurar compras'),()=>store.restore());
+  restore.id='restore';restore.disabled=state==='loading';
+ }else if(!store)button('Google Play ↗',()=>location.href=playUrl);
+ button(tr('Accueil','Home'),goHome);
+}
+window.updatePremium=()=>{
+ const next=!!window.PlayStore?.owned();
+ if(premium!==next){
+  premium=next;
+  if(!premium&&skin===19){skin=0;selectSkin()}
+  if(positionOf(resume)<0)resume=0;
+  syncUnlocks();
+  if(view==='home')goHome();
+  if(view==='map'||view==='skins')panel(view);
+  if(view==='code')codeMode.refreshAccess();
+  if(view==='game'&&!arcade&&positionOf(level)<0)goHome();
+ }
+ if(view==='premium')offer();
+};
+
 function prepareCode(level, code) {
   const s = createState({ ...level, n: [...code].map(Number), allowLowTap: true });
   return { s, x: s.ball.x, y: s.ball.y, since: 0, ticks: 0, stall: 0, end: '', changes: [] };
@@ -3086,7 +3165,7 @@ const codeMode = (() => {
     $('download').onclick = () => document.getElementById('download').click();
     $('cells').replaceChildren();
     if (kind === 'path')
-      for (let i = 0; i < 30; i++)
+      for (let i = 0; i < codeLimit(); i++)
         $('cells').add(
           new Option(
             tr('Cellule ', 'Cell ') +
@@ -3102,9 +3181,11 @@ const codeMode = (() => {
           kind === 'daily' ? codeOfDay(day) : id,
         ),
       );
-    select(kind === 'daily' ? codeOfDay(day) : kind === 'path' ? codeProgress.resume : id);
+    if(kind==='path'&&limited())$('cells').add(new Option('✦ Premium · +20',10));
+    select(kind === 'daily' ? codeOfDay(day) : kind === 'path' ? Math.min(codeProgress.resume,codeLimit()-1) : id);
   }
   function select(i) {
+    if(mode==='path'&&i>=codeLimit())return offer();
     index = i;
     cell = mode === 'friend' && !incoming.has('v') && LEGACY_CELLS[i] ? LEGACY_CELLS[i] : CELLS[i];
     ghost = [];
@@ -3189,12 +3270,12 @@ const codeMode = (() => {
     $('cells').disabled = live || mode !== 'path';
     $('count').textContent =
       mode === 'path'
-        ? '★ ' + codeProgress.gold + '/30'
+        ? '★ ' + pathCount(true) + '/' + codeLimit()
         : mode === 'daily'
           ? '✦ ' + dailyDays() + ' ' + daysLabel
           : '№ ' + pad(index);
     $('progress').hidden = mode !== 'path';
-    $('progress').innerHTML = CELLS.slice(0, 30)
+    $('progress').innerHTML = CELLS.slice(0, codeLimit())
       .map(
         (_, i) =>
           '<i class="' +
@@ -3230,7 +3311,7 @@ const codeMode = (() => {
       : result && won
         ? mode !== 'path'
           ? tr('Partager ↗', 'Share ↗')
-          : index === 29
+          : limited() && index===9 ? 'Premium ✦' : index === 29
             ? tr('Bilan', 'Summary')
             : tr('Suivante →', 'Next →')
         : result
@@ -3513,7 +3594,7 @@ const codeMode = (() => {
       : copy('Observe le passage', 'Check the path', 'Mira el paso', 'Prüfe den Weg', 'Observe o caminho');
     say(hint + ' · ' + names[focus] + '. ' + aided);
   };
-  return { open, frame, back, pause };
+  return { open, frame, back, pause,refreshAccess(){if(mode==='path')open('path')} };
 })();
 
 const webHome = 'https://jmdall.github.io/prison-888/';
@@ -3537,7 +3618,9 @@ function openChallenge() {
     n <= 100 &&
     n % 10 === 0
   ) {
-    beginArcade(mode, seed, n);
+    const free=incoming.get('pool')==='free';
+    if(free&&n>30)return false;
+    beginArcade(mode, seed, n,free);
     arcade.target = score;
     updateHud();
     return true;
@@ -3605,12 +3688,12 @@ function renderModes() {
     b.innerHTML = '<strong>' + label + '</strong><small>' + detail + '</small>';
   };
   maintainStreak();
-  mode('play', '▶  +1', tr('Évasion', 'Escape'), padLevel(resume + 1) + ' · ' + LEVELS[resume].name);
+  mode('play', '▶  +1', tr('Évasion', 'Escape'), padLevel(positionOf(resume) + 1) + ' · ' + LEVELS[resume].name);
   mode(
     'secret',
     '[ ? ? ? ]',
     tr('Code secret', 'Secret code'),
-    codeProgress.opened + '/30 · ★ ' + codeProgress.gold,
+    pathCount(false) + '/'+codeLimit()+' · ★ ' + pathCount(true),
   );
   mode(
     'dailyBtn',
@@ -3719,12 +3802,12 @@ let firstLaunch = true;
 const playUrl = 'https://play.google.com/store/apps/details?id=games.prison888.detours';
 const modes = { survival: tr('Survie', 'Survival'), sprint: tr('Chrono', 'Sprint') };
 
-function arcadeOrder(seed, max) {
+function arcadeOrder(seed, max, free) {
   const rand = createRng(seed);
-  const levels = Array.from({ length: max }, (_, i) => i);
+  const levels = Array.from({ length: max }, (_, i) => free?sample[i]:i);
   const order = [];
   // Mix increasingly difficult pools, including on the first chapter.
-  levels.sort((a, b) => Math.floor(a / 10) - Math.floor(b / 10) || catalogue[a].par - catalogue[b].par);
+  levels.sort((a, b) => (free?Math.floor(sample.indexOf(a)/10)-Math.floor(sample.indexOf(b)/10):Math.floor(a / 10) - Math.floor(b / 10)) || catalogue[a].par - catalogue[b].par);
   while (levels.length) {
     const pool = levels.splice(0, 5);
     while (pool.length) order.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
@@ -3734,12 +3817,13 @@ function arcadeOrder(seed, max) {
 function beginArcade(
   mode,
   seed = Number(dateKey().replaceAll('-', '')),
-  max = Math.min(TOTAL, (unlockedMax + 1) * 10),
+  max = Math.min(routeLength(), (unlockedMax + 1) * 10),
+  free=limited(),
 ) {
   arcade = {
     mode,
     seed,
-    order: arcadeOrder(seed, max),
+    free,order: arcadeOrder(seed, max,free),
     lives: 3,
     score: 0,
     remaining: 60000,
@@ -3749,7 +3833,7 @@ function beginArcade(
 }
 
 function endArcade() {
-  const { mode, score, previous, seed, order } = arcade;
+  const { mode, score, previous, seed, order,free } = arcade;
   arcade = null;
   attemptOpen = false;
   save();
@@ -3763,7 +3847,7 @@ function endArcade() {
     shareCard(
       modes[mode],
       '★ ' + score,
-      'arcade=' + mode + '&seed=' + seed + '&n=' + order.length + '&score=' + score,
+      'arcade=' + mode+(free?'&pool=free':'') + '&seed=' + seed + '&n=' + order.length + '&score=' + score,
     );
   $('#content').append(share);
   $('#result').textContent =
@@ -3799,7 +3883,7 @@ function arcadeLabel() {
 }
 
 function showGoal() {
-  const next = SKINS.findIndex((s) => !canEquip(s));
+  const next = SKINS.findIndex((s) => !s[8]&&!s[9]&&!canEquip(s));
   const goal = $('#goal');
   goal.hidden = next < 0;
   if (next < 0) return;
@@ -3823,7 +3907,7 @@ const heroRenderer = createHeroRenderer($('#city').getContext('2d'), rnd);
 drawLogo($('#logo').getContext('2d'));
 
 const TOTAL = LEVELS.length;
-const MAX_STARS = TOTAL * 3;
+const starLimit = () => routeLength()*3;
 const CHAPTER_UNLOCK_REQ = 7;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
@@ -3871,7 +3955,7 @@ function earnedCount(list = trophies()) {
   return list.filter(t => t.earned).length;
 }
 function canEquip(s) {
-  return s && (s[8] ? dailyDays()>=s[8] : s[7] ? earnedCount() >= s[7] : totalStars() >= s[3]);
+  return s && (s[9] ? premium : s[8] ? dailyDays()>=s[8] : s[7] ? earnedCount() >= s[7] : totalStars() >= s[3]);
 }
 function announce(before) {
   const after = trophies();
@@ -3928,7 +4012,7 @@ try {
     for (let i = 0; i < TOTAL; i++) if (best[i] != null) unlockedMax = Math.max(unlockedMax, Math.floor(i / 10));
   }
   syncUnlocks();
-  if (Number.isInteger(p.resume) && LEVELS[p.resume] && isChapterUnlocked(Math.floor(p.resume / 10))) resume = p.resume;
+  if (Number.isInteger(p.resume) && LEVELS[p.resume] && positionOf(p.resume)>=0 && isChapterUnlocked(chapterFor(p.resume))) resume = p.resume;
   if (Array.isArray(p.chain)) {
     chain = [...new Set(p.chain.filter(i => Number.isInteger(i) && i >= 0 && i < TOTAL))];
   }
@@ -4011,6 +4095,7 @@ function starsFor(i) {
 function totalStars() {
   let n = 0;
   for (let i = 0; i < TOTAL; i++) {
+    if(limited()&&!sample.includes(i))continue;
     const s = starsFor(i);
     if (s[0]) n++;
     if (s[1]) n++;
@@ -4021,11 +4106,12 @@ function totalStars() {
 
 function totalCrowns() {
   let n = 0;
-  for (let i = 0; i < TOTAL; i++) if (perfect[i]) n++;
+  for (let i = 0; i < TOTAL; i++) if (perfect[i]&&(!limited()||sample.includes(i))) n++;
   return n;
 }
 
 function chapterStars(ch) {
+  if(limited())return sample.slice(ch*10,ch*10+10).reduce((n,i)=>n+starsFor(i).filter(Boolean).length,0);
   let n = 0;
   const from = ch * 10, to = Math.min(TOTAL, from + 10);
   for (let i = from; i < to; i++) n += starsFor(i).filter(Boolean).length;
@@ -4033,6 +4119,7 @@ function chapterStars(ch) {
 }
 
 function chapterWins(ch) {
+  if(limited())return sample.slice(ch*10,ch*10+10).filter(i=>best[i]!=null).length;
   let n = 0;
   const from = ch * 10, to = Math.min(TOTAL, from + 10);
   for (let i = from; i < to; i++) if (best[i] != null) n++;
@@ -4040,7 +4127,8 @@ function chapterWins(ch) {
 }
 
 function syncUnlocks() {
-  while (unlockedMax < CHAPTERS.length - 1 && chapterWins(unlockedMax) >= CHAPTER_UNLOCK_REQ) unlockedMax++;
+  if(!DEMO)unlockedMax=premium?9:0;
+  while (unlockedMax < chapterList().length - 1 && chapterWins(unlockedMax) >= CHAPTER_UNLOCK_REQ) unlockedMax++;
 }
 
 function isChapterUnlocked(ch) {
@@ -4239,7 +4327,7 @@ function updateHud() {
 
   const lvlBtn = $('#level');
 
-    lvlBtn.textContent = (level + 1) + '/' + TOTAL + ' ▾';
+    lvlBtn.textContent = (positionOf(level)+1) + '/' + routeLength() + ' ▾';
     lvlBtn.classList.remove('daily');
     lvlBtn.setAttribute('aria-label', tr('Choisir le parcours', 'Select level'));
 
@@ -4424,6 +4512,7 @@ function triggerBridge(i, dir = 0) {
 }
 
 function start(i, again = false) {
+  if(!arcade && limited() && !sample.includes(i))return offer();
   if (attemptOpen) chain = [];
   if (!attemptOpen || i !== level) retries = 0;
   attemptOpen = !arcade;
@@ -4434,7 +4523,7 @@ function start(i, again = false) {
   level = i;
   if (!arcade) {
     resume = i;
-    mapChapter = Math.floor(i / 10);
+    mapChapter = chapterFor(i);
   }
   state = createState((arcade?catalogue:LEVELS)[i]);
   blockedAt = null;
@@ -4512,9 +4601,14 @@ function finish() {
 
 
     syncUnlocks();
+    if(limited()){
+      const following=positionOf(level)+1;
+      resume=following<sample.length&&isChapterUnlocked(Math.floor(following/10))?sample[following]:sample.find(i=>best[i]==null&&isChapterUnlocked(chapterFor(i)))??level;
+    }else{
     const canNext = level < TOTAL - 1 && best[level + 1] == null && isChapterUnlocked(Math.floor((level + 1) / 10));
     const remaining = LEVELS.findIndex((_, i) => best[i] == null && isChapterUnlocked(Math.floor(i / 10)));
     resume = canNext ? level + 1 : remaining >= 0 ? remaining : level;
+    }
 
     chain = chain.slice(chain.indexOf(level) + 1);
     chain.push(level);
@@ -4537,13 +4631,13 @@ function finish() {
   tone(659.25, 0.14);
   tone(987.77, 0.18, 0.05);
 
-  const chapterEnd = ((level + 1) % 10 === 0);
+  const chapterEnd = ((positionOf(level) + 1) % 10 === 0);
   const grandFinale = !DEMO && level === TOTAL - 1;
   if (grandFinale || chapterEnd) fireworks(H);
   winCue = { earned: starsFor(level), fresh: run, big: grandFinale || chapterEnd || isPerfectRun };
 
   const nowStars = totalStars();
-  const ch = CHAPTERS[Math.floor(level / 10)];
+  const ch = arcade?CHAPTERS[Math.floor(level/10)]:chapterList()[chapterFor(level)];
   $('#message').textContent = DEMO && level === TOTAL - 1
     ? tr('Démo terminée !', 'Demo complete!')
     : grandFinale
@@ -4551,15 +4645,15 @@ function finish() {
 
       : chapterEnd
         ? tr('Chapitre ', 'Chapter ') + ch.id + tr(' terminé !', ' cleared!')
-        : nowStars === MAX_STARS
-          ? tr('Les ', 'All ') + MAX_STARS + tr(' étoiles !', ' stars!')
+        : nowStars === starLimit()
+          ? tr('Les ', 'All ') + starLimit() + tr(' étoiles !', ' stars!')
           : state.warped
             ? tr('Raccourci réussi !', 'Shortcut found!')
             : tr('Bille libérée !', 'Marble freed!');
 
   const timeStr = timerOn ? (' · ' + (elapsed / 1000).toFixed(1) + 's' + (newTimeRecord ? ' ⚡' : '')) : '';
   const streakStr = chain.length >= 2 ? (' · ↗ ' + chain.length) : '';
-  $('#score').textContent = state.moves + (state.moves === 1 ? tr(' geste', ' move') : tr(' gestes', ' moves')) + tr(' · Record ', ' · Best ') + best[level] + timeStr + streakStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
+  $('#score').textContent = state.moves + (state.moves === 1 ? tr(' geste', ' move') : tr(' gestes', ' moves')) + tr(' · Record ', ' · Best ') + best[level] + timeStr + streakStr + ' · ★ ' + nowStars + '/' + starLimit();
 
   $('#prize').innerHTML = starsFor(level).map((earned, i) =>
     '<div class="' + (run[i] ? 'fresh' : earned ? 'saved' : 'missed') + '">' + (earned ? '★' : '☆') +
@@ -4591,11 +4685,16 @@ function finish() {
     state.moves > L.par ? tr('Viser ≤ ', 'Aim for ≤ ') + L.par + (L.par === 1 ? tr(' geste', ' move') : tr(' gestes', ' moves')) : tr('Rejouer', 'Replay');
   $('#rate').hidden = DEMO || !window.Prison || reviewed || chapterWins(0) < 10;
   if (DEMO && level === TOTAL - 1) {
-    $('#next').textContent = tr('94 autres niveaux sur Google Play ↗', '94 more levels on Google Play ↗');
+    $('#next').textContent = downloadText;
     return;
   }
 
 
+    if(limited()){
+     const next=positionOf(level)+1;
+     $('#next').textContent=next===30?'Premium ✦':!isChapterUnlocked(Math.floor(next/10))?tr('Voir les parcours','View journey'):tr('Défi suivant →','Next level →');
+     return;
+    }
     const nextLocked = level < TOTAL - 1 && !isChapterUnlocked(Math.floor((level + 1) / 10));
     $('#next').textContent = level === TOTAL - 1 || nextLocked ? tr('Voir les parcours', 'View journey') : tr('Défi suivant →', 'Next level →');
 
@@ -4640,7 +4739,7 @@ function switchScreen(to) {
   if (to !== 'game') clearWinTimers();
   if (arcade && to === 'pause') arcade.tick = null;
   view = to;
-  $('#panel').classList.toggle('scroll-panel', to === 'prefs' || to === 'pause' || to === 'trophies' || to === 'skins' || to === 'map');
+  $('#panel').classList.toggle('scroll-panel', to === 'premium' || to === 'prefs' || to === 'pause' || to === 'trophies' || to === 'skins' || to === 'map');
   $('#panel').classList.toggle('map-panel', to === 'map');
   $('#codeHost').hidden = to !== 'code';
   $('#home').hidden = to !== 'home';
@@ -4657,15 +4756,15 @@ function switchScreen(to) {
     const crowns = totalCrowns();
     const next = SKINS.find(s => s[3] > n);
     const wonCount = best.filter(v => v != null).length;
-    $('#tally').textContent = '★' + n + '/' + MAX_STARS + (crowns ? ' ♛' + crowns : '');
+    $('#tally').textContent = '★' + n + '/' + starLimit() + (crowns ? ' ♛' + crowns : '');
 
-    $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
+    $('#progress').innerHTML = chapterList().map((_, ch) => {
       const s = chapterStars(ch);
-      const any = Array.from({ length: 10 }, (__, k) => best[ch * 10 + k] != null).some(Boolean);
+      const any = Array.from({ length: 10 }, (__, k) => best[levelAt(ch * 10 + k)] != null).some(Boolean);
       return '<i class="' + (s === 30 ? 'gold' : any ? 'yes' : '') + '"></i>';
     }).join('');
     $('#unlock').textContent = local
-      ? wonCount + '/' + TOTAL + tr(' terminés', ' cleared') + (next ? ' · ' + next[0] + tr(' à ', ' at ') + next[3] + ' ★' : tr(' · Toutes les billes ★ obtenues !', ' · All ★ marbles unlocked!'))
+      ? (limited()?sample.filter(i=>best[i]!=null).length:wonCount) + '/' + routeLength() + tr(' terminés', ' cleared') + (next ? ' · ' + next[0] + tr(' à ', ' at ') + next[3] + ' ★' : tr(' · Toutes les billes ★ obtenues !', ' · All ★ marbles unlocked!'))
       : tr('Sauvegarde locale indisponible', 'Local saves unavailable');
     $('#trophies').textContent = tr('♛ Succès · ', '♛ Awards · ') + earnedCount() + '/' + trophies().length;
   renderModes();
@@ -4709,7 +4808,7 @@ function panel(to) {
 
     const nav = document.createElement('div');
     nav.className = 'saga-nav';
-    nav.innerHTML = '<div class="saga-meta"><span>★ ' + nStars + '/' + MAX_STARS + ' · ♛ ' + nCrowns + '/' + TOTAL + '</span>' +
+    nav.innerHTML = '<div class="saga-meta"><span>★ ' + nStars + '/' + starLimit() + ' · ♛ ' + nCrowns + '/' + routeLength() + '</span>' +
       '<small>' + (nextSkin ? '<canvas class="saga-next-skin" width="48" height="48" aria-hidden="true"></canvas>' + nextSkin[0] + ' · ' + nextSkin[3] + ' ★' : tr('Toutes les billes ★ !', 'All ★ marbles!')) + '</small></div>';
     if (nextSkin) renderSkinIcon(nav.querySelector('.saga-next-skin'), nextSkinIdx, 'idle');
     const pills = document.createElement('div');
@@ -4726,7 +4825,7 @@ function panel(to) {
       if (smooth && !reduced && body.scrollTo) body.scrollTo({ top, behavior: 'smooth' });
       else body.scrollTop = top;
     };
-    CHAPTERS.forEach((ch, idx) => {
+    chapterList().forEach((ch, idx) => {
       const unlocked = isChapterUnlocked(idx);
       const st = chapterStars(idx);
       const p = document.createElement('button');
@@ -4738,7 +4837,7 @@ function panel(to) {
         mapChapter = idx;
         pillEls.forEach((el, j) => el.classList.toggle('current', j === idx));
         tone(500 + idx * 24, 0.055);
-        scrollToEl(idx === Math.floor(resume / 10) && focusNode ? focusNode : zones[idx], true);
+        scrollToEl(idx === chapterFor(resume) && focusNode ? focusNode : zones[idx], true);
       };
       pills.append(p);
       pillEls.push(p);
@@ -4753,14 +4852,16 @@ function panel(to) {
     const summit = document.createElement('div');
     summit.className = 'saga-summit' + (best[TOTAL - 1] != null ? ' gold' : '');
     summit.innerHTML = best[TOTAL - 1] != null
-      ? tr('♛ PRISON 8888 VAINCUE !<small>Liberté absolue — ', '♛ PRISON 8888 CLEARED!<small>Freedom · ') + nStars + '/' + MAX_STARS + tr(' étoiles</small>', ' stars</small>')
+      ? tr('♛ PRISON 8888 VAINCUE !<small>Liberté absolue — ', '♛ PRISON 8888 CLEARED!<small>Freedom · ') + nStars + '/' + starLimit() + tr(' étoiles</small>', ' stars</small>')
       : tr('▲ SOMMET · PRISON 8888<small>Évade-toi étage par étage</small>', '▲ SUMMIT · PRISON 8888<small>Escape floor by floor</small>');
-    track.append(summit);
+    if(limited()){
+      const upgrade=document.createElement('button');upgrade.className='saga-summit';upgrade.textContent='✦ Premium · +70 '+tr('niveaux','levels');upgrade.onclick=offer;track.append(upgrade);
+    }else track.append(summit);
 
     const STAGE_H = 700, Y_BOT = 650, Y_TOP = 82, STEP = (Y_BOT - Y_TOP) / 9;
 
-    for (let idx = CHAPTERS.length - 1; idx >= 0; idx--) {
-      const ch = CHAPTERS[idx];
+    for (let idx = chapterList().length - 1; idx >= 0; idx--) {
+      const ch = chapterList()[idx];
       const pal = CHAPTER_THEMES[idx] || CHAPTER_THEMES[0];
       const unlocked = isChapterUnlocked(idx);
       const st = chapterStars(idx);
@@ -4800,12 +4901,12 @@ function panel(to) {
       for (let k = 0; k < 9; k++) {
         const d = segPath(pts[k], pts[k + 1]);
         baseSegs.push(d);
-        if (unlocked && best[from + k] != null) litSegs.push(d);
+        if (unlocked && best[levelAt(from + k)] != null) litSegs.push(d);
       }
-      if (idx < CHAPTERS.length - 1) {
+      if (idx < chapterList().length - 1) {
         const d = segPath(pts[9], [180, 0]);
         baseSegs.push(d);
-        if (unlocked && best[from + 9] != null) litSegs.push(d);
+        if (unlocked && best[levelAt(from + 9)] != null) litSegs.push(d);
       }
 
       const baseD = baseSegs.join('');
@@ -4819,7 +4920,7 @@ function panel(to) {
         '</svg>';
 
       for (let k = 0; k < 10; k++) {
-        const i = from + k;
+        const i = levelAt(from + k);
         const [x, y] = pts[k];
         const sArr = starsFor(i);
         const sCount = sArr.filter(Boolean).length;
@@ -4835,7 +4936,7 @@ function panel(to) {
         b.style.top = (y / (STAGE_H / 100)) + '%';
         b.disabled = !unlocked;
 
-        let inner = (unlocked ? String(i + 1).padStart(2, '0') : '◆') +
+        let inner = (unlocked ? String(from+k+1).padStart(2, '0') : '◆') +
           '<span class="st">' + sArr.map(v => v ? '<em>★</em>' : '☆').join('') + '</span>';
         if (perfect[i]) inner += '<i class="cr" aria-hidden="true">♛</i>';
         else if (isBoss && unlocked && !isCur) inner += '<span class="badge">' + (i === TOTAL - 1 ? '8888' : 'FINAL') + '</span>';
@@ -4849,7 +4950,7 @@ function panel(to) {
           renderSkinIcon(b.querySelector('.saga-avatar'), skin, 'happy');
           focusNode = b;
         }
-        b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name +
+        b.setAttribute('aria-label', (from+k+1) + ' ' + LEVELS[i].name +
           (unlocked ? ' ' + sCount + tr(' étoiles', ' stars') + (perfect[i] ? tr(' parfait', ' perfect') : '') : tr(' verrouillé', ' locked')));
         b.onclick = () => start(i);
         stage.append(b);
@@ -4872,7 +4973,7 @@ function panel(to) {
           void gate.offsetWidth;
           gate.classList.add('bump');
         } else {
-          start(from);
+          start(levelAt(from));
         }
       };
 
@@ -4917,7 +5018,7 @@ function panel(to) {
     body.scrollTop = 0;
   } else if (to === 'skins') {
     $('#heading').textContent = tr('Mes billes', 'Marbles');
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · ✦ '+dailyDays()+' '+daysLabel);
+    text('★ ' + totalStars() + '/' + starLimit() + ' · ✦ '+dailyDays()+' '+daysLabel);
     const nextMilestone=milestones.find(([n])=>dailyDays()<n);
     if(nextMilestone) text('✦ '+nextMilestone[1]+' · '+dailyDays()+'/'+nextMilestone[0]+' '+daysLabel);
     const g = document.createElement('div');
@@ -4929,19 +5030,19 @@ function panel(to) {
       el.className = 'avatar' + (skin === i ? ' current' : '');
       el.innerHTML = '<canvas width="88" height="88"></canvas>' + name +
         '<span class="tag">' + tagline + '</span>' +
-        '<small>' + (locked ? (SKINS[i][8] ? SKINS[i][8]+' '+daysLabel : SKINS[i][7] ? SKINS[i][7] + tr(' succès', ' awards') : n + ' ★') : skin === i ? tr('Équipée', 'Equipped') : tr('Choisir', 'Select')) + '</small>';
+        '<small>' + (locked ? (SKINS[i][9] ? 'Premium' : SKINS[i][8] ? SKINS[i][8]+' '+daysLabel : SKINS[i][7] ? SKINS[i][7] + tr(' succès', ' awards') : n + ' ★') : skin === i ? tr('Équipée', 'Equipped') : tr('Choisir', 'Select')) + '</small>';
       renderSkinIcon(el.querySelector('canvas'), i, skin === i ? 'happy' : 'idle');
       el.disabled = locked;
       el.onclick = () => { skin = i; selectSkin(); save(); tone(690); tone(880, 0.12, 0.05); panel(to); };
       g.append(el);
     });
-    if(!DEMO)dailyPrizes(text);
+    if(!DEMO){if(!premium)button('✦ Prisma · Premium',offer);dailyPrizes(text);}
     body.scrollTop = scroll;
   } else {
     const paused = to === 'pause';
     $('#heading').textContent = paused ? tr('Pause','Pause') : tr('Réglages', 'Settings');
     if (paused) {
-      const ch = CHAPTERS[Math.floor(level / 10)];
+      const ch = arcade?CHAPTERS[Math.floor(level/10)]:chapterList()[chapterFor(level)];
       const bt = bestTime[level] != null ? (' · ' + (bestTime[level] / 1000).toFixed(1) + 's') : '';
       text(('Ch.' + ch.id + ' · ') +
         tr('Niveau ', 'Level ') + (level + 1) + ' · ' + state.L.name + (best[level] != null ? tr(' · Record ', ' · Best ') + best[level] : '') + bt);
@@ -4958,6 +5059,7 @@ function panel(to) {
       if (!arcade && !DEMO) button(tr('Parcours','Journey'), () => panel('map'));
       button(tr('Accueil', 'Home'), goHome);
     } else {
+      if(!DEMO)button('✦ Premium'+(premium?' ✓':''),offer);
       languageButtons(button);
       dailyOptions(button,text);
       themeButtons(button);
@@ -4989,6 +5091,7 @@ function panel(to) {
 window.pauseGame = () => { if (view==='code') codeMode.pause(); else if (view === 'game' && state && !state.won) panel('pause'); };
 window.backGame = () => {
   if (view === 'code') { codeMode.back(); return true; }
+  if(view==='premium'){goHome();return true}
   if (view === 'home') return false;
   if (view === 'pause') { switchScreen('game'); return true; }
 
@@ -5008,10 +5111,10 @@ $('#play').onclick = () => { tone(523); tone(784, 0.18, 0.09); start(resume); };
 $('#options').onclick = () => panel('prefs');
 $('#trophies').onclick = () => panel('trophies');
 $('#wardrobe').onclick = () => panel('skins');
-$('#browse').onclick = () => { mapChapter = Math.floor(resume / 10); panel('map'); };
+$('#browse').onclick = () => { mapChapter = chapterFor(resume); panel('map'); };
 $('#dailyBtn').onclick = () => codeMode.open('daily');
 $('#level').onclick = () => {
-  mapChapter = Math.floor(level / 10); panel('map');
+  mapChapter = chapterFor(level); panel('map');
 };
 $('#dismiss').onclick = window.backGame;
 $('#sound').onclick = () => { on = !on; save(); soundIcon(); tone(625); };
@@ -5028,6 +5131,12 @@ $('#hint').onclick = () => {
 };
 $('#next').onclick = () => {
   if (DEMO && level === TOTAL - 1) return $('#download').click();
+  if(limited()){
+    const next=positionOf(level)+1;
+    if(next===30)return offer();
+    if(!isChapterUnlocked(Math.floor(next/10)))return panel('map');
+    return start(sample[next]);
+  }
   if (level === TOTAL - 1 || !isChapterUnlocked(Math.floor((level + 1) / 10))) {
     panel('map');
   } else {
