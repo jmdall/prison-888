@@ -45,7 +45,7 @@ export const CHAPTER_LEVELS = [
     n: [8, 0, 1, 3], m: [116, 116, 344, 332], h: [62, 62, 60, 62],
     p: [['rail', 54], ['spring', 404]], startDigit: 2, low: 1,
     openBottom: [1], openTop: [1, 3], exit: { x: 267, y: 6, top: true },
-    links: [[2, 3, -1], [0, 3]], caps: [2, 1, 1, 0],
+    links: [[2, 3, -1], [0, 3]], caps: [4, 3, 3, 0],
     gravs: [[212, 295, -1]],
     star: [290, 220], par: 4,
     tip: 'Bas droite est FIXE et recule quand tu ouvres bas gauche : utilise haut gauche pour le rouvrir !',
