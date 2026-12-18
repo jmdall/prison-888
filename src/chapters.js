@@ -40,4 +40,9 @@ export const SKINS = [
   ['Roi 888', '#fffaf6', '#f2b84b', 300, 'king', 'royal', 'Couronne royale'],
   ['Comète', '#ffbc87', '#e03274', null, 'cat', 'fire', 'Chat de feu', 6],
   ['Éclipse', '#a8fff6', '#5541db', null, 'ninja', 'magic', 'Ninja astral', 15],
+  ['Nova', '#ffed91', '#ff4e83', null, 'king', 'nova', 'Légendaire · Duo solaire', 18],
+  ['Pulsar', '#99fffb', '#884dff', null, 'wizard', 'pulsar', 'Légendaire · Orbite', 21],
+  ['Étincelle','#fff1a1','#fc6722',null,'cat','fire','✦ 3',null,3],
+  ['Galaxie','#ecabff','#5761ff',null,'wizard','pulsar','✦ 30',null,30],
+  ['Prison 888','#76ffdb','#ff3273',null,'king','nova','✦ 90',null,90],
 ];

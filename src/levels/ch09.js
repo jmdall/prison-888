@@ -129,7 +129,7 @@ export const CHAPTER_LEVELS = [
     n: [8, 0, 4, 3], m: [116, 116, 332, 332], h: [62, 62, 62, 62],
     p: [['rail', 54], ['gate', 332]], startDigit: 2, low: 0,
     openBottom: [1], openTop: [1, 3], exit: { x: 267, y: 6, top: true },
-    links: [[2, 3, -1], [0, 3]], caps: [2, 1, 1, 0],
+    links: [[2, 3, -1], [0, 3]], caps: [4, 3, 3, 0],
     gravs: [[212, 322, -1], [267, 290, -1]], warps: [[180, 380, 267, 290, 1]],
     star: [204, 322], par: 4,
     tip: 'Bas droite est FIXE et recule quand tu ouvres bas gauche : utilise haut gauche (×2) pour ouvrir la cheminée !',
