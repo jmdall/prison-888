@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' version '8.11.2' }
+
+android {
+    namespace 'games.prison888.detours'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'games.prison888.detours'
+        minSdk 26
+        targetSdk 36
+        versionCode (System.getenv('VERSION_CODE') ?: '10').toInteger()
+        versionName (System.getenv('VERSION_NAME') ?: '4.3')
+    }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs = ['build/generated/prisonJava']
+        res.srcDirs = ['res']
+        assets.srcDirs = ['assets']
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.beta' }
+    }
+}
+dependencies { implementation 'com.android.billingclient:billing:8.3.0' }
+tasks.register('bundleGame',Exec) {
+    commandLine 'node','scripts/build-web.mjs'
+}
+preBuild.dependsOn bundleGame
+android {
+    signingConfigs {
+        if (System.getenv('DEBUG_KEY')) {
+            debug {
+                storeFile file(System.getenv('DEBUG_KEY'))
+                storePassword 'android'
+                keyAlias 'debug'
+                keyPassword 'android'
+            }
+        }
+    }
+}
+tasks.register('stageJava',Sync) {
+    from files('Game.java','ReminderPlan.java','Reminders.java','Premium.java')
+    into layout.buildDirectory.dir('generated/prisonJava')
+}
+preBuild.dependsOn stageJava

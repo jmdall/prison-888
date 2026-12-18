@@ -33,13 +33,13 @@ export function achievementList({ wins, chapters, stars, crowns, crystals, daily
   add('En orbite', 'Finir après un tir de catapulte', stats.launch);
   add('Prisonnier 888', 'Effectuer 888 gestes', stats.moves, 888, true);
   add('Évasion parfaite', 'Obtenir 30 étoiles dans un chapitre', Math.max(0, ...chapters), 30);
-  add('Collection royale', 'Réussir 10 niveaux avec 3 étoiles en un essai chacun', crowns, 10);
-  add('Rendez-vous', 'Valider les 3 étapes du défi du jour', daily);
+  add('Collection royale', 'Obtenir 10 couronnes', crowns, 10);
+  add('Rendez-vous', 'Réussir le code du jour', daily);
   add('Fidèle au poste', 'Réussir le défi du jour 3 jours de suite', daily, 3);
-  add('Mi-parcours', 'Terminer 50 niveaux', wins, 50);
-  add('Liberté', 'Terminer les 100 niveaux', wins, 100);
-  add('Collectionneur', 'Ramasser tous les cristaux', crystals, 100);
-  add('Légende', 'Obtenir toutes les étoiles', stars, 300);
-  add('La couronne absolue', 'Réussir un coup parfait dans chaque niveau', crowns, 100, true);
+  add('Mi-parcours', 'Terminer 15 niveaux', wins, 15);
+  add('Liberté', 'Terminer 30 niveaux', wins, 30);
+  add('Collectionneur', 'Ramasser 30 cristaux', crystals, 30);
+  add('Légende', 'Obtenir 90 étoiles', stars, 90);
+  add('La couronne absolue', 'Obtenir 30 couronnes', crowns, 30, true);
   return list;
 }

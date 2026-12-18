@@ -237,6 +237,10 @@ export function changeDigit(state, i, emit) {
   state.moves++;
   resolveOverlapAfterChange(state);
   emit?.('change', i);
+  if (L.limit && state.moves > L.limit) {
+    state.fall = 0.48;
+    emit?.('fall', false);
+  }
   return true;
 }
 

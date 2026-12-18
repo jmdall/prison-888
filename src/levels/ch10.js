@@ -7,7 +7,7 @@ export const CHAPTER_LEVELS = [
     n: [3, 5, 1, 1], m: [116, 116, 344, 316], h: [62, 62, 60, 60],
     p: [['spring', 178], ['spring', 404]], extra: [[138, 54, 84]], startDigit: 2, low: 1,
     openBottom: [1, 3], openTop: [3], exit: { x: 267, y: 449, top: false },
-    links: [[2, 3, -1], [0, 1], [3, 0, -1], [3, 1, -1]], caps: [3, 0, 1, 1],
+    links: [[2, 3, -1], [0, 1], [3, 0, -1], [3, 1, -1]], caps: [5, 0, 3, 3],
     gravs: [[212, 295, -1], [93, 73, 1]], turns: [[290, 73, -1], [68, 106, 1]],
     star: [226, 104], par: 5,
     tip: 'Haut droite est FIXE et piloté par haut gauche, mais ouvrir bas droite recule haut gauche de 1 !',
