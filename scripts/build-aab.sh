@@ -94,7 +94,7 @@ fi
 echo "Manifest header: $(head -n 1 "$OUT/AndroidManifest.xml")"
 
 # 1. Compile Java & DEX (release mode)
-javac --release 8 -cp "$JAR" -d "$OUT/java" Game.java
+javac --release 8 -cp "$JAR" -d "$OUT/java" Game.java Reminders.java ReminderPlan.java
 d8 --release --min-api 26 --lib "$JAR" --output "$OUT/dex" "$OUT/java/games/prison888/detours/"*.class
 
 # 2. Compile resources

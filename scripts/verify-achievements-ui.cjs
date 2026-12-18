@@ -6,7 +6,7 @@ const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 
 async function verify(browser) {
-  const page = await browser.newPage({ viewport: { width: 320, height: 568 } });
+  const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 320, height: 568 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.setDefaultTimeout(5000);
@@ -48,10 +48,11 @@ async function verify(browser) {
     ${win} stats.blind === 1 && stats.retries === 20`), true);
 
   await page.reload();
-  assert.equal(await run(`getDailyPlan = () => ({mod:{id:"crystal"}, key:dateKey(), stages:[1,2,3]});
-    start(1,false,0); feats.warp=1; state.won=true; finish();
-    !stats.warp && !chain.length && !dailySave.done[0] && best[1] === 0`), true);
-
+  assert.equal(await run(`start(3);state.moves=7;state.got=true;state.won=true;finish();
+    const partial=!perfect[3];start(3);state.moves=3;state.won=true;finish();
+    partial && perfect[3] && starsFor(3).every(Boolean)`),true);
+  await run('perfect[3]=false;save()');await page.reload();
+  assert.equal(await run('perfect[3]'),true);
   await run('localStorage.clear()');
   await page.reload();
   // 9 stars + 4 achievements. Gesture 888 and a perfect win unlock two skins.
