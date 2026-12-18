@@ -14,7 +14,7 @@ assert.deepEqual(earned({ stats: { chain: 5, retries: 20, moves: 888 } }),
 const stats = { chain: 5, retries: 20, moves: 888, blind: 1, fewer: 1, faster: 1,
   turn: 1, grav: 1, warp: 1, spring: 1, launch: 1 };
 assert.equal(new Set(earned({ ...legacy, stats })).size, 21);
-assert.deepEqual(SKINS.filter(s => s[7]).map(s => s[7]), [6, 15]);
+assert.deepEqual(SKINS.filter(s => s[7]).map(s => s[7]), [6, 15, 18, 21]);
 for (const raw of [null, '123', '"oops"', 'true', '[]', '{', 'null']) {
   assert.deepEqual(readStats(raw, 100), {});
 }

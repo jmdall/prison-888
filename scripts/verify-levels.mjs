@@ -167,6 +167,7 @@ for (let i = 0; i < LEVELS.length; i++) {
     }
 
     const rStar = L._sol.star ? runScript(L, L._sol.star) : rPar;
+    if (!L.split && !rPar.got && rStar.moves > L.par) errs.push("no verified crown route");
     if (!rStar.won || !rStar.got) {
       errs.push(`starRun failed (won=${rStar.won}, got=${rStar.got}, ${rStar.failed || `pos=(${rStar.ball.x.toFixed(1)},${rStar.ball.y.toFixed(1)}) step ${rStar.stepIdx}/${rStar.totalSteps}`})`);
     }

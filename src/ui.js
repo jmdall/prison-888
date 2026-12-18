@@ -18,18 +18,12 @@ const CHAPTER_UNLOCK_REQ = 7;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
 
-const DAILY_MODS = [
-  { id: 'night', name: 'Mode Nuit', desc: 'Un halo lumineux suit la bille dans l’obscurité.' },
-  { id: 'nohint', name: 'Instinct pur', desc: 'Indice verrouillé : résous les 3 niveaux sans aide !' },
-  { id: 'crystal', name: 'Chasseur de cristal', desc: 'Attrape le cristal avant de sortir pour valider !' },
-  { id: 'par', name: 'Gestes limités', desc: 'Termine dans la limite de gestes max pour valider !' },
-];
-
+let music = true, theme = 0;
 let best = [], collected = [], perfect = [], bestTime = [];
 let view = 'home', returnTo = 'home', skin = 0, haptic = true, timerOn = false, resume = 0, unlockedMax = 0, on = true, local = true;
 let mapChapter = 0;
 let dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
-let dailyStage = null; // null = normal mode, 0..2 = playing Daily Challenge stage
+
 
 function dateKey(offsetDays = 0) {
   const d = new Date();
@@ -37,22 +31,7 @@ function dateKey(offsetDays = 0) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-function getDailyPlan() {
-  const key = dateKey(0);
-  const seed = parseInt(key.replace(/-/g, ''), 10) * 31 + 888;
-  const r = createRng(seed);
-  const stages = [
-    Math.floor(r() * 30),
-    30 + Math.floor(r() * 30),
-    60 + Math.floor(r() * 40),
-  ];
-  const mod = DAILY_MODS[Math.floor(r() * DAILY_MODS.length)];
-  if (dailySave.date !== key) {
-    dailySave.date = key;
-    dailySave.done = [false, false, false];
-  }
-  return { key, stages, mod };
-}
+
 
 let stats = {}, feats = {}, chain = [], retries = 0, attemptOpen = false;
 let toastTimer;
@@ -70,11 +49,13 @@ function showAnnouncement() {
 }
 
 function trophies() {
-  return achievementList({
+  const list = achievementList({
     wins: best.filter(v => v != null).length, chapters: CHAPTERS.map((_, i) => chapterStars(i)),
     stars: totalStars(), crowns: totalCrowns(), crystals: collected.filter(Boolean).length,
     daily: Math.max(stats.daily || 0, dailySave.streak), stats,
   });
+  if (english) list.forEach((t, i) => { [t.name, t.goal] = awardLabels[i].map(translate); });
+  return list.concat(extraAwards());
 }
 function earnedCount(list = trophies()) {
   return list.filter(t => t.earned).length;
@@ -88,17 +69,17 @@ function announce(before) {
   if (!names.length) return;
   const bonus = SKINS.filter(s => s[7] > earnedCount(before) && s[7] <= earnedCount(after));
   for (const s of bonus) pendingSkins.add(SKINS.indexOf(s));
-  announcements.push('🏆 ' + names.join(' · ') + bonus.map(s => ' • Bille ' + s[0] + ' débloquée').join(''));
+  announcements.push('♛ ' + names.join(' · ') + bonus.map(s => tr(' • Bille ', ' • Marble ') + s[0] + tr(' débloquée', ' unlocked')).join(''));
   if (!toastTimer) showAnnouncement();
 }
 function saveStats() {
-  try { localStorage.setItem('prison888.achievements', JSON.stringify(stats)); }
+  try { localStorage.setItem(savePrefix + 'achievements', JSON.stringify(stats)); }
   catch { local = false; }
 }
 
 // Load save (with seamless migration from v1 15-level save & v2 2-array save)
 try {
-  const v2 = localStorage.getItem('prison888.v2');
+  const v2 = localStorage.getItem(savePrefix + 'v2');
   if (v2) {
     const parsed = JSON.parse(v2);
     best = parsed[0] || [];
@@ -106,7 +87,7 @@ try {
     perfect = parsed[2] || [];
     bestTime = parsed[3] || [];
   } else {
-    const v1 = localStorage.getItem('prison888.detours1');
+    const v1 = localStorage.getItem(savePrefix + 'detours1');
     if (v1) {
       const [b1, c1] = JSON.parse(v1);
       const oldNames = [
@@ -123,8 +104,11 @@ try {
       });
     }
   }
-  const p = JSON.parse(localStorage.getItem('prison888.mobile') || '{}');
+  const p = JSON.parse(localStorage.getItem(savePrefix + 'mobile') || '{}');
 
+  firstLaunch = !v2 && !localStorage.getItem(savePrefix + 'detours1') && !localStorage.getItem(savePrefix + 'mobile') && !localStorage.getItem(savePrefix + 'achievements');
+  reviewed = !!p.reviewed;
+  for (const key of Object.keys(records)) if (Number.isSafeInteger(p.records?.[key])) records[key] = p.records[key];
   haptic = p.haptic !== false;
   timerOn = !!p.timerOn;
   on = p.on !== false;
@@ -138,28 +122,35 @@ try {
   if (Array.isArray(p.chain)) {
     chain = [...new Set(p.chain.filter(i => Number.isInteger(i) && i >= 0 && i < TOTAL))];
   }
-  const ds = JSON.parse(localStorage.getItem('prison888.daily') || 'null');
+  const ds = JSON.parse(localStorage.getItem(savePrefix + 'daily') || 'null');
   if (ds && typeof ds === 'object') {
     dailySave = {
+      scores: Array.isArray(ds.scores) ? ds.scores.slice(0, 3).map(r =>
+        r && [1,2,3].includes(r.stars) && Number.isInteger(r.moves) ? r : null) : [],
       date: ds.date || '',
-      done: Array.isArray(ds.done) ? ds.done.slice(0, 3) : [false, false, false],
+      done: [0, 1, 2].map(i => ds.done?.[i] === true),
       streak: Number.isInteger(ds.streak) ? ds.streak : 0,
       lastCompleted: ds.lastCompleted || '',
     };
   }
-  stats = readStats(localStorage.getItem('prison888.achievements'), TOTAL);
+  music = p.music !== false;
+  theme = Number.isInteger(p.theme) && p.theme >= 0 && p.theme < 4 ? p.theme : 0;
+  LEVELS.forEach((l,i)=>{ if(l.split && starsFor(i).every(Boolean)) perfect[i]=true; });
+  stats = readStats(localStorage.getItem(savePrefix + 'achievements'), TOTAL);
   stats.daily = Math.max(stats.daily || 0, dailySave.streak);
   if (Number.isInteger(p.skin) && canEquip(SKINS[p.skin])) skin = p.skin;
 } catch {
   local = false;
 }
 
+localizeGame();
+
 function save() {
   saveStats();
   try {
-    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume, unlockedMax, chain: attemptOpen ? [] : chain.slice(-TOTAL) }));
-    localStorage.setItem('prison888.v2', JSON.stringify([best, collected, perfect, bestTime]));
-    localStorage.setItem('prison888.daily', JSON.stringify(dailySave));
+    localStorage.setItem(savePrefix + 'mobile', JSON.stringify({ records, reviewed, theme, music, on, haptic, timerOn, skin, resume, unlockedMax, chain: attemptOpen ? [] : chain.slice(-TOTAL) }));
+    localStorage.setItem(savePrefix + 'v2', JSON.stringify([best, collected, perfect, bestTime]));
+    localStorage.setItem(savePrefix + 'daily', JSON.stringify(dailySave));
   } catch {
     local = false;
   }
@@ -174,13 +165,13 @@ function unlockAudio() {
 }
 document.addEventListener('pointerdown', unlockAudio);
 
-function tone(f, d = 0.08, delay = 0, kind = 'sine') {
+function tone(f, d = 0.08, delay = 0, kind = 'sine', volume = 0.072) {
   if (!on || !chime) return;
   const t = chime.currentTime + delay;
   const o = chime.createOscillator(), v = chime.createGain();
   o.type = kind;
   o.frequency.value = f;
-  v.gain.setValueAtTime(0.072, t);
+  v.gain.setValueAtTime(volume, t);
   v.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(v);
   v.connect(chime.destination);
@@ -259,28 +250,28 @@ function selectSkin() {
 
 function soundIcon() {
   $('#waves').setAttribute('d', on ? 'M16 8q4 4 0 8M19 5q7 7 0 14' : 'M16 9l6 6m0-6-6 6');
-  $('#sound').setAttribute('aria-label', on ? 'Couper le son' : 'Activer le son');
+  $('#sound').setAttribute('aria-label', on ? tr('Couper le son', 'Mute') : tr('Activer le son', 'Unmute'));
 }
 
 let level = 0, state = null, hand = null, hintStage = 0;
 let specks = [], rings = [], floats = [], trail = [];
-let shake = 0, hitstop = 0, runMs = 0, minStarDist = Infinity, fallText = 'Nouvel essai !';
+let shake = 0, hitstop = 0, runMs = 0, minStarDist = Infinity, fallText = tr('Nouvel essai !', 'Try again!');
 let winCue = null, winTimers = [];
 
 const INTRO_RULES = {
-  0: 'Touche un chiffre pour ajouter 1. La bille roule vers la sortie verte.',
-  1: 'Touche ou glisse le pont orange pour changer son inclinaison.',
-  2: 'Le ressort jaune propulse la bille vers le haut.',
-  10: 'Le pont turquoise disparaît quand sa jauge se vide.',
-  11: 'La nacelle violette monte et descend automatiquement.',
-  12: 'Glisse ou touche la nacelle orange pour la déplacer.',
-  14: 'Chaque +1 inverse la pente de la bascule bleue.',
-  20: 'Les anneaux violets téléportent la bille.',
-  22: 'Tire ou touche la plaque orange quand la bille est dessus.',
-  30: 'Le losange doré inverse le sens de la bille.',
-  40: 'L’anneau cyan-rose inverse la gravité.',
-  50: 'Les câbles relient les chiffres (+1 rose, -1 bleu).',
-  60: 'Tour 2×2 : touche directement un chiffre ou les 4 boutons.',
+  0: tr('Touche un chiffre pour ajouter 1. La bille roule vers la sortie verte.', 'Tap a digit to add 1. Reach the green exit.'),
+  1: tr('Touche ou glisse le pont orange pour changer son inclinaison.', 'Tap or drag the orange bridge to tilt it.'),
+  2: tr('Le ressort jaune propulse la bille vers le haut.', 'Yellow springs launch the ball upwards.'),
+  10: tr('Le pont turquoise disparaît quand sa jauge se vide.', 'The turquoise bridge fades as its gauge empties.'),
+  11: tr('La nacelle violette monte et descend automatiquement.', 'The purple lift moves up and down on its own.'),
+  12: tr('Glisse ou touche la nacelle orange pour la déplacer.', 'Drag or tap the orange lift to move it.'),
+  14: tr('Chaque +1 inverse la pente de la bascule bleue.', 'Each +1 flips the blue seesaw.'),
+  20: tr('Les anneaux violets téléportent la bille.', 'Purple rings teleport the ball.'),
+  22: tr('Tire ou touche la plaque orange quand la bille est dessus.', 'Tap the orange pad when the ball lands on it.'),
+  30: tr('Le losange doré inverse le sens de la bille.', 'Gold diamonds reverse the ball’s direction.'),
+  40: tr('L’anneau cyan-rose inverse la gravité.', 'The cyan and pink ring flips gravity.'),
+  50: tr('Les câbles relient les chiffres (+1 rose, -1 bleu).', 'Wires link digits (+1 pink, -1 blue).'),
+  60: tr('Tour 2×2 : touche directement un chiffre ou les 4 boutons.', '2×2 tower: tap a digit or one of the four buttons.'),
 };
 let playX = 0, playY = 0, viewW = 360, viewH = 346;
 let last = 0, acc = 0, heroTime = 0;
@@ -405,7 +396,7 @@ function mountHandles() {
     const hi = p.type === 'launch' ? p.initial + 42 : p.initial + 32;
     b.style.top = ((lo - 24) / (H / 100)) + '%';
     b.style.height = ((hi - lo + 48) / (H / 100)) + '%';
-    b.setAttribute('aria-label', p.type === 'pull' ? 'Déplacer la nacelle' : p.type === 'launch' ? 'Actionner la catapulte' : 'Incliner le pont');
+    b.setAttribute('aria-label', p.type === 'pull' ? tr('Déplacer la nacelle', 'Move the lift') : p.type === 'launch' ? tr('Actionner la catapulte', 'Fire the catapult') : tr('Incliner le pont', 'Tilt the bridge'));
     b.onpointerdown = e => {
       if (hand || state.won || state.fall) return;
       b.setPointerCapture(e.pointerId);
@@ -426,68 +417,75 @@ function mountHandles() {
   });
 }
 
-function activeDailyMod() {
-  return dailyStage != null ? getDailyPlan().mod : null;
-}
 
 function updateHud() {
   const L = state.L;
-  const mod = activeDailyMod();
+
   const lvlBtn = $('#level');
-  if (dailyStage != null) {
-    lvlBtn.textContent = '⚡ ' + (dailyStage + 1) + '/3 ▾';
-    lvlBtn.classList.add('daily');
-    lvlBtn.setAttribute('aria-label', 'Retour au Défi du jour');
-  } else {
+
     lvlBtn.textContent = (level + 1) + '/' + TOTAL + ' ▾';
     lvlBtn.classList.remove('daily');
-    lvlBtn.setAttribute('aria-label', 'Choisir le parcours');
-  }
+    lvlBtn.setAttribute('aria-label', tr('Choisir le parcours', 'Select level'));
+
+  lvlBtn.disabled = !!arcade || DEMO;
+  if (arcade) lvlBtn.textContent = arcadeLabel();
+  else if (DEMO) lvlBtn.textContent = (level + 1) + '/' + TOTAL;
   $('#name').textContent = L.name;
   const stEl = $('#streak');
-  stEl.hidden = chain.length < 2;
-  if (chain.length >= 2) {
-    stEl.textContent = '🔥' + chain.length;
+  stEl.hidden = !!arcade || chain.length < 2;
+  if (chain.length >= 2 && !arcade) {
+    stEl.textContent = '↗' + chain.length;
     stEl.classList.toggle('hot', chain.length >= 3);
-    stEl.setAttribute('aria-label', 'Série de ' + chain.length + ' victoires');
+    stEl.setAttribute('aria-label', tr('Série de ', 'Streak of ') + chain.length + tr(' victoires', ' wins'));
   }
   const mvEl = $('#moves');
   mvEl.textContent = String(state.moves).padStart(2, '0');
   mvEl.classList.toggle('over', state.moves > L.par);
   const tEl = $('#timer');
-  tEl.hidden = !timerOn;
+  tEl.hidden = !timerOn || !!arcade;
   if (timerOn) tEl.textContent = (runMs / 1000).toFixed(1) + 's';
 
-  const hintLocked = mod?.id === 'nohint';
-  $('#hint').disabled = hintLocked;
-  if (hintLocked) hintStage = 0;
+  $('#hint').hidden = $('#objectives').hidden = !!arcade;
   $('#clue').textContent = hintStage === 2
     ? L.help
     : hintStage === 1
       ? (L.tip || L.help)
-      : mod
-        ? ('⚡ Défi du jour · ' + mod.name + ' — ' + mod.desc)
-        : (INTRO_RULES[level] || '');
-  $('#hint').lastChild.textContent = hintLocked ? 'Sans aide' : hintStage === 0 ? 'Indice' : hintStage === 1 ? 'Solution' : 'Masquer';
+      : (INTRO_RULES[L.original] || '');
+  if (guideMove === state.moves && !hintStage) $('#clue').textContent = guideMove === 1
+    ? tr('Au centre, touche 1 → 2 !', 'Middle: tap 1 → 2!')
+    : tr('À droite, touche 0 → 1 !', 'Right: tap 0 → 1!');
+  const waiting = !arcade && level < 3 && !state.moves;
+  if (!hintStage && waiting) $('#clue').textContent = [
+    tr('Touche 4 → 5 pour libérer la bille.', 'Tap 4 → 5 to release the ball.'),
+    tr('Touche le pont orange pour le relever, puis passe de 4 à 5.', 'Tap the orange bridge to raise it, then change 4 to 5.'),
+    tr('Touche 1 → 2 pour rejoindre le ressort jaune.', 'Tap 1 → 2 to reach the yellow spring.')
+  ][level];
+  if (!hintStage && L.split && !perfect[level] && !$('#clue').textContent) $('#clue').textContent = tr('♛ Deux chemins · cumule les étoiles.', '♛ Two paths · combine stars across runs.');
+  if (L.limit && !hintStage) $('#clue').textContent = tr('Limite stricte · ', 'Hard limit · ') + state.moves + '/' + L.limit;
+  $('#hint').lastChild.textContent = hintStage === 0 ? tr('Indice', 'Hint') : hintStage === 1 ? tr('Solution','Solution') : tr('Masquer', 'Hide');
 
-  $('#objectives').innerHTML = ['Sortie', 'Cristal', L.par + (L.par === 1 ? ' geste max' : ' gestes max')].map((s, i) => {
+  if(!arcade && level===1 && state.moves===1 && state.bridges[0].side===-1 && !hintStage)
+    $('#clue').textContent=tr('Touche 4 → 5 pour libérer la bille.', 'Tap 4 → 5 to release the ball.');
+  if(arcade?.target!=null)$('#clue').textContent=tr('Score à battre','Score to beat')+' · '+arcade.target;
+  if(!arcade) $('#objectives').innerHTML = [tr('Sortie', 'Exit'), tr('Cristal', 'Crystal'), L.par + (L.par === 1 ? tr(' geste max', ' move max') : tr(' gestes max', ' moves max'))].map((s, i) => {
     const done = starsFor(level)[i];
     const live = [state.won, state.got, state.moves <= L.par][i];
     const miss = i === 2 && !done && state.moves > L.par;
     return '<span class="' + (done ? 'done' : live ? 'live' : miss ? 'miss' : '') + '">' + (done ? '★ ' : '☆ ') + s + '</span>';
   }).join('');
 
-  const labels = L.layout === 'tower' ? ['Haut gauche', 'Haut droite', 'Bas gauche', 'Bas droite'] : ['Gauche', 'Milieu', 'Droite'];
+  const labels = L.layout === 'tower' ? [tr('Haut gauche', 'Top left'), tr('Haut droite', 'Top right'), tr('Bas gauche', 'Bottom left'), tr('Bas droite', 'Bottom right')] : [tr('Gauche', 'Left'), tr('Milieu', 'Middle'), tr('Droite', 'Right')];
   const keyBtns = $('.keys').children;
   for (let i = 0; i < state.digits.length; i++) {
     const cap = L.caps?.[i];
     const rem = cap != null ? Math.max(0, cap - state.used[i]) : null;
     const kb = keyBtns[i];
     if (kb) {
+      kb.classList.toggle('guide', (waiting && level !== 1 && i === 0) || (guideMove === state.moves && i === guideMove));
       kb.disabled = rem === 0;
       const linked = L.links?.some(l => l[0] === i);
       const cur = state.digits[i];
-      const tag = rem != null ? (rem === 0 ? 'FIXE' : '×' + rem) : (linked ? '⚡' : '');
+      const tag = rem != null ? (rem === 0 ? tr('FIXE', 'LOCK') : '×' + rem) : (linked ? '⚡' : '');
       const sub = rem === 0 ? '' : '<em>' + cur + '→' + ((cur + 1) % 10) + '</em>';
       kb.innerHTML = (L.layout === 'tower' ? '<i>' + (i + 1) + '</i>' : '') + '<span>+1</span>' + sub + (tag ? '<small>' + tag + '</small>' : '');
     }
@@ -497,7 +495,7 @@ function updateHud() {
 }
 
 function handleEvent(ev, a, b, c) {
-  if (['change', 'launch', 'tune'].includes(ev) && !(stats.moves >= 888)) {
+  if (!arcade && ['change', 'launch', 'tune'].includes(ev) && !(stats.moves >= 888)) {
     const before = stats.moves === 887 ? trophies() : null;
     stats.moves = (stats.moves || 0) + 1;
     saveStats();
@@ -507,7 +505,7 @@ function handleEvent(ev, a, b, c) {
   const L = state.L;
   const { W, xs } = layoutMetrics(L);
   if (ev === 'change') {
-    buzz(9);
+    buzz(9);tone(140,.04,0,'square',.018);
     tone(PENTA[(state.digits[a] + a) % PENTA.length] * 0.75, 0.11, 0, 'triangle');
     const cx = xs[a] + W / 2, cy = L.m[a] + L.h[a];
     burst(cx, cy, '#ff87a6', 8);
@@ -517,7 +515,7 @@ function handleEvent(ev, a, b, c) {
     tone(140, 0.08, 0, 'square');
     addShake(2.2);
   } else if (ev === 'launchWait') {
-    $('#clue').textContent = 'Attends que la bille soit sur la plaque orange.';
+    $('#clue').textContent = tr('Attends que la bille soit sur la plaque orange.', 'Wait for the ball to land on the orange pad.');
   } else if (ev === 'launch') {
     buzz(16);
     burst(state.ball.x, state.ball.y, '#ffb757', 20, 125);
@@ -581,17 +579,18 @@ function handleEvent(ev, a, b, c) {
     const { H, exit } = layoutMetrics(L);
     retries++;
     combo = 0;
-    fallText = !!a === !!exit.top && Math.abs(state.ball.x - exit.x) < W * 0.9
-      ? 'Sortie frôlée !'
+    fallText = L.limit && state.moves>L.limit ? tr('Limite dépassée','Over limit') : !!a === !!exit.top && Math.abs(state.ball.x - exit.x) < W * 0.9
+      ? tr('Sortie frôlée !', 'So close!')
       : !state.got && L.star && minStarDist < 42
-        ? 'Cristal frôlé !'
-        : 'Nouvel essai !';
+        ? tr('Cristal frôlé !', 'Near the crystal!')
+        : tr('Nouvel essai !', 'Try again!');
     buzz(30);
     addShake(6.5);
     tone(123, 0.38);
     burst(state.ball.x, a ? 14 : H - 14, '#ff7090', 18, 125);
   } else if (ev === 'restart') {
-    start(level, true, dailyStage);
+    if (arcade) return restartAttempt();
+    start(level, true);
   }
 }
 
@@ -608,18 +607,21 @@ function triggerBridge(i, dir = 0) {
   tuneBridge(state, i, dir, handleEvent);
 }
 
-function start(i, again = false, dailyIdx = null) {
+function start(i, again = false) {
   if (attemptOpen) chain = [];
   if (!attemptOpen || i !== level) retries = 0;
-  attemptOpen = true;
+  attemptOpen = !arcade;
   feats = {};
-  dailyStage = dailyIdx;
+
+  guideMove = -1;
+
   level = i;
-  if (dailyStage == null) {
+  if (!arcade) {
     resume = i;
     mapChapter = Math.floor(i / 10);
   }
-  state = createState(LEVELS[i]);
+  state = createState((arcade?catalogue:LEVELS)[i]);
+  blockedAt = null;
   if (!again) hintStage = 0;
   clearWinTimers();
   winCue = null;
@@ -628,7 +630,7 @@ function start(i, again = false, dailyIdx = null) {
   hitstop = 0;
   runMs = 0;
   minStarDist = Infinity;
-  fallText = 'Nouvel essai !';
+  fallText = tr('Nouvel essai !', 'Try again!');
   trail = [];
   specks = [];
   rings = [];
@@ -637,9 +639,9 @@ function start(i, again = false, dailyIdx = null) {
   mountHandles();
   $('#win').hidden = true;
   $('#skinUnlock').hidden = true;
+  updateHud();
   switchScreen('game');
   save();
-  updateHud();
 }
 
 function renderUnlockCard(unlockedIdx) {
@@ -648,8 +650,8 @@ function renderUnlockCard(unlockedIdx) {
   $('#skinUnlock').append(box);
   const s = SKINS[unlockedIdx];
   box.innerHTML = '<canvas width="88" height="88"></canvas>' +
-    '<div class="info"><b>Bille ' + s[0] + ' débloquée !</b><small>' + s[6] + '</small></div>' +
-    '<button class="equip" type="button">' + (skin === unlockedIdx ? 'Équipée ✓' : 'Équiper') + '</button>';
+    tr('<div class="info"><b>Bille ', '<div class="info"><b>Marble ') + s[0] + tr(' débloquée !</b><small>', ' unlocked!</b><small>') + s[6] + '</small></div>' +
+    '<button class="equip" type="button">' + (skin === unlockedIdx ? tr('Équipée ✓', 'Equipped ✓') : tr('Équiper', 'Equip')) + '</button>';
   renderSkinIcon(box.querySelector('canvas'), unlockedIdx, 'happy');
   const eq = box.querySelector('.equip');
   if (skin === unlockedIdx) eq.classList.add('done');
@@ -660,28 +662,30 @@ function renderUnlockCard(unlockedIdx) {
     tone(784, 0.14);
     tone(1046.5, 0.18, 0.06);
     for (const other of document.querySelectorAll('#skinUnlock .done')) {
-      other.textContent = 'Équiper';
+      other.textContent = tr('Équiper', 'Equip');
       other.classList.remove('done');
     }
-    eq.textContent = 'Équipée ✓';
+    eq.textContent = tr('Équipée ✓', 'Equipped ✓');
     eq.classList.add('done');
   };
 }
 
 function finish() {
+  if (arcade) return arcadeWin();
+
   const L = state.L;
   const { H, exit } = layoutMetrics(L);
   const previous = trophies();
   const before = totalStars();
   attemptOpen = false;
   const fewer = best[level] != null && state.moves < best[level];
-  let qualified = true;
+
   const run = [true, state.got, state.moves <= L.par];
   const isPerfectRun = run.every(Boolean);
 
   best[level] = Math.min(best[level] ?? Infinity, state.moves);
   if (state.got) collected[level] = true;
-  if (isPerfectRun) perfect[level] = true;
+  if (isPerfectRun || (L.split && starsFor(level).every(Boolean))) perfect[level] = true;
 
   let newTimeRecord = false;
   const elapsed = Math.max(100, Math.round(runMs));
@@ -690,48 +694,24 @@ function finish() {
     bestTime[level] = elapsed;
   }
 
-  // Daily Challenge validation
-  let dailyNote = '';
-  let dailyClearedAll = false;
-  if (dailyStage != null) {
-    const plan = getDailyPlan();
-    const ok = plan.mod.id === 'crystal' ? state.got : plan.mod.id === 'par' ? state.moves <= L.par : true;
-    if (ok) {
-      dailySave.done[dailyStage] = true;
-      if (dailySave.done.every(Boolean) && dailySave.lastCompleted !== plan.key) {
-        dailySave.streak = dailySave.lastCompleted === dateKey(-1) ? dailySave.streak + 1 : 1;
-        dailySave.lastCompleted = plan.key;
-        dailyClearedAll = true;
-      }
-      dailyNote = dailyClearedAll
-        ? ('🔥 Défi du jour 3/3 réussi ! Série : ' + dailySave.streak + (dailySave.streak > 1 ? ' jours' : ' jour') + ' !')
-        : ('⚡ Étape ' + (dailyStage + 1) + '/3 validée (' + plan.mod.name + ') !');
-    } else {
-      qualified = false;
-      dailyNote = '⚠️ Condition « ' + plan.mod.name + ' » non remplie pour le Défi du jour.';
-    }
-  } else {
+
     syncUnlocks();
     const canNext = level < TOTAL - 1 && best[level + 1] == null && isChapterUnlocked(Math.floor((level + 1) / 10));
     const remaining = LEVELS.findIndex((_, i) => best[i] == null && isChapterUnlocked(Math.floor(i / 10)));
     resume = canNext ? level + 1 : remaining >= 0 ? remaining : level;
-  }
 
-  if (qualified) {
     chain = chain.slice(chain.indexOf(level) + 1);
     chain.push(level);
     if (fewer) stats.fewer = 1;
     if (newTimeRecord) stats.faster = 1;
-    if (isPerfectRun && !stats.hints?.includes(level)) stats.blind = 1;
+    if (isPerfectRun && (level || before) && !stats.hints?.includes(level)) stats.blind = 1;
     if (stats.hints) stats.hints = stats.hints.filter(i => i !== level);
     for (const key of mechanics) if (feats[key]) stats[key] = 1;
     stats.chain = Math.max(stats.chain || 0, chain.length);
     stats.retries = Math.max(stats.retries || 0, retries);
-  } else {
-    chain = [];
-  }
+
   stats.daily = Math.max(stats.daily || 0, dailySave.streak);
-  announce(previous);
+  if (!DEMO && (level || before)) announce(previous);
   save();
   addHitstop(0.055);
   buzz([18, 40, 28]);
@@ -741,63 +721,74 @@ function finish() {
   tone(659.25, 0.14);
   tone(987.77, 0.18, 0.05);
 
-  const chapterEnd = dailyStage == null && ((level + 1) % 10 === 0);
-  const grandFinale = dailyStage == null && level === TOTAL - 1;
-  if (grandFinale || chapterEnd || dailyClearedAll) fireworks(H);
-  winCue = { earned: starsFor(level), fresh: run, big: grandFinale || chapterEnd || dailyClearedAll || isPerfectRun };
+  const chapterEnd = ((level + 1) % 10 === 0);
+  const grandFinale = !DEMO && level === TOTAL - 1;
+  if (grandFinale || chapterEnd) fireworks(H);
+  winCue = { earned: starsFor(level), fresh: run, big: grandFinale || chapterEnd || isPerfectRun };
 
   const nowStars = totalStars();
   const ch = CHAPTERS[Math.floor(level / 10)];
-  $('#message').textContent = grandFinale
-    ? 'PRISON 8888 VAINCUE !'
-    : dailyClearedAll
-      ? 'Défi du jour réussi !'
+  $('#message').textContent = DEMO && level === TOTAL - 1
+    ? tr('Démo terminée !', 'Demo complete!')
+    : grandFinale
+    ? tr('PRISON 8888 VAINCUE !', 'PRISON 8888 CLEARED!')
+
       : chapterEnd
-        ? 'Chapitre ' + ch.id + ' terminé !'
+        ? tr('Chapitre ', 'Chapter ') + ch.id + tr(' terminé !', ' cleared!')
         : nowStars === MAX_STARS
-          ? 'Les ' + MAX_STARS + ' étoiles !'
+          ? tr('Les ', 'All ') + MAX_STARS + tr(' étoiles !', ' stars!')
           : state.warped
-            ? 'Raccourci réussi !'
-            : 'Bille libérée !';
+            ? tr('Raccourci réussi !', 'Shortcut found!')
+            : tr('Bille libérée !', 'Marble freed!');
 
   const timeStr = timerOn ? (' · ' + (elapsed / 1000).toFixed(1) + 's' + (newTimeRecord ? ' ⚡' : '')) : '';
-  const streakStr = chain.length >= 2 ? (' · 🔥 ' + chain.length) : '';
-  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + timeStr + streakStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
+  const streakStr = chain.length >= 2 ? (' · ↗ ' + chain.length) : '';
+  $('#score').textContent = state.moves + (state.moves === 1 ? tr(' geste', ' move') : tr(' gestes', ' moves')) + tr(' · Record ', ' · Best ') + best[level] + timeStr + streakStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
 
   $('#prize').innerHTML = starsFor(level).map((earned, i) =>
     '<div class="' + (run[i] ? 'fresh' : earned ? 'saved' : 'missed') + '">' + (earned ? '★' : '☆') +
-    '<small>' + ['Sortie', 'Cristal', '≤ ' + L.par + (L.par === 1 ? ' geste' : ' gestes')][i] + '</small></div>'
+    '<small>' + [tr('Sortie', 'Exit'), tr('Cristal', 'Crystal'), '≤ ' + L.par + (L.par === 1 ? tr(' geste', ' move') : tr(' gestes', ' moves'))][i] + '</small></div>'
   ).join('');
 
   const rew = $('#reward');
-  rew.classList.toggle('crown', isPerfectRun && !dailyNote);
-  rew.textContent = dailyNote || (isPerfectRun
-    ? '♛ Coup parfait ! 3 étoiles en une fois !'
+  rew.classList.toggle('crown', isPerfectRun);
+  rew.textContent = (isPerfectRun
+    ? tr('♛ Coup parfait ! 3 étoiles en une fois !', '♛ Perfect! 3 stars in one run!')
     : starsFor(level).every(Boolean)
-      ? 'Trois étoiles cumulées !'
+      ? tr('Trois étoiles cumulées !', 'All three stars collected!')
       : !starsFor(level)[2] && state.moves === L.par + 1
-        ? 'Presque ! À 1 geste de l’objectif.'
-        : 'Les étoiles restent acquises entre les essais.');
+        ? tr('Presque ! À 1 geste de l’objectif.', 'Almost! Just one move over.')
+        : tr('Les étoiles restent acquises entre les essais.', 'Keep your stars between attempts.'));
 
-  SKINS.forEach((s, i) => {
+  if (!DEMO) SKINS.forEach((s, i) => {
     if (s[3] > before && s[3] <= nowStars) pendingSkins.add(i);
   });
   $('#skinUnlock').replaceChildren();
   $('#skinUnlock').hidden = !pendingSkins.size;
   pendingSkins.forEach(renderUnlockCard);
   pendingSkins.clear();
-
-  if (dailyStage != null) {
-    $('#next').textContent = dailyStage < 2 ? 'Étape suivante (' + (dailyStage + 2) + '/3) →' : 'Voir le Défi du jour';
-  } else {
-    const nextLocked = level < TOTAL - 1 && !isChapterUnlocked(Math.floor((level + 1) / 10));
-    $('#next').textContent = level === TOTAL - 1 || nextLocked ? 'Voir les parcours' : 'Défi suivant →';
+  $('#goal').hidden = true;
+  if(!DEMO) showGoal();
+  if (L.split && perfect[level]) rew.textContent = tr('♛ Les deux chemins sont maîtrisés !','♛ Both paths mastered!');
+  $('#retry').hidden = level===0 && isPerfectRun;
+  $('#retry').textContent = !state.got ? tr('Viser le cristal', 'Go for the crystal') :
+    state.moves > L.par ? tr('Viser ≤ ', 'Aim for ≤ ') + L.par + (L.par === 1 ? tr(' geste', ' move') : tr(' gestes', ' moves')) : tr('Rejouer', 'Replay');
+  $('#rate').hidden = DEMO || !window.Prison || reviewed || chapterWins(0) < 10;
+  if (DEMO && level === TOTAL - 1) {
+    $('#next').textContent = tr('94 autres niveaux sur Google Play ↗', '94 more levels on Google Play ↗');
+    return;
   }
+
+
+    const nextLocked = level < TOTAL - 1 && !isChapterUnlocked(Math.floor((level + 1) / 10));
+    $('#next').textContent = level === TOTAL - 1 || nextLocked ? tr('Voir les parcours', 'View journey') : tr('Défi suivant →', 'Next level →');
+
 }
 
 function revealWin() {
   if (!$('#win').hidden) return;
   $('#win').hidden = false;
+  $('#win').scrollTop = 0;
   const cue = winCue;
   winCue = null;
   if (!cue) return;
@@ -826,47 +817,42 @@ function revealWin() {
   }
 }
 
-function updateDailyButton() {
-  const plan = getDailyPlan();
-  const doneCount = dailySave.done.filter(Boolean).length;
-  const btn = $('#dailyBtn');
-  btn.classList.toggle('done', doneCount === 3);
-  btn.innerHTML = '<div><b>⚡ Défi du jour · ' + plan.mod.name + '</b><small>' +
-    (doneCount === 3 ? 'Terminé aujourd’hui ! Reviens demain' : doneCount + '/3 étapes · 3 niveaux tirés au sort') +
-    '</small></div><span class="streak">🔥 ' + dailySave.streak + '</span>';
-}
 
 function switchScreen(to) {
   hand = null;
   acc = 0;
   if (to !== 'game') clearWinTimers();
+  if (arcade && to === 'pause') arcade.tick = null;
   view = to;
-  $('#panel').classList.toggle('scroll-panel', to === 'trophies' || to === 'skins' || to === 'map');
+  $('#panel').classList.toggle('scroll-panel', to === 'prefs' || to === 'pause' || to === 'trophies' || to === 'skins' || to === 'map');
   $('#panel').classList.toggle('map-panel', to === 'map');
+  $('#codeHost').hidden = to !== 'code';
   $('#home').hidden = to !== 'home';
   $('#board').hidden = to !== 'game';
-  $('#panel').hidden = to === 'home' || to === 'game';
-  if (to === 'game') fitCanvas();
+  $('#panel').hidden = to === 'home' || to === 'game' || to === 'code';
+  if (to === 'game') {
+    soundIcon();fitCanvas();
+    if (arcade && arcade.tick == null) arcade.tick = performance.now();
+  }
   if (to === 'home') {
-    dailyStage = null;
+
+    arcade = null;
     const n = totalStars();
     const crowns = totalCrowns();
     const next = SKINS.find(s => s[3] > n);
     const wonCount = best.filter(v => v != null).length;
     $('#tally').textContent = '★' + n + '/' + MAX_STARS + (crowns ? ' ♛' + crowns : '');
-    const homeStreak = attemptOpen ? 0 : chain.length;
-    $('#play').innerHTML = '<span>' + (!wonCount && !resume ? 'Jouer' : wonCount === TOTAL ? 'Rejouer' : 'Continuer') +
-      '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + (homeStreak >= 2 ? ' · 🔥 ' + homeStreak : '') + '</small></span>';
+
     $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
       const s = chapterStars(ch);
       const any = Array.from({ length: 10 }, (__, k) => best[ch * 10 + k] != null).some(Boolean);
       return '<i class="' + (s === 30 ? 'gold' : any ? 'yes' : '') + '"></i>';
     }).join('');
     $('#unlock').textContent = local
-      ? wonCount + '/' + TOTAL + ' terminés' + (next ? ' · ' + next[0] + ' à ' + next[3] + ' ★' : ' · Toutes les billes ★ obtenues !')
-      : 'Sauvegarde locale indisponible';
-    $('#trophies').textContent = '🏆 Succès · ' + earnedCount() + '/' + trophies().length;
-    updateDailyButton();
+      ? wonCount + '/' + TOTAL + tr(' terminés', ' cleared') + (next ? ' · ' + next[0] + tr(' à ', ' at ') + next[3] + ' ★' : tr(' · Toutes les billes ★ obtenues !', ' · All ★ marbles unlocked!'))
+      : tr('Sauvegarde locale indisponible', 'Local saves unavailable');
+    $('#trophies').textContent = tr('♛ Succès · ', '♛ Awards · ') + earnedCount() + '/' + trophies().length;
+  renderModes();
     selectSkin();
     heroRenderer.hero(1.5, skin, reduced);
   }
@@ -890,8 +876,17 @@ function panel(to) {
   };
   const text = msg => { const p = document.createElement('p'); p.textContent = msg; body.append(p); };
 
-  if (to === 'map') {
-    $('#heading').textContent = 'Parcours';
+  if (to === 'arcade') {
+    $('#heading').textContent = 'Arcade';
+    text(tr('Enchaîne les niveaux sans pause entre deux sorties. Les records sont séparés du parcours.', 'Play back-to-back levels. Arcade records are separate from your journey.'));
+    body.lastChild.id = 'result';
+    button(tr('♥ Survie <b>★ ', '♥ Survival <b>★ ') + records.survival + '</b>', () => beginArcade('survival'));
+    text(tr('3 vies · 20 s par niveau. Chute, délai ou redémarrage = −1 vie.', '3 lives · 20 s per level. Fall, timeout or restart = −1 life.'));
+    button(tr('◷ Chrono <b>★ ', '◷ Sprint <b>★ ') + records.sprint + '</b>', () => beginArcade('sprint'));
+    text(tr('60 secondes pour libérer un maximum de billes.', 'Free as many marbles as you can in 60 seconds.'));
+    button(tr('Accueil', 'Home'), goHome);
+  } else if (to === 'map') {
+    $('#heading').textContent = tr('Parcours', 'Journey');
     const nStars = totalStars(), nCrowns = totalCrowns();
     const nextSkinIdx = SKINS.findIndex(s => s[3] > nStars);
     const nextSkin = nextSkinIdx >= 0 ? SKINS[nextSkinIdx] : null;
@@ -899,7 +894,7 @@ function panel(to) {
     const nav = document.createElement('div');
     nav.className = 'saga-nav';
     nav.innerHTML = '<div class="saga-meta"><span>★ ' + nStars + '/' + MAX_STARS + ' · ♛ ' + nCrowns + '/' + TOTAL + '</span>' +
-      '<small>' + (nextSkin ? '<canvas class="saga-next-skin" width="48" height="48" aria-hidden="true"></canvas>' + nextSkin[0] + ' · ' + nextSkin[3] + ' ★' : 'Toutes les billes ★ !') + '</small></div>';
+      '<small>' + (nextSkin ? '<canvas class="saga-next-skin" width="48" height="48" aria-hidden="true"></canvas>' + nextSkin[0] + ' · ' + nextSkin[3] + ' ★' : tr('Toutes les billes ★ !', 'All ★ marbles!')) + '</small></div>';
     if (nextSkin) renderSkinIcon(nav.querySelector('.saga-next-skin'), nextSkinIdx, 'idle');
     const pills = document.createElement('div');
     pills.className = 'saga-pills';
@@ -921,8 +916,8 @@ function panel(to) {
       const p = document.createElement('button');
       p.className = 'saga-pill' + (idx === mapChapter ? ' current' : '') + (st === 30 ? ' gold' : '') + (!unlocked ? ' locked' : '');
       p.style.setProperty('--ch', ch.color);
-      p.textContent = (unlocked ? '' : '🔒') + String(ch.id).padStart(2, '0');
-      p.setAttribute('aria-label', 'Chapitre ' + ch.id + ' ' + ch.name + (unlocked ? ' ' + st + ' sur 30 étoiles' : ' verrouillé'));
+      p.textContent = (unlocked ? '' : '◆') + String(ch.id).padStart(2, '0');
+      p.setAttribute('aria-label', tr('Chapitre ', 'Chapter ') + ch.id + ' ' + ch.name + (unlocked ? ' ' + st + tr(' sur 30 étoiles', ' of 30 stars') : tr(' verrouillé', ' locked')));
       p.onclick = () => {
         mapChapter = idx;
         pillEls.forEach((el, j) => el.classList.toggle('current', j === idx));
@@ -942,8 +937,8 @@ function panel(to) {
     const summit = document.createElement('div');
     summit.className = 'saga-summit' + (best[TOTAL - 1] != null ? ' gold' : '');
     summit.innerHTML = best[TOTAL - 1] != null
-      ? '🏆 PRISON 8888 VAINCUE !<small>Liberté absolue — ' + nStars + '/' + MAX_STARS + ' étoiles</small>'
-      : '▲ SOMMET · PRISON 8888<small>Évade-toi étage par étage</small>';
+      ? tr('♛ PRISON 8888 VAINCUE !<small>Liberté absolue — ', '♛ PRISON 8888 CLEARED!<small>Freedom · ') + nStars + '/' + MAX_STARS + tr(' étoiles</small>', ' stars</small>')
+      : tr('▲ SOMMET · PRISON 8888<small>Évade-toi étage par étage</small>', '▲ SUMMIT · PRISON 8888<small>Escape floor by floor</small>');
     track.append(summit);
 
     const STAGE_H = 700, Y_BOT = 650, Y_TOP = 82, STEP = (Y_BOT - Y_TOP) / 9;
@@ -1024,11 +1019,11 @@ function panel(to) {
         b.style.top = (y / (STAGE_H / 100)) + '%';
         b.disabled = !unlocked;
 
-        let inner = (unlocked ? String(i + 1).padStart(2, '0') : '🔒') +
+        let inner = (unlocked ? String(i + 1).padStart(2, '0') : '◆') +
           '<span class="st">' + sArr.map(v => v ? '<em>★</em>' : '☆').join('') + '</span>';
         if (perfect[i]) inner += '<i class="cr" aria-hidden="true">♛</i>';
         else if (isBoss && unlocked && !isCur) inner += '<span class="badge">' + (i === TOTAL - 1 ? '8888' : 'FINAL') + '</span>';
-        else if (isHard && unlocked && !isCur && !isDone) inner += '<span class="badge">DÉFI</span>';
+        else if (isHard && unlocked && !isCur && !isDone) inner += tr('<span class="badge">DÉFI</span>', '<span class="badge">HARD</span>');
         if (isCur && unlocked) {
           inner += '<span class="tag-cur ' + (x > 190 ? 'left' : 'right') + '">' + LEVELS[i].name + '</span>';
           inner += '<canvas class="saga-avatar" width="72" height="72" aria-hidden="true"></canvas>';
@@ -1039,7 +1034,7 @@ function panel(to) {
           focusNode = b;
         }
         b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name +
-          (unlocked ? ' ' + sCount + ' étoiles' + (perfect[i] ? ' parfait' : '') : ' verrouillé'));
+          (unlocked ? ' ' + sCount + tr(' étoiles', ' stars') + (perfect[i] ? tr(' parfait', ' perfect') : '') : tr(' verrouillé', ' locked')));
         b.onclick = () => start(i);
         stage.append(b);
       }
@@ -1048,9 +1043,9 @@ function panel(to) {
       gate.type = 'button';
       gate.className = 'saga-gate' + (!unlocked ? ' locked' : '') + (st === 30 ? ' gold' : '');
       const pct = unlocked ? Math.round((st / 30) * 100) : Math.min(100, Math.round((prevWins / CHAPTER_UNLOCK_REQ) * 100));
-      gate.innerHTML = '<span class="saga-gate-num">' + (unlocked ? String(ch.id).padStart(2, '0') : '🔒') + '</span>' +
+      gate.innerHTML = '<span class="saga-gate-num">' + (unlocked ? String(ch.id).padStart(2, '0') : '◆') + '</span>' +
         '<div class="saga-gate-info"><b>' + ch.name.toUpperCase() + '</b>' +
-        '<small>' + (unlocked ? ch.sub : 'Termine ' + prevWins + '/' + CHAPTER_UNLOCK_REQ + ' niveaux du Ch. ' + idx + ' pour ouvrir') + '</small>' +
+        '<small>' + (unlocked ? ch.sub : tr('Termine ', 'Clear ') + prevWins + '/' + CHAPTER_UNLOCK_REQ + tr(' niveaux du Ch. ', ' levels in Ch. ') + idx + tr(' pour ouvrir', ' to unlock')) + '</small>' +
         '<div class="saga-gate-bar"><i style="width:' + pct + '%"></i></div></div>' +
         '<span class="saga-gate-stat">' + (unlocked ? st + '/30 ★' : prevWins + '/' + CHAPTER_UNLOCK_REQ) + '</span>';
       gate.onclick = () => {
@@ -1073,7 +1068,7 @@ function panel(to) {
     foot.className = 'saga-foot';
     const homeBtn = document.createElement('button');
     homeBtn.className = 'row';
-    homeBtn.textContent = 'Accueil';
+    homeBtn.textContent = tr('Accueil', 'Home');
     homeBtn.onclick = goHome;
     foot.append(homeBtn);
     track.append(foot);
@@ -1085,47 +1080,19 @@ function panel(to) {
         pills.scrollLeft = Math.max(0, activePill.offsetLeft - (pills.clientWidth - activePill.offsetWidth) / 2);
       }
     });
-  } else if (to === 'daily') {
-    const plan = getDailyPlan();
-    const doneCount = dailySave.done.filter(Boolean).length;
-    $('#heading').textContent = 'Défi du jour';
-    const card = document.createElement('div');
-    card.className = 'daily-card';
-    card.innerHTML = '<h3>⚡ ' + plan.mod.name + ' · ' + plan.key + '</h3>' +
-      '<small>' + plan.mod.desc + '<br>🔥 Série actuelle : <b>' + dailySave.streak + (dailySave.streak > 1 ? ' jours' : ' jour') + '</b> · ' + doneCount + '/3 validés</small>';
-    body.append(card);
 
-    plan.stages.forEach((lvlIdx, sIdx) => {
-      const done = !!dailySave.done[sIdx];
-      const L = LEVELS[lvlIdx];
-      const b = button(
-        (done ? '✓ ' : '') + 'Étape ' + (sIdx + 1) + ' · #' + String(lvlIdx + 1).padStart(2, '0') + ' ' + L.name +
-        '<span>' + (done ? 'VALIDÉ' : 'JOUER →') + '</span>',
-        () => start(lvlIdx, false, sIdx),
-        'row daily-stage' + (done ? ' done' : '')
-      );
-      b.setAttribute('aria-label', 'Étape ' + (sIdx + 1) + ' niveau ' + (lvlIdx + 1) + ' ' + L.name);
-    });
-
-    const nextIdx = dailySave.done.findIndex(v => !v);
-    button(
-      nextIdx >= 0 ? ('Lancer l’étape ' + (nextIdx + 1) + '/3') : 'Rejouer l’étape 1/3',
-      () => start(plan.stages[nextIdx >= 0 ? nextIdx : 0], false, nextIdx >= 0 ? nextIdx : 0),
-      'primary'
-    );
-    button('Accueil', goHome);
   } else if (to === 'trophies') {
     const list = trophies(), count = earnedCount(list);
-    $('#heading').textContent = 'Succès · ' + count + '/' + list.length;
+    $('#heading').textContent = tr('Succès · ', 'Awards · ') + count + '/' + list.length;
     const bonus = SKINS.find(s => s[7] > count);
-    text(bonus ? 'Prochaine bille · ' + bonus[0] + ' à ' + bonus[7] + ' succès' : 'Comète et Éclipse disponibles dans Mes billes !');
+    text(bonus ? tr('Prochaine bille · ', 'Next ball · ') + bonus[0] + tr(' à ', ' at ') + bonus[7] + tr(' succès', ' awards') : tr('Toutes les billes de succès sont disponibles !', 'All award marbles unlocked!'));
     for (const t of list) {
       const row = document.createElement('div');
       row.className = 'trophy' + (t.earned ? ' earned' : '');
       const hidden = t.secret && !t.earned;
-      row.innerHTML = '<strong>' + (hidden ? 'Succès secret' : t.name) + '</strong><b>' +
+      row.innerHTML = '<strong>' + (hidden ? tr('Succès secret', 'Secret award') : t.name) + '</strong><b>' +
         (t.earned ? '✓' : hidden ? '?' : t.value + '/' + t.target) + '</b><span>' +
-        (hidden ? 'À découvrir en jouant' : t.goal) + '</span>';
+        (hidden ? tr('À découvrir en jouant', 'Keep playing to reveal') : t.goal) + '</span>';
       if (!hidden && !t.earned && t.target > 1) {
         row.innerHTML += '<progress max="' + t.target + '" value="' + t.value + '"></progress>';
       }
@@ -1133,8 +1100,8 @@ function panel(to) {
     }
     body.scrollTop = 0;
   } else if (to === 'skins') {
-    $('#heading').textContent = 'Mes billes';
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · 12 billes avec les étoiles et 2 avec les succès.');
+    $('#heading').textContent = tr('Mes billes', 'Marbles');
+    text('★ ' + totalStars() + '/' + MAX_STARS + tr(' · 12 billes avec les étoiles et 4 avec les succès.', ' · 12 marbles from stars and 4 from awards.'));
     const g = document.createElement('div');
     g.id = 'closet';
     body.append(g);
@@ -1144,7 +1111,7 @@ function panel(to) {
       el.className = 'avatar' + (skin === i ? ' current' : '');
       el.innerHTML = '<canvas width="88" height="88"></canvas>' + name +
         '<span class="tag">' + tagline + '</span>' +
-        '<small>' + (locked ? (SKINS[i][7] ? SKINS[i][7] + ' succès' : n + ' ★') : skin === i ? 'Équipée' : 'Choisir') + '</small>';
+        '<small>' + (locked ? (SKINS[i][7] ? SKINS[i][7] + tr(' succès', ' awards') : n + ' ★') : skin === i ? tr('Équipée', 'Equipped') : tr('Choisir', 'Select')) + '</small>';
       renderSkinIcon(el.querySelector('canvas'), i, skin === i ? 'happy' : 'idle');
       el.disabled = locked;
       el.onclick = () => { skin = i; selectSkin(); save(); tone(690); tone(880, 0.12, 0.05); panel(to); };
@@ -1153,30 +1120,35 @@ function panel(to) {
     body.scrollTop = scroll;
   } else {
     const paused = to === 'pause';
-    $('#heading').textContent = paused ? 'Pause' : 'Réglages';
+    $('#heading').textContent = paused ? tr('Pause','Pause') : tr('Réglages', 'Settings');
     if (paused) {
       const ch = CHAPTERS[Math.floor(level / 10)];
       const bt = bestTime[level] != null ? (' · ' + (bestTime[level] / 1000).toFixed(1) + 's') : '';
-      text((dailyStage != null ? '⚡ Défi du jour ' + (dailyStage + 1) + '/3 · ' : 'Ch.' + ch.id + ' · ') +
-        'Niveau ' + (level + 1) + ' · ' + state.L.name + (best[level] != null ? ' · Record ' + best[level] : '') + bt);
-      button('Reprendre', () => switchScreen('game'), 'primary');
-      button('Recommencer', () => start(level, false, dailyStage));
+      text(('Ch.' + ch.id + ' · ') +
+        tr('Niveau ', 'Level ') + (level + 1) + ' · ' + state.L.name + (best[level] != null ? tr(' · Record ', ' · Best ') + best[level] : '') + bt);
+      button(tr('Reprendre', 'Resume'), () => switchScreen('game'), 'primary');
+      button(tr('Recommencer', 'Restart'), restartAttempt);
     }
-    button('Son <b>' + (on ? 'Activé' : 'Coupé') + '</b>', () => { $('#sound').click(); panel(to); });
-    button('Chrono speedrun <b>' + (timerOn ? 'Activé' : 'Coupé') + '</b>', () => { timerOn = !timerOn; save(); tone(587, 0.08); panel(to); });
+    button(tr('Son <b>', 'Sound <b>') + (on ? tr('Activé', 'On') : tr('Coupé', 'Off')) + '</b>', () => { $('#sound').click(); panel(to); });
+    button(tr('Musique','Music')+' <b>'+(music?tr('Activée','On'):tr('Coupée','Off'))+'</b>',()=>{music=!music;save();panel(to)});
+    button(tr('Chrono speedrun <b>', 'Speedrun timer <b>') + (timerOn ? tr('Activé', 'On') : tr('Coupé', 'Off')) + '</b>', () => { timerOn = !timerOn; save(); tone(587, 0.08); panel(to); });
     if (navigator.vibrate) {
-      button('Vibrations <b>' + (haptic ? 'Activées' : 'Coupées') + '</b>', () => { haptic = !haptic; save(); buzz(28); panel(to); });
+      button(tr('Vibrations <b>','Vibrations <b>') + (haptic ? tr('Activées', 'On') : tr('Coupées', 'Off')) + '</b>', () => { haptic = !haptic; save(); buzz(28); panel(to); });
     }
     if (paused) {
-      button(dailyStage != null ? 'Défi du jour' : 'Parcours', () => panel(dailyStage != null ? 'daily' : 'map'));
-      button('Accueil', goHome);
+      if (!arcade && !DEMO) button(tr('Parcours','Journey'), () => panel('map'));
+      button(tr('Accueil', 'Home'), goHome);
     } else {
-      if (best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0 || dailySave.streak > 0 ||
+      languageButtons(button);
+      themeButtons(button);
+      if (codeProgress.daily || codeProgress.path.length || records.sprint || records.survival || best.some(v => v != null) || collected.some(Boolean) || resume > 0 || skin > 0 || dailySave.streak > 0 ||
           perfect.some(Boolean) || bestTime.some(Boolean) || dailySave.done.some(Boolean) ||
           Object.values(stats).some(v => Array.isArray(v) ? v.length : v)) {
         let armed = false;
-        const wipe = button('Réinitialiser la progression', () => {
-          if (!armed) { armed = true; wipe.textContent = 'Confirmer la réinitialisation ?'; return; }
+        const wipe = button(tr('Réinitialiser la progression', 'Reset progress'), () => {
+          if (!armed) { armed = true; wipe.textContent = tr('Confirmer la réinitialisation ?', 'Confirm reset?'); return; }
+          resetCodes();theme=0;applyTheme();
+          records = { survival: 0, sprint: 0 };
           stats = {}; chain = []; retries = 0; attemptOpen = false;
           clearTimeout(toastTimer);
           announcements.length = 0;
@@ -1187,36 +1159,44 @@ function panel(to) {
           selectSkin(); save(); tone(280, 0.15); panel(to);
         }, 'row danger');
       }
-      text('Touche un chiffre pour lui ajouter 1. Glisse ou touche les plateformes orange. Sur clavier : 1-4, A/Z (ou Q/W), R et Échap.');
+      text(tr('Touche un chiffre pour lui ajouter 1. Glisse ou touche les plateformes orange. Sur clavier : 1-4, A/Z (ou Q/W), R et Échap.', 'Tap a digit to add 1. Drag or tap orange platforms. Keyboard: 1–4, A/Z (or Q/W), R and Esc.'));
     }
-    if (!local) text('Stockage local indisponible. Les étoiles restent disponibles pour cette session.');
+    if (!local) text(tr('Stockage local indisponible. Les étoiles restent disponibles pour cette session.', 'Local storage unavailable. Stars last for this session only.'));
   }
 }
 
-window.pauseGame = () => { if (view === 'game' && state && !state.won) panel('pause'); };
+window.pauseGame = () => { if (view==='code') codeMode.pause(); else if (view === 'game' && state && !state.won) panel('pause'); };
 window.backGame = () => {
+  if (view === 'code') { codeMode.back(); return true; }
   if (view === 'home') return false;
+  if (view === 'pause') { switchScreen('game'); return true; }
+
   if (view === 'game') { if (state?.won) goHome(); else panel('pause'); }
+  else if (returnTo === 'pause') { panel('pause'); returnTo = 'game'; }
   else switchScreen(returnTo);
   return true;
 };
 
+$('#winHome').textContent=tr('Accueil','Home');
+$('#winHome').onclick=goHome;
+$('#arcade').onclick = () => panel('arcade');
+$('#rate').onclick = () => { reviewed = true; save(); $('#rate').hidden=true; window.Prison?.review(); };
+$('#secret').onclick = () => codeMode.open('path');
 $('#pause').onclick = () => state?.won ? goHome() : panel('pause');
 $('#play').onclick = () => { tone(523); tone(784, 0.18, 0.09); start(resume); };
 $('#options').onclick = () => panel('prefs');
 $('#trophies').onclick = () => panel('trophies');
 $('#wardrobe').onclick = () => panel('skins');
 $('#browse').onclick = () => { mapChapter = Math.floor(resume / 10); panel('map'); };
-$('#dailyBtn').onclick = () => { tone(659, 0.09); panel('daily'); };
+$('#dailyBtn').onclick = () => codeMode.open('daily');
 $('#level').onclick = () => {
-  if (dailyStage != null) panel('daily');
-  else { mapChapter = Math.floor(level / 10); panel('map'); }
+  mapChapter = Math.floor(level / 10); panel('map');
 };
 $('#dismiss').onclick = window.backGame;
 $('#sound').onclick = () => { on = !on; save(); soundIcon(); tone(625); };
-$('#reset').onclick = $('#retry').onclick = () => start(level, false, dailyStage);
+$('#reset').onclick = $('#retry').onclick = restartAttempt;
 $('#hint').onclick = () => {
-  if (activeDailyMod()?.id === 'nohint') return;
+  if (arcade) return;
   stats.hints ??= [];
   if (!stats.hints.includes(level)) {
     stats.hints.push(level);
@@ -1226,14 +1206,8 @@ $('#hint').onclick = () => {
   updateHud();
 };
 $('#next').onclick = () => {
-  if (dailyStage != null) {
-    if (dailyStage < 2) {
-      const plan = getDailyPlan();
-      start(plan.stages[dailyStage + 1], false, dailyStage + 1);
-    } else {
-      panel('daily');
-    }
-  } else if (level === TOTAL - 1 || !isChapterUnlocked(Math.floor((level + 1) / 10))) {
+  if (DEMO && level === TOTAL - 1) return $('#download').click();
+  if (level === TOTAL - 1 || !isChapterUnlocked(Math.floor((level + 1) / 10))) {
     panel('map');
   } else {
     start(level + 1);
@@ -1250,7 +1224,7 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', e => {
   unlockAudio();
   if (e.repeat) return;
-  if (e.key === 'Escape') { window.backGame(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); window.backGame(); return; }
   if (view === 'home' && e.key === 'Enter' && document.activeElement === document.body) $('#play').click();
   if (view !== 'game' || !state) return;
   const k = e.key.toLowerCase();
@@ -1259,19 +1233,32 @@ document.addEventListener('keydown', e => {
   const digitIdx = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]
     ?? { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 }[e.code];
   if (digitIdx != null && digitIdx < state.digits.length) triggerDigit(digitIdx);
-  if (k === 'r') start(level, false, dailyStage);
+  if (k === 'r') restartAttempt();
 });
 
 window.addEventListener('resize', () => { if (view === 'game') fitCanvas(); });
 
+let guideMove = -1;
 let lastTimerTick = 0;
 function frame(now) {
+  if(view==='code') codeMode.frame(now);
   if (view === 'game' && state) {
+    if (arcade?.mode === 'sprint') {
+      arcade.remaining -= Math.max(0, now - arcade.tick);
+      arcade.tick = now;
+      if (arcade.remaining <= 0) {
+        endArcade();
+        last = now;
+        requestAnimationFrame(frame);
+        return;
+      }
+      $('#level').textContent = arcadeLabel();
+    }
     const dtFrame = Math.min(0.06, (now - last) / 1000);
     if (hitstop > 0) {
       hitstop = Math.max(0, hitstop - dtFrame);
     } else {
-      acc += dtFrame;
+      acc += dtFrame * (arcade?.mode==='sprint'?1.2:1);
     }
     while (acc >= 1 / 120) {
       for (const s of specks) { s.x += s.vx / 120; s.y += s.vy / 120; s.vy += 210 / 120; s.l -= 1 / 120; }
@@ -1283,9 +1270,20 @@ function frame(now) {
       if (shake > 0) shake = Math.max(0, shake - 28 / 120);
       if (state.won) {
         if (!specks.length && !rings.length) revealWin();
-      } else {
+      } else if (guideMove !== state.moves && (arcade || level >= 3 || state.moves)) {
         runMs += 1000 / 120;
+        const current=state;
         stepState(state, 1 / 120, hand, handleEvent);
+        if(state!==current || view!=='game')break;
+        checkBlocked();
+        if (arcade?.mode==='survival' && runMs>=20000) { restartAttempt(); break; }
+        if (!arcade && level === 0 && best[0] == null && !hintStage && !state.won && !state.fall) {
+          const i = state.moves;
+          if ((i === 1 && state.ball.x > 165 && state.ball.y > 180) || (i === 2 && state.ball.x > 250)) {
+            guideMove = i;
+            updateHud();
+          }
+        }
         if (!state.got && state.L.star) {
           const sd = Math.hypot(state.L.star[0] - state.ball.x, state.L.star[1] - state.ball.y);
           if (sd < minStarDist) minStarDist = sd;
@@ -1293,6 +1291,7 @@ function frame(now) {
       }
       acc -= 1 / 120;
     }
+    if (arcade?.mode==='survival') $('#level').textContent=arcadeLabel()+' '+Math.ceil((20000-runMs)/1000)+'s';
     if (timerOn && !state.won && now - lastTimerTick > 80) {
       lastTimerTick = now;
       $('#timer').textContent = (runMs / 1000).toFixed(1) + 's';
@@ -1300,8 +1299,8 @@ function frame(now) {
     if (!state.won || $('#win').hidden) {
       renderer.draw({
         state, hand, specks, rings, floats, trail, skin, shake,
-        nightMode: activeDailyMod()?.id === 'night',
-        chapter: Math.floor(level / 10),
+        nightMode: false,
+        chapter: Math.floor(state.L.original / 10),
         streak: chain.length,
         fallText,
         playX, playY, viewW, viewH, t: now / 1000,
@@ -1317,5 +1316,15 @@ function frame(now) {
 
 soundIcon();
 selectSkin();
-goHome();
+if (DEMO) {
+  for (const id of ['arcade','secret','selects','trophies','progress','unlock']) $('#' + id).hidden = true;
+  $('#home').classList.add('demo');
+  $('#download').hidden = false;
+  $('#download').href = playUrl + '&referrer=utm_source%3Dweb_demo';
+}
+applyTheme();
+if (!openChallenge()) {
+  if (firstLaunch || DEMO) start(0);
+  else goHome();
+}
 requestAnimationFrame(frame);
