@@ -21,3 +21,7 @@ export const LEVELS = [
   ...CH09,
   ...CH10,
 ];
+
+// These routes intentionally separate the shortest path from the crystal.
+for (const n of [4,21,22,25,26,29,53,67,84]) LEVELS[n-1].split = true;
+for (const n of [7,73,87,91]) LEVELS[n-1].limit = LEVELS[n-1].par + 1;

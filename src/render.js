@@ -643,7 +643,13 @@ export function createRenderer(ctx, rnd) {
       const rad = i * 0.72;
       ctx.save();
       ctx.globalAlpha = frac * 0.55;
-      if (style === 'pixel' || style === 'matrix') {
+      if (style === 'nova' || style === 'pulsar') {
+        const wave = Math.sin(i * 0.8 + t * 7) * (1 - frac) * 10;
+        ctx.shadowBlur = 7;
+        ctx.shadowColor = baseFill;
+        disk(tx, ty + wave, rad * 0.65, baseFill);
+        disk(tx, ty - wave, rad * 0.65, baseShade);
+      } else if (style === 'pixel' || style === 'matrix') {
         const sz = Math.max(2, rad * 1.35);
         rect(tx - sz / 2, ty - sz / 2, sz, style === 'matrix' ? sz * 1.4 : sz, style === 'matrix' ? '#5dff9e' : baseFill);
       } else if (style === 'bubble') {
@@ -683,6 +689,26 @@ export function createRenderer(ctx, rnd) {
     const blink = t % 3.2 < 0.1;
     ctx.save();
     ctx.translate(x, y);
+    if (['nova', 'pulsar'].includes(SKINS[skin][5])) {
+      ctx.save();
+      const time = typeof reduced !== 'undefined' && reduced ? 0 : t;
+      ctx.rotate(time * (skin === 14 ? 1.4 : -1.6));
+      ctx.shadowBlur=6;
+      ctx.shadowColor=SKINS[skin][1];
+      if (skin === 14) {
+        for (let k=0;k<8;k++) {
+          ctx.rotate(Math.PI/4);
+          line(12,0,k%2 ? 15 : 18,0,k%2 ? '#ff7182' : '#ffe477',1.7);
+        }
+      } else {
+        for (const angle of [-0.65,0.65]) {
+          ctx.beginPath();ctx.ellipse(0,0,17,7,angle,0,Math.PI*2);
+          ctx.strokeStyle='#7effff';ctx.lineWidth=1.1;ctx.stroke();
+          disk(Math.cos(angle)*17,Math.sin(angle)*17,2,'#d7c6ff');
+        }
+      }
+      ctx.restore();
+    }
     if (streak >= 3) {
       const pulse = 13.5 + Math.sin(t * 9) * 1.8;
       ctx.save();
@@ -719,7 +745,7 @@ export function createRenderer(ctx, rnd) {
       ctx.font = 'bold 10px monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#83ffe1';
-      ctx.fillText('SORTIE', ex, 22);
+      ctx.fillText(tr('SORTIE', 'EXIT'), ex, 22);
       return;
     }
     for (let i = 0; i < 2; i++) {
@@ -737,10 +763,10 @@ export function createRenderer(ctx, rnd) {
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#83ffe1';
-    ctx.fillText('SORTIE', ex, exit.y + 27);
+    ctx.fillText(tr('SORTIE', 'EXIT'), ex, exit.y + 27);
   }
 
-  function draw({ state, hand, specks, rings = [], floats = [], trail, skin, shake = 0, nightMode = false, chapter = 0, streak = 0, fallText = 'Nouvel essai !', playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
+  function draw({ state, hand, specks, rings = [], floats = [], trail, skin, shake = 0, nightMode = false, chapter = 0, streak = 0, fallText = tr('Nouvel essai !', 'Try again!'), playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
     const { L } = state;
     const { W, H, xs, exit, exitDigit, count } = layoutMetrics(L);
     const openBottom = new Set(L.openBottom ?? (L.layout === 'tower' ? [1, exit.top ? -1 : exitDigit] : [exit.top ? -1 : exitDigit]));
@@ -837,7 +863,7 @@ export function createRenderer(ctx, rnd) {
         ctx.font = 'bold 9px monospace';
         ctx.textAlign = 'center';
         ctx.fillStyle = rem > 0 ? '#ffd8ec' : '#9c7896';
-        ctx.fillText(rem > 0 ? '×' + rem : 'FIXE', bx, by + 3);
+        ctx.fillText(rem > 0 ? '×' + rem : tr('FIXE', 'LOCK'), bx, by + 3);
       }
     }
 
@@ -892,7 +918,7 @@ export function createRenderer(ctx, rnd) {
       rect(64, H / 2 - 28, 232, 42, '#171530ee');
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = fallText === 'Nouvel essai !' ? '#ffd2dd' : '#ffe168';
+      ctx.fillStyle = fallText === tr('Nouvel essai !', 'Try again!') ? '#ffd2dd' : '#ffe168';
       ctx.fillText(fallText, 180, H / 2 - 2);
     }
     if (!state.won) drawBall(state, trail, skin, t, streak);
