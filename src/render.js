@@ -1,5 +1,5 @@
 import { MASKS, R, D, layoutMetrics, segmentsFor, isManualBridge } from './engine.js';
-import { SKINS } from './chapters.js';
+import { CHAPTERS, CHAPTER_THEMES, SKINS } from './chapters.js';
 
 export const FONT = {
   P: [30, 27, 27, 30, 24, 24, 24],
@@ -343,7 +343,7 @@ export function createRenderer(ctx, rnd) {
     for (let x = 0; x < 360;) {
       const w = 10 + Math.floor(rnd() * 8) * 3;
       const h = 16 + Math.floor(rnd() * 38) + (1 - row) * 20;
-      bg.fillStyle = row ? '#161631' : '#342456';
+      bg.fillStyle = row ? '#0e0c1ee6' : '#1d1736ba';
       bg.fillRect(x, 300 - h, w, h + 18);
       if (rnd() < 0.42) bg.fillRect(x + w / 2, 287 - h, 2, 15);
       for (let j = x + 3; j < x + w - 3; j += 6) {
@@ -671,7 +671,7 @@ export function createRenderer(ctx, rnd) {
     }
   }
 
-  function drawBall(state, trail, skin, t) {
+  function drawBall(state, trail, skin, t, streak = 0) {
     const { x, y, vy, g, dir } = state.ball;
     drawTrail(trail, skin, g, t);
     trail.push([x, y]);
@@ -683,6 +683,17 @@ export function createRenderer(ctx, rnd) {
     const blink = t % 3.2 < 0.1;
     ctx.save();
     ctx.translate(x, y);
+    if (streak >= 3) {
+      const pulse = 13.5 + Math.sin(t * 9) * 1.8;
+      ctx.save();
+      ctx.globalAlpha = streak >= 5 ? 0.65 : 0.45;
+      ctx.strokeStyle = streak >= 5 ? '#ffe168' : '#ff9a4d';
+      ctx.lineWidth = streak >= 5 ? 2.2 : 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     const squash = Math.min(0.18, Math.abs(vy) / 2300);
     ctx.scale(dir * (1 - squash), g * (1 + squash));
     drawCharacter(ctx, skin, { mood, blink, t, glow: true });
@@ -729,20 +740,27 @@ export function createRenderer(ctx, rnd) {
     ctx.fillText('SORTIE', ex, exit.y + 27);
   }
 
-  function draw({ state, hand, specks, rings = [], trail, skin, shake = 0, nightMode = false, playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
+  function draw({ state, hand, specks, rings = [], floats = [], trail, skin, shake = 0, nightMode = false, chapter = 0, streak = 0, fallText = 'Nouvel essai !', playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
     const { L } = state;
     const { W, H, xs, exit, exitDigit, count } = layoutMetrics(L);
     const openBottom = new Set(L.openBottom ?? (L.layout === 'tower' ? [1, exit.top ? -1 : exitDigit] : [exit.top ? -1 : exitDigit]));
+    const pal = CHAPTER_THEMES[chapter] || CHAPTER_THEMES[0];
+    const chColor = CHAPTERS[chapter]?.color || '#ff6687';
 
     const clamp = v => Math.max(0, Math.min(1, v));
     const sg = ctx.createLinearGradient(0, 0, 0, viewH);
-    sg.addColorStop(0, playY > 0 ? '#0d0a20' : '#100f29');
-    if (playY > 0) sg.addColorStop(clamp(playY / viewH), '#141130');
-    sg.addColorStop(clamp((playY + H * 0.58) / viewH), '#262052');
-    sg.addColorStop(clamp((playY + H * 0.83) / viewH), '#563172');
-    sg.addColorStop(clamp((playY + H) / viewH), '#221839');
-    if (viewH > playY + H) sg.addColorStop(1, '#0d0a20');
+    sg.addColorStop(0, playY > 0 ? pal[5] : pal[0]);
+    if (playY > 0) sg.addColorStop(clamp(playY / viewH), pal[1]);
+    sg.addColorStop(clamp((playY + H * 0.58) / viewH), pal[2]);
+    sg.addColorStop(clamp((playY + H * 0.83) / viewH), pal[3]);
+    sg.addColorStop(clamp((playY + H) / viewH), pal[4]);
+    if (viewH > playY + H) sg.addColorStop(1, pal[5]);
     rect(0, 0, viewW, viewH, sg);
+
+    const hg = ctx.createRadialGradient(viewW / 2, playY + H * 0.84, 18, viewW / 2, playY + H * 0.84, 210);
+    hg.addColorStop(0, chColor + '28');
+    hg.addColorStop(1, chColor + '00');
+    rect(0, playY, viewW, H, hg);
 
     for (const [x, y, a] of stars) {
       const sy = playY + y;
@@ -849,9 +867,9 @@ export function createRenderer(ctx, rnd) {
     if (viewH > playY + H) {
       const ext = viewH - playY - H;
       const dg = ctx.createLinearGradient(0, H, 0, H + ext);
-      dg.addColorStop(0, '#17112e');
-      dg.addColorStop(0.55, '#110d26');
-      dg.addColorStop(1, '#0d0a20');
+      dg.addColorStop(0, pal[4]);
+      dg.addColorStop(0.55, pal[0]);
+      dg.addColorStop(1, pal[5]);
       rect(-playX, H, viewW, ext, dg);
       if (!exit.top) {
         if (exit.x - exitHalf > -playX) rect(-playX, H, exit.x - exitHalf + playX, 3, '#581c3e');
@@ -871,13 +889,13 @@ export function createRenderer(ctx, rnd) {
 
     if (!state.got && L.star) drawCrystal(L, t);
     if (state.fall > 0) {
-      rect(74, H / 2 - 28, 212, 42, '#171530ee');
+      rect(64, H / 2 - 28, 232, 42, '#171530ee');
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffd2dd';
-      ctx.fillText('Nouvel essai !', 180, H / 2 - 2);
+      ctx.fillStyle = fallText === 'Nouvel essai !' ? '#ffd2dd' : '#ffe168';
+      ctx.fillText(fallText, 180, H / 2 - 2);
     }
-    if (!state.won) drawBall(state, trail, skin, t);
+    if (!state.won) drawBall(state, trail, skin, t, streak);
     // Expanding neon shockwave rings
     for (const rg of rings) {
       const p = 1 - rg.l / rg.maxL;
@@ -893,6 +911,22 @@ export function createRenderer(ctx, rnd) {
     for (const p of specks) {
       ctx.globalAlpha = Math.min(1, p.l * 5);
       rect(p.x, p.y, p.sz || 3, p.sz || 3, p.c);
+    }
+    for (const f of floats) {
+      const p = 1 - f.l / f.maxL;
+      const pop = p < 0.16 ? 0.7 + (p / 0.16) * 0.42 : 1.12 - Math.min(0.12, (p - 0.16) * 0.4);
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.scale((f.s || 1) * pop, (f.s || 1) * pop);
+      ctx.globalAlpha = Math.max(0, Math.min(1, (1 - p) * 2.4));
+      ctx.font = '900 13px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#120d26e6';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.c;
+      ctx.fillText(f.text, 0, 0);
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
     // Optional Daily Challenge "Mode Nuit" neon spotlight around the ball
@@ -1032,4 +1066,283 @@ export function createHeroRenderer(artCtx, rnd) {
 
   skyline();
   return { hero };
+}
+
+// Layered retro-synthwave SVG scenery for each chapter of the vertical saga map (360×700).
+export function sagaZoneBackdrop(idx, ch, pal) {
+  const r = createRng(1337 + idx * 193);
+  const c = ch.color;
+  const flip = x => (idx % 2 ? 360 - x : x);
+  const out = [];
+
+  // Soft horizon glow and seamless top/bottom chapter blend
+  const gid = 'sg' + idx;
+  out.push(
+    '<defs>',
+    '<radialGradient id="' + gid + '" cx="50%" cy="62%" r="58%">',
+    '<stop offset="0%" stop-color="' + c + '" stop-opacity=".24"/>',
+    '<stop offset="55%" stop-color="' + pal[3] + '" stop-opacity=".14"/>',
+    '<stop offset="100%" stop-color="' + pal[3] + '" stop-opacity="0"/>',
+    '</radialGradient>',
+    '<linearGradient id="sm' + idx + '" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0%" stop-color="' + pal[0] + '" stop-opacity=".35"/>',
+    '<stop offset="22%" stop-color="' + pal[2] + '" stop-opacity="0"/>',
+    '<stop offset="78%" stop-color="' + pal[4] + '" stop-opacity="0"/>',
+    '<stop offset="100%" stop-color="' + pal[5] + '" stop-opacity=".48"/>',
+    '</linearGradient>',
+    '</defs>',
+    '<rect width="360" height="700" fill="url(#' + gid + ')"/>'
+  );
+
+  // Subtle vertical tower scaffolding rails framing left & right edges
+  for (const sx of [6, 350]) {
+    out.push('<rect x="' + sx + '" y="0" width="4" height="700" fill="#0b081b" fill-opacity=".55"/>');
+    out.push('<line x1="' + (sx + 2) + '" y1="0" x2="' + (sx + 2) + '" y2="700" stroke="' + c + '" stroke-opacity=".2" stroke-width="1" stroke-dasharray="10 14"/>');
+  }
+
+  // Faint retro synthwave horizon grid near bottom
+  out.push('<g stroke="' + c + '" stroke-opacity=".1" stroke-width="1">');
+  for (let i = 0; i < 6; i++) {
+    const gy = 545 + i * i * 6.2;
+    out.push('<line x1="0" y1="' + gy.toFixed(1) + '" x2="360" y2="' + gy.toFixed(1) + '"/>');
+  }
+  for (let i = -4; i <= 4; i++) {
+    out.push('<line x1="' + (180 + i * 28) + '" y1="545" x2="' + (180 + i * 74) + '" y2="700"/>');
+  }
+  out.push('</g>');
+
+  // Giant sliced retro moon / sun behind the S-curve
+  const sunX = flip(210), sunY = 340, sunR = 78;
+  out.push('<g fill="' + c + '">');
+  for (let y = -sunR; y < sunR; y += 8) {
+    const hw = Math.sqrt(Math.max(0, sunR * sunR - y * y));
+    const sliceH = y > 8 ? Math.max(2, 6 - (y - 8) / 15) : 6.4;
+    const op = (0.045 + (1 - (y + sunR) / (sunR * 2)) * 0.085).toFixed(3);
+    out.push('<rect x="' + (sunX - hw).toFixed(1) + '" y="' + (sunY + y).toFixed(1) + '" width="' + (hw * 2).toFixed(1) + '" height="' + sliceH.toFixed(1) + '" rx="1.5" fill-opacity="' + op + '"/>');
+  }
+  out.push('</g>');
+
+  // Giant soft watermark chapter number in the distance
+  const numStr = String(ch.id).padStart(2, '0');
+  out.push('<text x="180" y="392" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="900" font-size="170" fill="#ffffff" fill-opacity=".03" stroke="' + c + '" stroke-opacity=".07" stroke-width="1.5">' + numStr + '</text>');
+
+  // Twinkling pixel starfield & cross sparkles
+  out.push('<g class="saga-stars">');
+  for (let i = 0; i < 42; i++) {
+    const sx = (14 + r() * 332).toFixed(1);
+    const sy = (14 + r() * 610).toFixed(1);
+    const op = (0.28 + r() * 0.55).toFixed(2);
+    if (i % 7 === 0) {
+      out.push('<path d="M' + sx + ' ' + (+sy - 4.5) + 'v9M' + (+sx - 4.5) + ' ' + sy + 'h9" stroke="#fff2cc" stroke-opacity="' + op + '" stroke-width="1.4"/>');
+    } else {
+      const sz = (1.5 + r() * 1.8).toFixed(1);
+      out.push('<rect x="' + sx + '" y="' + sy + '" width="' + sz + '" height="' + sz + '" fill="' + (i % 3 ? '#f3e7ff' : c) + '" fill-opacity="' + op + '"/>');
+    }
+  }
+  out.push('</g>');
+
+  // Soft drifting cloud / neon mist wisps
+  const cloud = (cx, cy, w, op) =>
+    '<g fill="#ffffff" fill-opacity="' + op + '">' +
+    '<rect x="' + (cx - w / 2) + '" y="' + cy + '" width="' + w + '" height="10" rx="5"/>' +
+    '<rect x="' + (cx - w * 0.28) + '" y="' + (cy - 7) + '" width="' + (w * 0.56) + '" height="10" rx="5"/>' +
+    '</g>';
+  out.push(cloud(flip(78), 278, 86, '.05'), cloud(flip(278), 446, 98, '.045'), cloud(flip(110), 112, 70, '.04'));
+
+  // Two-layer city skyline rising from the bottom of the chapter zone
+  for (let layer = 0; layer < 2; layer++) {
+    const col = layer ? '#0c091a' : '#17112e';
+    const op = layer ? '.72' : '.48';
+    let bx = 0;
+    while (bx < 360) {
+      const bw = 18 + Math.floor(r() * 24) + layer * 6;
+      const edgeBoost = Math.abs(bx + bw / 2 - 180) / 180;
+      const bh = 36 + Math.floor((0.45 + edgeBoost * 0.95) * r() * (layer ? 68 : 96));
+      const by = 700 - bh;
+      out.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="' + col + '" fill-opacity="' + op + '"/>');
+      out.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="2" fill="' + c + '" fill-opacity="' + (layer ? '.18' : '.08') + '"/>');
+      if (r() < 0.35 && bh > 62) {
+        const ax = bx + Math.floor(bw / 2);
+        out.push('<rect x="' + ax + '" y="' + (by - 16) + '" width="1.5" height="16" fill="' + col + '" fill-opacity="' + op + '"/>');
+        out.push('<circle cx="' + (ax + 0.75) + '" cy="' + (by - 17) + '" r="2" fill="' + c + '" fill-opacity=".65"/>');
+      }
+      for (let wx = bx + 4; wx < bx + bw - 5; wx += 7) {
+        for (let wy = by + 8; wy < 688; wy += 10) {
+          if (r() < (layer ? 0.28 : 0.18)) {
+            out.push('<rect x="' + wx + '" y="' + wy + '" width="3" height="4.5" fill="' + (r() < 0.35 ? '#ffd68a' : c) + '" fill-opacity="' + (layer ? '.34' : '.2') + '"/>');
+          }
+        }
+      }
+      bx += bw + 1;
+    }
+  }
+
+  // Helper for crisp mini 7-segment neon signs
+  const svgDigit = (x, y, s, d, col, op = '.48') => {
+    const mask = MASKS[d] || '';
+    const w = s * 1.15, h = s * 1.05, t = Math.max(2, s * 0.24);
+    const segs = [
+      [x + t, y, w - t * 2, t],
+      [x + w - t, y + t, t, h - t],
+      [x + w - t, y + h + t, t, h - t],
+      [x + t, y + h * 2, w - t * 2, t],
+      [x, y + h + t, t, h - t],
+      [x, y + t, t, h - t],
+      [x + t, y + h, w - t * 2, t],
+    ];
+    let str = '<g fill="' + col + '" fill-opacity="' + op + '">';
+    for (let j = 0; j < 7; j++) {
+      if (mask.includes('abcdefg'[j])) {
+        const [sx, sy, sw, sh] = segs[j];
+        str += '<rect x="' + sx.toFixed(1) + '" y="' + sy.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sh.toFixed(1) + '" rx="1"/>';
+      }
+    }
+    return str + '</g>';
+  };
+
+  // Helper for decorative mechanical gear
+  const svgGear = (gx, gy, rad, col, cls = 'saga-spin') => {
+    let teeth = '';
+    for (let a = 0; a < 8; a++) {
+      teeth += '<rect x="-3.2" y="' + (-rad - 4.5) + '" width="6.4" height="7" rx="1.5" transform="rotate(' + (a * 45) + ')"/>';
+    }
+    return '<g transform="translate(' + gx + ' ' + gy + ')"><g class="' + cls + '" fill="' + col + '" fill-opacity=".22" stroke="' + col + '" stroke-opacity=".42" stroke-width="1.6">' +
+      teeth + '<circle r="' + rad + '"/><circle r="' + (rad * 0.42).toFixed(1) + '" fill="' + pal[2] + '"/></g></g>';
+  };
+
+  // Helper for neon swirling portal
+  const svgPortal = (px, py, rad, col) =>
+    '<g transform="translate(' + px + ' ' + py + ')">' +
+    '<circle r="' + (rad + 7) + '" fill="' + col + '" fill-opacity=".08"/>' +
+    '<g class="saga-spin" stroke="' + col + '" stroke-width="2.4">' +
+    '<path d="M0 ' + (-rad) + 'A' + rad + ' ' + rad + ' 0 1 1 ' + (-rad * 0.7).toFixed(1) + ' ' + (rad * 0.7).toFixed(1) + '" stroke-opacity=".55"/>' +
+    '<path d="M0 ' + (rad * 0.62).toFixed(1) + 'A' + (rad * 0.62).toFixed(1) + ' ' + (rad * 0.62).toFixed(1) + ' 0 1 1 ' + (rad * 0.45).toFixed(1) + ' ' + (-rad * 0.42).toFixed(1) + '" stroke-opacity=".35"/>' +
+    '</g><circle r="3.5" fill="#fff" fill-opacity=".5"/></g>';
+
+  // Helper for crystal gem decal
+  const svgGem = (gx, gy, sc, col = '#6ef5ff') =>
+    '<g transform="translate(' + gx + ' ' + gy + ') scale(' + sc + ')" fill="' + col + '" fill-opacity=".24" stroke="' + col + '" stroke-opacity=".5" stroke-width="1.4">' +
+    '<polygon points="-10,-3 -5,-10 5,-10 10,-3 0,11"/><line x1="-10" y1="-3" x2="10" y2="-3" stroke-opacity=".35"/></g>';
+
+  // Chapter-specific themed neon landmarks placed in the S-curve's open pockets
+  const pLowX = flip(74), pHighX = flip(286), pMidX = flip(66), pTopX = flip(68), pBotX = flip(292);
+  if (idx === 0) {
+    // Les toits : 888 neon billboard, coiled spring, crystal
+    out.push(
+      '<g transform="translate(' + (pHighX - 38) + ' 162)">',
+      '<rect width="76" height="44" rx="6" fill="#130d26" fill-opacity=".55" stroke="#ff6687" stroke-opacity=".42" stroke-width="1.6"/>',
+      svgDigit(11, 10, 10, 8, '#ff6687', '.65'),
+      svgDigit(31, 10, 10, 8, '#ff6687', '.65'),
+      svgDigit(51, 10, 10, 8, '#ff6687', '.65'),
+      '<line x1="20" y1="44" x2="20" y2="56" stroke="#ff6687" stroke-opacity=".35" stroke-width="2"/>',
+      '<line x1="56" y1="44" x2="56" y2="56" stroke="#ff6687" stroke-opacity=".35" stroke-width="2"/>',
+      '</g>',
+      '<g transform="translate(' + pLowX + ' 516)" stroke="#ffe168" stroke-opacity=".5" stroke-width="2.6">',
+      '<line x1="-22" y1="-16" x2="22" y2="-16"/><path d="M-12,-14 l24,8 -24,8 24,8 -18,6"/><line x1="-20" y1="18" x2="20" y2="18" stroke="#ff9a4d"/></g>',
+      svgGem(pTopX, 96, 1.05)
+    );
+  } else if (idx === 1) {
+    // Les machines : interlocking gears & vertical lift gauge
+    out.push(
+      svgGear(pLowX - 8, 504, 20, '#74f6d2', 'saga-spin'),
+      svgGear(pLowX + 24, 528, 13, '#74f6d2', 'saga-spin-rev'),
+      svgGear(pHighX, 186, 18, '#74f6d2', 'saga-spin-rev'),
+      '<g transform="translate(' + pMidX + ' 348)" stroke="#74f6d2" stroke-opacity=".35" stroke-width="2">',
+      '<line x1="-10" y1="-36" x2="-10" y2="36" stroke-dasharray="4 5"/><line x1="10" y1="-36" x2="10" y2="36" stroke-dasharray="4 5"/>',
+      '<rect x="-18" y="-6" width="36" height="8" rx="3" fill="#74f6d2" fill-opacity=".28"/></g>'
+    );
+  } else if (idx === 2) {
+    // Les passages : swirling portals & tilted seesaw
+    out.push(
+      svgPortal(pLowX, 514, 22, '#c58bff'),
+      svgPortal(pHighX, 186, 20, '#c58bff'),
+      '<path d="M' + pLowX + ' 490 Q180 340 ' + pHighX + ' 208" stroke="#c58bff" stroke-opacity=".14" stroke-width="2" stroke-dasharray="5 9"/>',
+      '<g transform="translate(' + pMidX + ' 350) rotate(-18)" stroke="#63baff" stroke-opacity=".48" stroke-width="3">',
+      '<line x1="-26" y1="0" x2="26" y2="0"/><circle r="5" fill="#171136"/></g>'
+    );
+  } else if (idx === 3) {
+    // Demi-tour : golden turn bumpers & boomerang chevrons
+    for (const [bx, by, dir] of [[pLowX, 514, -1], [pHighX, 188, 1]]) {
+      out.push(
+        '<g transform="translate(' + bx + ' ' + by + ')">',
+        '<polygon points="0,-24 24,0 0,24 -24,0" fill="#ffbe55" fill-opacity=".16" stroke="#ffbe55" stroke-opacity=".5" stroke-width="2"/>',
+        '<path d="M' + (-6 * dir) + ' -8 L' + (6 * dir) + ' 0 L' + (-6 * dir) + ' 8 M' + (-12 * dir) + ' -6 L' + (-2 * dir) + ' 0 L' + (-12 * dir) + ' 6" stroke="#ffe4a3" stroke-opacity=".62" stroke-width="2.2"/>',
+        '</g>'
+      );
+    }
+    out.push(svgGem(pBotX, 608, 1.1, '#ffbe55'));
+  } else if (idx === 4) {
+    // Gravité : dual cyan/pink inversion rings & upward arrows
+    for (const [gx, gy, sc] of [[pLowX, 514, 1.15], [pHighX, 184, 1], [pTopX, 94, 0.72]]) {
+      out.push(
+        '<g transform="translate(' + gx + ' ' + gy + ') scale(' + sc + ')">',
+        '<circle r="22" fill="#0d1b33" fill-opacity=".45"/>',
+        '<path d="M0 -18 A18 18 0 0 1 0 18" stroke="#5be7ff" stroke-opacity=".6" stroke-width="3"/>',
+        '<path d="M0 18 A18 18 0 0 1 0 -18" stroke="#ff72c6" stroke-opacity=".6" stroke-width="3"/>',
+        '<path d="M0 9V-9M-6 -3L0 -9L6 -3" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>',
+        '</g>'
+      );
+    }
+  } else if (idx === 5) {
+    // Câblage : circuit-board traces & +1/-1 chips
+    out.push(
+      '<g stroke="#ff82c4" stroke-opacity=".26" stroke-width="2">',
+      '<path d="M' + pLowX + ' 514 H' + (pLowX > 180 ? 335 : 25) + ' V440"/>',
+      '<path d="M' + pHighX + ' 186 H' + (pHighX > 180 ? 335 : 25) + ' V110" stroke="#68e2ff"/>',
+      '</g>',
+      '<g transform="translate(' + pLowX + ' 514)"><rect x="-24" y="-14" width="48" height="28" rx="6" fill="#23102f" fill-opacity=".65" stroke="#ff82c4" stroke-opacity=".55" stroke-width="1.8"/><text y="5" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="900" font-size="14" fill="#ffc2e2" fill-opacity=".75">+1</text></g>',
+      '<g transform="translate(' + pHighX + ' 186)"><rect x="-24" y="-14" width="48" height="28" rx="6" fill="#102138" fill-opacity=".65" stroke="#68e2ff" stroke-opacity=".55" stroke-width="1.8"/><text y="5" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="900" font-size="14" fill="#b8f0ff" fill-opacity=".75">-1</text></g>',
+      svgGem(pMidX, 356, 0.95, '#ff82c4')
+    );
+  } else if (idx === 6) {
+    // La Tour 88/88 : stacked 2x2 glowing sign & girders
+    out.push(
+      '<g transform="translate(' + (pHighX - 30) + ' 152)">',
+      '<rect width="60" height="66" rx="6" fill="#1a1423" fill-opacity=".58" stroke="#ffe168" stroke-opacity=".46" stroke-width="1.8"/>',
+      svgDigit(11, 8, 9, 8, '#ffe168', '.62'), svgDigit(31, 8, 9, 8, '#ffe168', '.62'),
+      '<line x1="8" y1="33" x2="52" y2="33" stroke="#ffe168" stroke-opacity=".32" stroke-width="1.5"/>',
+      svgDigit(11, 39, 9, 8, '#ffe168', '.62'), svgDigit(31, 39, 9, 8, '#ffe168', '.62'),
+      '</g>',
+      '<g transform="translate(' + pLowX + ' 514)" stroke="#ffe168" stroke-opacity=".3" stroke-width="2">',
+      '<rect x="-20" y="-34" width="40" height="68" rx="4"/><line x1="-20" y1="0" x2="20" y2="0"/><line x1="-20" y1="-34" x2="20" y2="0"/><line x1="20" y1="0" x2="-20" y2="34"/></g>'
+    );
+  } else if (idx === 7) {
+    // Ascension : emerald aurora ribbons & floating crystal
+    out.push(
+      '<path d="M0 240 Q120 140 240 220 T360 170" stroke="#68f7a6" stroke-opacity=".16" stroke-width="24"/>',
+      '<path d="M0 250 Q120 155 240 230 T360 185" stroke="#5be7ff" stroke-opacity=".12" stroke-width="10"/>',
+      '<path d="M0 490 Q110 420 220 470 T360 410" stroke="#68f7a6" stroke-opacity=".11" stroke-width="18"/>',
+      svgGem(pLowX, 514, 1.25, '#68f7a6'),
+      svgGem(pHighX, 186, 1.15, '#5be7ff')
+    );
+  } else if (idx === 8) {
+    // Double circuit : twin linked portals & microchip
+    out.push(
+      svgPortal(pLowX, 514, 21, '#9c9bff'),
+      svgPortal(pHighX, 186, 21, '#9c9bff'),
+      svgGear(pMidX, 352, 15, '#9c9bff', 'saga-spin'),
+      '<path d="M' + pLowX + ' 490 C' + pLowX + ' 320 ' + pHighX + ' 380 ' + pHighX + ' 208" stroke="#9c9bff" stroke-opacity=".18" stroke-width="2" stroke-dasharray="6 8"/>'
+    );
+  } else {
+    // Prison 8888 : crimson spotlights, laser bars & 8888 beacon
+    out.push(
+      '<polygon points="40,700 130,0 190,0 85,700" fill="#ff527b" fill-opacity=".06"/>',
+      '<polygon points="320,700 230,0 170,0 275,700" fill="#ff527b" fill-opacity=".06"/>',
+      '<g stroke="#ff527b" stroke-opacity=".18" stroke-width="2">',
+      '<line x1="20" y1="0" x2="20" y2="700"/><line x1="30" y1="0" x2="30" y2="700"/>',
+      '<line x1="330" y1="0" x2="330" y2="700"/><line x1="340" y1="0" x2="340" y2="700"/>',
+      '</g>',
+      '<g transform="translate(' + (pLowX - 42) + ' 492)">',
+      '<rect width="84" height="42" rx="6" fill="#200b1b" fill-opacity=".68" stroke="#ff527b" stroke-opacity=".55" stroke-width="1.8"/>',
+      svgDigit(8, 11, 8.5, 8, '#ff527b', '.75'),
+      svgDigit(25, 11, 8.5, 8, '#ff527b', '.75'),
+      svgDigit(42, 11, 8.5, 8, '#ff527b', '.75'),
+      svgDigit(59, 11, 8.5, 8, '#ff527b', '.75'),
+      '</g>',
+      svgPortal(pHighX, 186, 22, '#ff527b')
+    );
+  }
+
+  out.push('<rect width="360" height="700" fill="url(#sm' + idx + ')"/>');
+  return '<svg class="saga-bg" viewBox="0 0 360 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + out.join('') + '</svg>';
 }

@@ -48,20 +48,16 @@ export const CHAPTER_LEVELS = [
   // 14 (Original #8)
   {
     name: 'Haute voltige',
-    n: [1, 2, 3], m: [152, 146, 114], h: [78, 84, 64],
-    p: [['spring', 230], ['arm', 146, 1]], star: [309, 105], low: 1, par: 5,
-    tip: 'Change la pente à droite. En haut, un cristal. En bas, une sortie plus rapide.',
-    help: 'Passe à 2 à gauche. Pour le cristal, relève la rampe avant de faire passer le 2 central à 5. À droite, vise 7.',
+    n: [1, 2, 5], m: [152, 146, 114], h: [78, 84, 64],
+    p: [['spring', 230], ['arm', 146, 1]], walls: [[266, 132, 10, 62]],
+    caps: [1, 3, 2], star: [309, 105], low: 1, par: 7,
+    tip: 'Relève la rampe orange avant d’ouvrir le centre : un muret barre le bas et tes coups sont comptés !',
+    help: 'Relève le pont orange. Passe à 2 à gauche, puis le 2 central à 5 après le saut. À droite, passe le 5 à 7.',
     _sol: {
       par: [
-        [0.05, 'd0'],
-        { when: s => s.ball.x > 165 && s.ball.y < 144, do: ['d1', 'd1', 'd1'] },
-        { when: s => s.ball.x > 250, do: 'd2' },
-      ],
-      star: [
         [0.05, ['b1:-1', 'd0']],
         { when: s => s.ball.x > 165 && s.ball.y < 144, do: ['d1', 'd1', 'd1'] },
-        { when: s => s.ball.x > 250, do: ['d2', 'd2', 'd2', 'd2'] },
+        { when: s => s.ball.x > 250, do: ['d2', 'd2'] },
       ],
     },
   },
@@ -114,8 +110,9 @@ export const CHAPTER_LEVELS = [
   {
     name: 'Grue portuaire',
     n: [1, 2, 5], m: [152, 144, 112], h: [76, 84, 64],
-    p: [['lift', 228, 144], ['arm', 144, 1]], star: [254, 110], low: 1, par: 7,
-    tip: 'La nacelle violette te hisse au centre, puis la rampe orange t’envoie tout en haut.',
+    p: [['lift', 228, 144], ['arm', 144, 1]], walls: [[266, 134, 10, 62]],
+    caps: [1, 3, 2], star: [254, 110], low: 1, par: 7,
+    tip: 'Relève la rampe orange avant d’ouvrir le centre : le muret bloque la chute basse.',
     help: 'Relève la rampe orange. Passe à 2 à gauche, laisse l’ascenseur déposer la bille dans le 2, passe-le à 5, puis vise 7 à droite.',
     _sol: {
       par: [
@@ -125,18 +122,18 @@ export const CHAPTER_LEVELS = [
       ],
     },
   },
-  // 19 (New — Double bascule)
+  // 19 (New — Double bascule, parité !)
   {
     name: 'Balancier',
-    n: [4, 3, 0], m: [164, 132, 108], h: [74, 64, 64],
-    p: [['flip', 148, 1], ['flip', 116, 1]], star: [250, 96], low: 0, par: 4,
-    tip: 'Observe la parité de tes gestes : chaque +1 retourne les deux bascules bleues.',
-    help: 'Passe le 4 à 5 (geste 1 : bascules relevées). Une fois au centre, passe le 3 à 5 (gestes 2 et 3 : bascules de nouveau relevées !). Ouvre le 0 à droite.',
+    n: [3, 3, 0], m: [164, 132, 108], h: [74, 64, 64],
+    p: [['flip', 148, 1], ['flip', 116, 1]], caps: [2, 2, 1],
+    star: [250, 96], low: 0, par: 5,
+    tip: 'Piège de parité : prépare le chiffre de droite en premier pour garder les bascules relevées !',
+    help: 'Ouvre d’abord le 0 de droite (→ 1, geste 1), puis passe le 3 gauche à 5 (gestes 2 et 3 : bascules relevées !). Au centre, passe le 3 à 5 (gestes 4 et 5 : toujours relevées !).',
     _sol: {
       par: [
-        [0.05, 'd0'],
+        [0.05, ['d2', 'd0', 'd0']],
         { when: s => s.ball.x > 165 && s.ball.y < 130, do: ['d1', 'd1'] },
-        { when: s => s.ball.x > 260, do: 'd2' },
       ],
     },
   },

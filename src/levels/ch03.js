@@ -144,18 +144,19 @@ export const CHAPTER_LEVELS = [
   // 29 (New — Portail + Bascule)
   {
     name: 'Saut quantique',
-    n: [4, 3, 0], m: [148, 134, 118], h: [72, 70, 74],
-    p: [['flip', 148, 1], ['arm', 134, 1]], star: [180, 124], low: 0, warp: [128, 184, 244, 108], par: 2,
-    tip: 'La bascule change de sens à chaque +1 : choisis entre le raccourci et le cristal.',
-    help: 'Pour le record, ouvre d’abord le 0 de droite (→ 1) puis le 4 (→ 5) pour basculer dans l’anneau. Pour le cristal, passe directement le 4 à 5 puis traverse le centre.',
+    n: [3, 3, 0], m: [148, 134, 118], h: [72, 70, 74],
+    p: [['flip', 148, 1], ['arm', 134, 1]], caps: [2, 2, 1],
+    star: [180, 124], low: 0, warp: [128, 184, 244, 108], par: 3,
+    tip: 'Choisis ton ordre de gestes : ouvrir gauche d’abord envoie dans l’anneau, ouvrir droite d’abord relève la bascule !',
+    help: 'Record : passe le 3 gauche à 5 (2 gestes : bascule basse vers l’anneau), puis ouvre le 0 de droite. Cristal : ouvre d’abord le 0 de droite, puis le 3 à 5, relève la rampe orange et passe le 3 central à 5.',
     _sol: {
       par: [
-        [0.05, ['d2', 'd0']],
+        [0.05, ['d0', 'd0']],
+        { when: s => s.ball.x > 250, do: 'd2' },
       ],
       star: [
-        [0.05, 'd0'],
+        [0.05, ['d2', 'd0', 'd0']],
         { when: s => s.ball.x > 165 && s.ball.y < 130, do: ['b1:-1', 'd1', 'd1'] },
-        { when: s => s.ball.x > 250, do: 'd2' },
       ],
     },
   },
@@ -163,17 +164,14 @@ export const CHAPTER_LEVELS = [
   {
     name: 'Évasion éclair',
     n: [1, 2, 5], m: [154, 136, 112], h: [76, 86, 66],
-    p: [['launch', 230], ['gate', 136]], star: [182, 124], low: 1, warp: [132, 220, 246, 100], par: 3,
-    tip: 'Déclenche la catapulte tôt pour le cristal, ou roule jusqu’à l’anneau violet.',
-    help: 'Raccourci : passe à 2 à gauche et laisse la bille entrer dans l’anneau, puis vise 7 à droite. Pour le cristal, catapulte tôt dans le 2 central et passe le pont turquoise.',
+    p: [['launch', 230], ['gate', 136]], caps: [1, 3, 2],
+    star: [182, 124], low: 1, par: 7,
+    tip: 'Boss du chapitre : catapulte dans le centre, guette le pont turquoise et règle tes 7 gestes sans en gaspiller !',
+    help: 'Passe à 2 à gauche et catapulte la bille dans le 2 central. Attends le retour du pont turquoise, passe le centre à 5 puis vise 7 à droite.',
     _sol: {
       par: [
         [0.05, 'd0'],
-        { when: s => s.ball.x > 255, do: ['d2', 'd2'] },
-      ],
-      star: [
-        [0.05, 'd0'],
-        { when: s => s.ball.ride === 0 && s.ball.x > 96, do: 'b0' },
+        { when: s => s.ball.ride === 0 && s.ball.x > 104, do: 'b0' },
         { when: s => s.ball.x > 165 && s.ball.y < 134 && s.bridges[1].active && s.bridges[1].phase < 0.35, do: ['d1', 'd1', 'd1'] },
         { when: s => s.ball.x > 255, do: ['d2', 'd2'] },
       ],

@@ -21,13 +21,13 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 .gear,#sound{display:grid;place-items:center;width:11.5cqw;height:11.5cqw;background:#2c244c;color:#f8eefd;border:1px solid #55497d;border-radius:3.5cqw}
 #tally{color:#ffdc6b;display:flex;align-items:center;gap:2cqw;font:800 4.5cqw monospace}
 #city{width:100%;display:block;margin:0 auto 2cqw}
-.primary,#selects button,.row,.route,.avatar,.chap,#dailyBtn,.daily-card,.unlock-card{font-weight:750;border-radius:4cqw}
+.primary,#selects button,.row,.avatar,#dailyBtn,.daily-card,.unlock-card{font-weight:750;border-radius:4cqw}
 .primary{display:flex;align-items:center;justify-content:center;gap:4cqw;width:100%;padding:2.8cqw 2cqw;background:#ff658a;box-shadow:inset 0 .85cqw #ffa6ae,0 1.5cqw #ad325d,0 2.4cqw #10091d;color:#300d29;font-size:6.2cqw;line-height:1.04}
 .primary:before{content:'';border:2.9cqw solid transparent;border-left:4.5cqw solid;border-right:0}
 .primary small{display:block;font:700 3.5cqw system-ui;margin-top:.8cqw}
-#selects,.route,.avatar,.chap{display:grid}
+#selects,.avatar{display:grid}
 #selects{grid-template-columns:1fr 1fr;gap:2.8cqw;margin:4cqw 0 2.8cqw}
-#selects button,.row,.route,.avatar,.chap,#dailyBtn,.daily-card{background:linear-gradient(#332b57,#262043);border:1px solid #524677;box-shadow:0 1cqw #0b081b}
+#selects button,.row,.avatar,#dailyBtn,.daily-card{background:linear-gradient(#332b57,#262043);border:1px solid #524677;box-shadow:0 1cqw #0b081b}
 #selects button{display:flex;align-items:center;justify-content:center;gap:2cqw;font-size:4cqw;height:13.2cqw}
 #selects svg{color:#74f6d2}
 .skin-mini{width:8cqw;height:8cqw;display:block;flex:none}
@@ -51,21 +51,72 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 #panel .primary{margin:4.5cqw 0;font-size:5.2cqw;padding:3.8cqw}
 #content{overflow-y:auto}
 #content p{font-size:3.65cqw;line-height:1.42;color:#e3daf8;margin:3cqw 0 2.6cqw}
-.chapters{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqw;margin:3cqw 0 2.5cqw}
-.chap{place-items:center;align-content:center;height:14.2cqw;border-radius:2.8cqw;font-family:monospace;gap:.4cqw;border-top:3px solid var(--ch)}
-.chap b{font-size:4.5cqw}
-.chap small{font-size:2.75cqw;color:#b8add4}
-.chap.gold small{color:#ffe168}
-.chap.current{background:#43305a;outline:2px solid var(--ch)}
-.chaphead{margin:2.2cqw 0 2.2cqw}
-.chaphead h3{margin:0;font:800 4cqw monospace;letter-spacing:.05em;color:var(--ch)}
-.chaphead small{display:block;font-size:3.4cqw;color:#c9bfe4;margin-top:.8cqw}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5cqw}
-.route{position:relative;font:900 5.3cqw monospace;justify-items:center;align-content:center;gap:1.1cqw;height:18.5cqw;border-radius:3cqw}
-.route small{font-size:3.4cqw;letter-spacing:-.12em;color:#b1a3cd}
-.route em{font-style:normal;color:#ffdd6c}
-.route .crown{position:absolute;top:.7cqw;right:1.1cqw;font:700 3.2cqw system-ui;font-style:normal;color:#ffdf5e;text-shadow:0 0 8px #ffaa2499}
-.route.current,.avatar.current{background:#43305a;outline:2px solid #ff7e98}
+#panel.map-panel #content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin-top:2cqw;border-radius:3.5cqw;border:1px solid #443a68;background:#0e0b22}
+.saga-nav{position:sticky;top:0;z-index:8;background:#130f2bf0;backdrop-filter:blur(6px);border-bottom:1px solid #3f3564;padding:2cqw 2.4cqw}
+.saga-meta{display:flex;align-items:center;justify-content:space-between;gap:2cqw;font:700 3cqw ui-monospace,monospace;color:#ffdc6b;margin-bottom:1.8cqw}
+.saga-meta small{display:inline-flex;align-items:center;gap:1.2cqw;font:600 2.75cqw system-ui;color:#c9bfe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saga-next-skin{width:5.4cqw;height:5.4cqw;display:block;flex:none}
+.saga-pills{display:flex;gap:1.2cqw;overflow-x:auto;scrollbar-width:none;padding-bottom:.4cqw}
+.saga-pills::-webkit-scrollbar{display:none}
+.saga-pill{flex:0 0 12.6cqw;height:8.4cqw;border-radius:2.2cqw;background:#261f45;border:1px solid #4b3f73;border-top:2.5px solid var(--ch);display:flex;align-items:center;justify-content:center;gap:.4cqw;font:800 3cqw ui-monospace,monospace;color:#f3ecff}
+.saga-pill.gold{color:#ffe168;border-color:#a3813f}
+.saga-pill.locked{opacity:.48}
+.saga-pill.current{background:#43305a;outline:2px solid var(--ch);outline-offset:-1px}
+.saga-track{display:flex;flex-direction:column}
+.saga-summit{position:relative;margin:3.5cqw 3.5cqw 2.4cqw;padding:3.8cqw 3cqw 3.2cqw;border-radius:3.6cqw;text-align:center;background:radial-gradient(ellipse at 50% 0%,#ff527b33,transparent 68%),linear-gradient(135deg,#2e1738,#19102c);border:1.5px solid #ff527b88;box-shadow:0 1.4cqw #09061a,0 0 24px #ff527b22;font:900 3.55cqw ui-monospace,monospace;letter-spacing:.08em;color:#ffdbe6}
+.saga-summit small{display:block;margin-top:.8cqw;font:600 2.6cqw system-ui;letter-spacing:.02em;color:#d6b8e0}
+.saga-summit.gold{border-color:#ffd966;color:#ffe27a;background:radial-gradient(ellipse at 50% 0%,#ffe16844,transparent 70%),linear-gradient(135deg,#4f3348,#261a3d);box-shadow:0 1.4cqw #09061a,0 0 26px #ffd85944}
+.saga-zone{position:relative;background:linear-gradient(180deg,var(--z1),var(--z2) 55%,var(--z3))}
+.saga-zone.locked .saga-stage{filter:saturate(.38) brightness(.74)}
+.saga-stage{position:relative;width:100%;aspect-ratio:360/700;overflow:visible}
+.saga-bg,.saga-svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.saga-bg{z-index:0}
+.saga-svg{z-index:1}
+.saga-spin{transform-origin:0 0;animation:sagaSpin 24s linear infinite}
+.saga-spin-rev{transform-origin:0 0;animation:sagaSpin 16s linear infinite reverse}
+.saga-stars{animation:sagaTwinkle 4.2s ease-in-out infinite}
+.saga-node{position:absolute;transform:translate(-50%,-50%);width:14.2cqw;height:14.2cqw;border-radius:50%;background:radial-gradient(circle at 34% 26%,#4c3f7a,#221c40 76%);border:2.4px solid #7869ab;box-shadow:inset 0 .55cqw #ffffff38,0 1.25cqw #09061a,0 0 0 .55cqw #0d0a20aa;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 4.3cqw/1 ui-monospace,monospace;color:#fff8ee;text-shadow:0 .35cqw .8cqw #080517;z-index:2;transition:transform 80ms}
+.saga-node:active{transform:translate(-50%,calc(-50% + .65cqw)) scale(.95)}
+.saga-node.done{border-color:var(--ch);background:radial-gradient(circle at 35% 28%,#3d3266,#1f1c3d 80%);box-shadow:0 1.2cqw #0b081b,0 0 14px color-mix(in srgb,var(--ch) 35%,transparent)}
+.saga-node.gold{border-color:#ffe168;box-shadow:0 1.2cqw #0b081b,0 0 16px #ffda5544}
+.saga-node.hard{border-color:#c58bff;box-shadow:0 1.2cqw #0b081b,0 0 14px #c58bff40}
+.saga-node.boss{width:16.2cqw;height:16.2cqw;font-size:4.7cqw;border-width:3px;border-color:var(--ch);box-shadow:0 1.4cqw #0b081b,0 0 20px color-mix(in srgb,var(--ch) 48%,transparent)}
+.saga-node.current{border-color:#fff;background:radial-gradient(circle at 35% 28%,#ff7d9e,#c93768 85%);box-shadow:0 1.2cqw #6b1938,0 0 0 1.6cqw #ff668755,0 0 22px #ff6687aa;z-index:4;animation:sagaPulse 1.8s ease-in-out infinite}
+.saga-node.locked{cursor:default;border-color:#453c66;background:#1a1530;color:#7f75a6;box-shadow:0 .8cqw #0b081b}
+.saga-node.locked:active{transform:translate(-50%,-50%)}
+.saga-node .st{position:absolute;top:106%;left:50%;transform:translateX(-50%);font-size:3cqw;letter-spacing:-.08em;color:#8e82b4;white-space:nowrap;text-shadow:0 1px 3px #09061a}
+.saga-node .st em{font-style:normal;color:#ffdd6c}
+.saga-node .cr{position:absolute;top:-1.4cqw;right:-1.1cqw;font:700 3.2cqw/1 system-ui;color:#ffdf5e;text-shadow:0 0 8px #ffaa24cc}
+.saga-node .badge{position:absolute;top:-2.1cqw;left:50%;transform:translateX(-50%);padding:.35cqw 1.3cqw;border-radius:2cqw;background:#23183d;border:1px solid var(--ch);color:#fff2d6;font:800 1.95cqw/1.1 ui-monospace,monospace;letter-spacing:.04em;white-space:nowrap}
+.saga-node.hard .badge{border-color:#c58bff;color:#e6ccff}
+.saga-node .tag-cur{position:absolute;top:50%;transform:translateY(-50%);padding:.8cqw 2cqw;border-radius:2cqw;background:#16102ee8;border:1px solid #ff86a4;color:#fff6eb;font:700 2.65cqw/1.15 system-ui;white-space:nowrap;max-width:34cqw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 .8cqw 2cqw #070414aa}
+.saga-node .tag-cur.right{left:118%}
+.saga-node .tag-cur.left{right:118%}
+.saga-avatar{position:absolute;bottom:108%;left:50%;width:12cqw;height:12cqw;pointer-events:none;transform:translateX(-50%);filter:drop-shadow(0 1cqw 1.4cqw #070414cc);animation:sagaBob 1.3s ease-in-out infinite}
+.saga-gate{position:relative;margin:-.4cqw 2.8cqw;padding:2.6cqw 3cqw;border-radius:3.4cqw;background:radial-gradient(circle at 12% 50%,color-mix(in srgb,var(--ch) 22%,transparent),transparent 55%),linear-gradient(135deg,#251d47f5,#15112cf5);border:1.5px solid var(--ch);display:flex;align-items:center;justify-content:space-between;gap:2.4cqw;box-shadow:inset 0 .45cqw #ffffff24,0 1.3cqw #080517,0 0 18px color-mix(in srgb,var(--ch) 24%,transparent);z-index:3}
+.saga-gate.locked{border-color:#5b4e82;background:repeating-linear-gradient(-45deg,#ffffff06 0 2.2cqw,transparent 2.2cqw 4.4cqw),linear-gradient(135deg,#1d1736f5,#110d22f5);box-shadow:inset 0 .35cqw #ffffff14,0 1.1cqw #080517;cursor:pointer}
+.saga-gate.locked.bump{animation:sagaBump .26s ease}
+.saga-gate.gold{border-color:#ffe168;box-shadow:inset 0 .5cqw #fff2b255,0 1.3cqw #080517,0 0 22px #ffda5544}
+.saga-gate-num{flex:none;width:10.4cqw;height:10.4cqw;border-radius:2.8cqw;background:#120d26;border:1.5px solid var(--ch);display:grid;place-items:center;font:900 4cqw ui-monospace,monospace;color:var(--ch);box-shadow:inset 0 0 10px color-mix(in srgb,var(--ch) 24%,transparent)}
+.saga-gate.locked .saga-gate-num{border-color:#534778;color:#9b90bd;box-shadow:none}
+.saga-gate.gold .saga-gate-num{border-color:#ffe168;color:#ffe168}
+.saga-gate-info{min-width:0;flex:1;text-align:left}
+.saga-gate-info b{display:block;font:800 3.55cqw/1.15 ui-monospace,monospace;letter-spacing:.04em;color:var(--ch);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saga-gate.locked .saga-gate-info b{color:#a99ec9}
+.saga-gate-info small{display:block;font:550 2.75cqw/1.25 system-ui;color:#cfc6ea;margin-top:.45cqw}
+.saga-gate-bar{height:1.2cqw;border-radius:1cqw;background:#322854;margin-top:1.1cqw;overflow:hidden}
+.saga-gate-bar i{display:block;height:100%;background:var(--ch);border-radius:1cqw}
+.saga-gate.locked .saga-gate-bar i{background:#ff9a4d}
+.saga-gate-stat{flex:none;font:800 3.2cqw ui-monospace,monospace;color:#ffe168;background:#120d26;border:1px solid #4d4075;padding:1cqw 2cqw;border-radius:2.2cqw;white-space:nowrap}
+.saga-gate.locked .saga-gate-stat{color:#b6acd6}
+.saga-foot{padding:2.6cqw 3cqw 3.4cqw}
+.saga-foot .row{margin-top:0}
+@keyframes sagaBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-2.2cqw)}}
+@keyframes sagaPulse{0%,100%{box-shadow:0 1.2cqw #6b1938,0 0 0 1.2cqw #ff668755,0 0 18px #ff668799}50%{box-shadow:0 1.2cqw #6b1938,0 0 0 2.4cqw #ff668722,0 0 26px #ff6687cc}}
+@keyframes sagaBump{0%,100%{transform:none}30%{transform:translateX(-1.4cqw)}70%{transform:translateX(1.4cqw)}}
+@keyframes sagaSpin{to{transform:rotate(360deg)}}
+@keyframes sagaTwinkle{0%,100%{opacity:.95}50%{opacity:.62}}
+.avatar.current{background:#43305a;outline:2px solid #ff7e98}
 #closet{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2cqw;margin-top:2.8cqw}
 .avatar{place-items:center;align-content:center;height:31cqw;gap:.6cqw;font-size:3.25cqw;border-radius:3.2cqw;padding:1.4cqw 1cqw}
 .avatar canvas{width:13.5cqw;height:13.5cqw;display:block}
@@ -80,14 +131,18 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 #objectives span{padding:1.2cqw 2.2cqw;border:1px solid #49416d;border-radius:4cqw;background:#1a1733}
 #objectives .done{color:#ffda61;border-color:#967344}
 #objectives .live{color:#89efd5;border-color:#37716f}
-.status{margin:0 0 1.7cqw;color:#b9b1d5;font:bold 2.85cqw ui-monospace,monospace;letter-spacing:0}
+#objectives .miss{color:#ff8fa8;border-color:#7a334e}
+.status{margin:0 0 1.7cqw;gap:1.2cqw;color:#b9b1d5;font:bold 2.85cqw ui-monospace,monospace;letter-spacing:0}
 .status b{color:#f9f4ff;font-size:3.9cqw}
-.status #name{font:700 3.55cqw system-ui;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
-.status span{display:flex;align-items:center;gap:1cqw}
+.status #name{flex:1;min-width:0;font:700 3.55cqw system-ui;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status span{display:flex;align-items:center;gap:1cqw;flex:none}
+#streak{display:inline-flex;align-items:center;gap:.4cqw;padding:.6cqw 1.6cqw;border-radius:3cqw;background:#3a2138;border:1px solid #ff9a4d;color:#ffd26a;font:800 3cqw ui-monospace,monospace;flex:none}
+#streak.hot{border-color:#ffe168;box-shadow:0 0 10px #ff9a4d55}
 #timer{color:#74f6d2;font-size:3.2cqw;margin-right:1.2cqw}
 #level{min-height:10cqw;padding:1cqw 1.8cqw;border:1px solid #625a88;border-radius:2cqw;color:#ffdd6e;background:#292345;font-size:3.35cqw}
 #level.daily{color:#7bf4d6;border-color:#499b90;background:#1a3142}
 #moves{color:#ffdc60}
+#moves.over{color:#ff7d9e}
 .machine{position:relative;background:linear-gradient(#302956,#211e3c);border:1px solid #564d83;padding:2.3cqw;border-radius:5cqw;box-shadow:0 1.6cqw #15132d,0 1.9cqw #403966,0 4cqw 9cqw #07061488}
 #screen{position:relative;overflow:hidden;border-radius:3cqw;box-shadow:0 0 0 .55cqw #100d25}
 #game{display:block;width:100%;touch-action:none}
@@ -98,8 +153,9 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 #handles{position:absolute;inset:0;pointer-events:none}
 .handle{position:absolute;width:16.67%;touch-action:none;pointer-events:auto}
 .keys{margin:3.2cqw 0 2cqw;justify-items:center}
-.keys button{position:relative;width:87%;height:12cqw;border-radius:2.6cqw;background:#ff6687;color:#3a1032;font:bold 6cqw monospace;box-shadow:inset 0 .75cqw #ffa2ad,0 1.3cqw #ad325d,0 2cqw #110e26;transition:transform 60ms;display:flex;align-items:center;justify-content:center;gap:1cqw}
-#board.tower .keys button{width:95%;font-size:5cqw}
+.keys button{position:relative;width:87%;height:12cqw;border-radius:2.6cqw;background:#ff6687;color:#3a1032;font:bold 5.4cqw/1 monospace;box-shadow:inset 0 .75cqw #ffa2ad,0 1.3cqw #ad325d,0 2cqw #110e26;transition:transform 60ms;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55cqw}
+#board.tower .keys button{width:95%;font-size:4.6cqw}
+.keys button em{font:800 2.55cqw/1 monospace;font-style:normal;opacity:.76}
 .keys button i{position:absolute;top:1cqw;left:1.8cqw;font:800 2.7cqw monospace;font-style:normal;opacity:.65}
 .keys button small{position:absolute;top:1cqw;right:1.6cqw;font:800 2.6cqw monospace;background:#3a1032;color:#ffdbe5;padding:.3cqw 1cqw;border-radius:1.2cqw}
 .keys button:disabled{opacity:.42;filter:saturate(.35)}
@@ -134,8 +190,9 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 #hint{color:#79e8cf}
 #clue{justify-content:center;min-height:14cqw;font:500 3.8cqw/1.35 system-ui;color:#bdb5da;letter-spacing:0;text-align:center;margin-top:1cqw}
 #win:not([hidden]) #prize div{animation:appear .38s cubic-bezier(.15,1.9,.45,1) both}
-#prize div:nth-child(2){animation-delay:.11s!important}
-#prize div:nth-child(3){animation-delay:.22s!important}
+#prize div:nth-child(1){animation-delay:.08s!important}
+#prize div:nth-child(2){animation-delay:.24s!important}
+#prize div:nth-child(3){animation-delay:.40s!important}
 @keyframes appear{from{transform:translateY(12px) scale(.5);opacity:0}to{transform:none;opacity:1}}
 @media(max-aspect-ratio:3/4){
 body{padding:0}
@@ -196,7 +253,7 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 <button id="sound" aria-label="Couper le son"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
 </header>
 <div id="objectives"></div>
-<div class="status"><button id="level" aria-label="Choisir le parcours"></button><b id="name"></b><span><b id="timer" hidden>00.0s</b>GESTES <b id="moves">00</b></span></div>
+<div class="status"><button id="level" aria-label="Choisir le parcours"></button><span id="streak" hidden></span><b id="name"></b><span><b id="timer" hidden>00.0s</b>GESTES <b id="moves">00</b></span></div>
 <div class="machine">
 <div id="screen">
 <canvas id="game" width="1080" height="1038" role="img" aria-label="La bille avance dans les chiffres néon vers la sortie verte."></canvas>
@@ -229,6 +286,18 @@ const CHAPTERS = [
   { id: 8, name: 'Ascension', sub: 'Tour verticale et gravité inversée', color: '#68f7a6' },
   { id: 9, name: 'Double circuit', sub: 'Portails inter-étages et câblage 2×2', color: '#9c9bff' },
   { id: 10, name: 'Prison 8888', sub: 'Le grand final multi-mécaniques', color: '#ff527b' },
+];
+const CHAPTER_THEMES = [
+  ['#100f29', '#141130', '#262052', '#563172', '#221839', '#0d0a20'], // 1 Les toits
+  ['#0a1722', '#0d1d2b', '#163647', '#235c68', '#132a36', '#08111a'], // 2 Les machines
+  ['#120e2b', '#171136', '#2b1e5c', '#542f87', '#231645', '#0e0a21'], // 3 Les passages
+  ['#1c1121', '#231529', '#422238', '#733848', '#2e1828', '#130b17'], // 4 Demi-tour
+  ['#0a1529', '#0d1b33', '#142d57', '#1f4f82', '#102442', '#070f1e'], // 5 Gravité
+  ['#1c0d25', '#23102f', '#42174a', '#70246b', '#2e1138', '#13081a'], // 6 Câblage
+  ['#1a1423', '#21192c', '#382a3e', '#614346', '#291e2e', '#120d19'], // 7 La Tour 88/88
+  ['#09191c', '#0c2024', '#12383b', '#1d5e58', '#0f2c2f', '#071214'], // 8 Ascension
+  ['#0c102e', '#10153a', '#1d2461', '#323c8f', '#171c4a', '#080b21'], // 9 Double circuit
+  ['#200b1b', '#280d22', '#4a1430', '#7a1f42', '#330e24', '#150712'], // 10 Prison 8888
 ];
 
 // [name, fill, shade, starsRequired, faceType, trailType, tagline, optionalAchievementsRequired]
@@ -759,7 +828,7 @@ function stepState(state, dt, hand, emit) {
   }
 }
 
-const LEVELS = [{"name":"Premier saut","n":[4,1,0],"m":[124,124,145],"h":[78,70,72],"p":[["rail",124],["rail",194]],"star":[182,184],"low":0,"par":3,"tip":"Touche un chiffre pour ajouter 1. La bille roule à droite vers la sortie verte.","help":"Passe le 4 à 5. Quand la bille est dans le 1, change-le en 2. Termine avec 1 à droite."},{"name":"L’aiguillage","n":[4,2,0],"m":[152,120,128],"h":[76,64,78],"p":[["arm",152,1],["rail",120]],"star":[119,124],"low":0,"par":6,"tip":"Fais glisser le bout orange vers le haut ou touche le pont pour le relever.","help":"Relève le pont orange. Passe à 5 à gauche puis au centre, et à 1 à droite."},{"name":"Tremplin","n":[1,2,0],"m":[145,128,116],"h":[70,87,68],"p":[["spring",215],["rail",128]],"star":[106,142],"low":1,"par":5,"tip":"Le ressort jaune te propulse. Prépare le chiffre d’arrivée avant de sauter.","help":"Passe à 2 à gauche. Le ressort envoie la bille en haut du 2 central. Passe ensuite à 5 au centre et à 1 à droite."},{"name":"Deux étages","n":[4,1,0],"m":[164,132,142],"h":[78,64,81],"p":[["arm",164,1],["rail",132]],"star":[182,123],"low":0,"extra":[1,196],"par":3,"tip":"Deux chemins. Passe par le haut pour le cristal ou par le bas pour économiser tes gestes.","help":"Par le bas, laisse tomber la bille dans le 1 avant de passer à 2. Pour le cristal, relève la rampe et prépare le 2 avant de partir."},{"name":"Escalier néon","n":[4,3,9],"m":[112,144,174],"h":[64,68,66],"p":[["rail",112],["rail",144]],"star":[180,134],"low":0,"par":5,"tip":"La bille descend d’étage en étage : ouvre chaque chiffre juste après son arrivée.","help":"Passe le 4 gauche à 5. Au centre, passe le 3 à 5. À droite, passe le 9 à 1."},{"name":"Double aiguillage","n":[4,3,5],"m":[162,130,108],"h":[74,64,64],"p":[["arm",162,1],["arm",130,1]],"star":[252,98],"low":0,"par":7,"tip":"Deux ponts orange à relever pour grimper jusqu’au toit de droite.","help":"Relève les deux ponts orange, passe à 5 à gauche puis au centre (3 → 5), et vise 7 à droite."},{"name":"Bond en chaîne","n":[1,1,0],"m":[152,136,120],"h":[72,82,68],"p":[["spring",224],["spring",218]],"star":[248,128],"low":1,"par":3,"tip":"Deux ressorts successifs : laisse la bille retomber au fond du 1 central.","help":"Passe à 2 à gauche. Quand la bille touche le bas du 1 central, passe-le à 2. Termine avec 1 à droite."},{"name":"Saut périlleux","n":[0,3,6],"m":[158,132,132],"h":[74,86,68],"p":[["spring",232],["rail",132]],"star":[182,122],"low":1,"par":5,"tip":"Un 0 fermé en bas doit passer à 2 pour laisser filer la bille vers le ressort.","help":"Passe le 0 gauche à 2. Après le saut dans le 3 central, passe-le à 5 puis ouvre le 6 de droite en 7."},{"name":"Pente douce","n":[4,3,6],"m":[152,120,152],"h":[64,62,64],"p":[["arm",152,1],["arm",120,-1]],"star":[252,142],"low":0,"par":6,"tip":"Relève le premier pont orange pour monter au centre, puis abaisse le second pour descendre à droite.","help":"Relève le pont gauche, abaisse le pont droit, passe 4→5, 3→5 au centre et 6→7 à droite."},{"name":"Grand toit","n":[1,3,5],"m":[152,132,108],"h":[72,82,64],"p":[["spring",224],["arm",132,1]],"star":[252,98],"low":1,"par":6,"tip":"Combine ressort jaune et rampe orange relevée pour atteindre la corniche haute.","help":"Relève le pont orange de droite. Passe à 2 à gauche, puis le 3 central à 5 après le saut. Termine par 7 à droite."},{"name":"À temps","n":[4,3,0],"m":[107,107,132],"h":[66,67,84],"p":[["gate",107],["rail",107]],"star":[111,97],"low":0,"par":4,"tip":"Le pont turquoise clignote avant de disparaître. Surveille la jauge sous le pont.","help":"Dès que le pont turquoise se déploie, passe à 5 à gauche. Une fois au centre, passe le 3 à 5. Puis ouvre le 0 à droite."},{"name":"Monte-charge","n":[1,2,8],"m":[152,142,148],"h":[80,90,78],"p":[["lift",232,142],["rail",142]],"star":[184,132],"low":1,"par":7,"tip":"La nacelle violette monte toute seule. Attends qu’elle dépose la bille.","help":"Libère la bille avec le 2. Laisse la plateforme violette la monter dans le 2 central avant de passer à 5. Termine par 1 à droite."},{"name":"Le treuil","n":[1,2,1],"m":[146,128,136],"h":[70,88,84],"p":[["pull",216,128],["rail",128]],"star":[135,157],"low":1,"par":5,"tip":"Fais glisser la nacelle orange vers le haut une fois la bille à bord.","help":"Passe à 2 à gauche. Lorsque la bille est sur la nacelle, glisse-la vers le haut. Passe ensuite à 5 au centre."},{"name":"Haute voltige","n":[1,2,3],"m":[152,146,114],"h":[78,84,64],"p":[["spring",230],["arm",146,1]],"star":[309,105],"low":1,"par":5,"tip":"Change la pente à droite. En haut, un cristal. En bas, une sortie plus rapide.","help":"Passe à 2 à gauche. Pour le cristal, relève la rampe avant de faire passer le 2 central à 5. À droite, vise 7."},{"name":"La bascule","n":[4,2,1],"m":[166,134,148],"h":[76,68,78],"p":[["flip",150,1],["rail",134]],"star":[119,128],"low":0,"par":4,"tip":"Chaque +1 inverse la pente de la bascule bleue.","help":"Passe à 5 à gauche pour relever le bout droit du pont. Attends que la bille entre dans le 2 avant de le faire passer à 5."},{"name":"Métronome","n":[4,3,0],"m":[122,122,134],"h":[68,68,72],"p":[["gate",122],["gate",122]],"star":[246,112],"low":0,"par":4,"tip":"Deux ponts turquoise synchronisés : traverse vite ou attends le cycle suivant.","help":"Ouvre le 4 gauche (→ 5) dès le début. Une fois au centre, attends le retour des ponts puis passe le 3 à 5 et le 0 à 1."},{"name":"Hissage minuté","n":[1,2,6],"m":[148,130,130],"h":[72,86,68],"p":[["pull",220,130],["gate",130]],"star":[246,120],"low":1,"par":6,"tip":"Monte la nacelle orange puis franchis le pont turquoise quand il est plein.","help":"Passe à 2 à gauche, monte la nacelle dès que la bille embarque, puis attends le pont turquoise avant de passer le 2 central à 5 et le 6 à 7."},{"name":"Grue portuaire","n":[1,2,5],"m":[152,144,112],"h":[76,84,64],"p":[["lift",228,144],["arm",144,1]],"star":[254,110],"low":1,"par":7,"tip":"La nacelle violette te hisse au centre, puis la rampe orange t’envoie tout en haut.","help":"Relève la rampe orange. Passe à 2 à gauche, laisse l’ascenseur déposer la bille dans le 2, passe-le à 5, puis vise 7 à droite."},{"name":"Balancier","n":[4,3,0],"m":[164,132,108],"h":[74,64,64],"p":[["flip",148,1],["flip",116,1]],"star":[250,96],"low":0,"par":4,"tip":"Observe la parité de tes gestes : chaque +1 retourne les deux bascules bleues.","help":"Passe le 4 à 5 (geste 1 : bascules relevées). Une fois au centre, passe le 3 à 5 (gestes 2 et 3 : bascules de nouveau relevées !). Ouvre le 0 à droite."},{"name":"Double treuil","n":[1,1,0],"m":[162,144,116],"h":[76,82,68],"p":[["pull",238,144],["pull",226,116]],"star":[250,144],"low":1,"par":5,"tip":"Deux nacelles manuelles à hisser l’une après l’autre.","help":"Passe à 2 à gauche, monte la première nacelle. Laisse la bille descendre au fond du 1 central, passe-le à 2, puis hisse la seconde nacelle vers le 1 de droite."},{"name":"Le passage","n":[4,2,1],"m":[128,128,122],"h":[70,76,80],"p":[["gate",128],["rail",128]],"star":[186,119],"low":0,"warp":[133,159,244,99],"par":1,"tip":"Laisse-toi tomber dans l’anneau violet pour prendre le raccourci.","help":"Pont déployé, passe à 5 à gauche, puis à 5 au centre. Pont absent, tombe dans l’anneau pour éviter le détour."},{"name":"Le détour","n":[4,1,2],"m":[154,122,122],"h":[82,64,64],"p":[["arm",154,1],["pull",186,122]],"walls":[[266,132,10,62]],"star":[182,177],"low":0,"warp":[127,169,244,162],"par":7,"tip":"Choisis ta route à gauche, puis remonte la nacelle à droite pour franchir la marche.","help":"Laisse le pont en bas pour prendre l’anneau (ou relève-le puis passe le 1 central à 2 pour le cristal). Monte la nacelle et passe le 2 de droite à 7."},{"name":"Catapulte","n":[1,2,0],"m":[156,135,133],"h":[73,94,83],"p":[["launch",229],["rail",135]],"star":[124,130],"low":1,"par":6,"tip":"Tire la plaque orange vers le bas et relâche quand la bille est dessus.","help":"Passe à 2. Quand la bille est sur la plaque, tire-la vers le bas puis relâche. Au centre, passe à 5 et ouvre le 0 à droite."},{"name":"Deux ascenseurs","n":[1,2,2],"m":[166,154,108],"h":[86,98,89],"p":[["lift",252,154],["lift",197,108]],"star":[265,120],"low":1,"par":6,"tip":"Prends le deuxième ascenseur pendant sa descente.","help":"Passe le 1 gauche à 2 pour monter dans le 2 central. Attends que le second ascenseur redescende, puis passe à 5. Entre dans le 2 de droite et passe-le à 4 (viser 7 coûte 3 gestes de plus)."},{"name":"Ricochet","n":[1,2,1],"m":[151,140,108],"h":[81,92,64],"p":[["launch",232],["arm",140,-1]],"star":[258,158],"low":1,"par":5,"tip":"Vise le cristal avec la rampe de droite avant de déclencher la catapulte.","help":"Lance la bille dans le 2 central. Pour le cristal, abaisse le pont de droite avant de passer à 5 au milieu."},{"name":"La grande fuite","n":[4,2,8],"m":[160,128,110],"h":[78,64,76],"p":[["arm",160,1],["gate",128]],"star":[181,119],"low":0,"warp":[128,176,240,98],"par":4,"tip":"Les anneaux sont reliés. Pour le cristal, traverse le chiffre central.","help":"Le bas mène à l’anneau. Pour le cristal, relève la rampe et traverse le 2. Passe le centre à 5 dès le retour du pont. Termine avec 1 à droite."},{"name":"Tir synchro","n":[1,2,6],"m":[152,132,132],"h":[76,88,68],"p":[["launch",228],["gate",132]],"star":[122,124],"low":1,"par":6,"tip":"Catapulte la bille au centre, puis passe le pont turquoise au bon rythme.","help":"Passe à 2 à gauche, catapulte la bille dans le 2 central. Attends le pont turquoise, passe à 5 au centre puis à 7 à droite."},{"name":"Artillerie","n":[1,1,0],"m":[158,146,120],"h":[74,84,70],"p":[["launch",232],["launch",230]],"star":[258,156],"low":1,"par":5,"tip":"Enchaîne deux tirs de catapulte pour bondir jusqu’au chiffre de droite.","help":"Passe à 2 à gauche et déclenche la première catapulte. Laisse tomber la bille au bas du 1 central, passe à 2, ouvre le 0 à droite puis catapulte-la."},{"name":"Saut quantique","n":[4,3,0],"m":[148,134,118],"h":[72,70,74],"p":[["flip",148,1],["arm",134,1]],"star":[180,124],"low":0,"warp":[128,184,244,108],"par":2,"tip":"La bascule change de sens à chaque +1 : choisis entre le raccourci et le cristal.","help":"Pour le record, ouvre d’abord le 0 de droite (→ 1) puis le 4 (→ 5) pour basculer dans l’anneau. Pour le cristal, passe directement le 4 à 5 puis traverse le centre."},{"name":"Évasion éclair","n":[1,2,5],"m":[154,136,112],"h":[76,86,66],"p":[["launch",230],["gate",136]],"star":[182,124],"low":1,"warp":[132,220,246,100],"par":3,"tip":"Déclenche la catapulte tôt pour le cristal, ou roule jusqu’à l’anneau violet.","help":"Raccourci : passe à 2 à gauche et laisse la bille entrer dans l’anneau, puis vise 7 à droite. Pour le cristal, catapulte tôt dans le 2 central et passe le pont turquoise."},{"name":"Demi-tour","n":[4,2,3],"m":[128,128,128],"h":[72,72,72],"p":[["rail",128],["rail",128]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"star":[298,118],"low":0,"par":6,"tip":"Le losange doré renvoie la bille vers la gauche ! La sortie est sous le chiffre central.","help":"Passe le 4 gauche à 5. Entre dans le 2 central puis passe-le à 5. Après le rebond dans le 3 de droite, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Aller-retour","n":[4,3,1],"m":[130,130,130],"h":[72,72,72],"p":[["rail",130],["rail",130]],"turns":[[196,120,-1]],"exit":{"x":48,"y":299,"top":false},"star":[176,120],"low":0,"par":3,"tip":"Va toucher le losange au centre pour rebondir vers la sortie de gauche.","help":"Passe le 4 gauche à 5 pour traverser. Dès que la bille revient dans le 5 gauche, passe-le à 7 (2 coups) pour ouvrir la sortie."},{"name":"Rebond haut","n":[1,2,3],"m":[152,130,130],"h":[72,86,72],"p":[["spring",224],["rail",130]],"walls":[[134,140,10,84]],"turns":[[322,120,-1],[164,120,1]],"exit":{"x":180,"y":299,"top":false},"star":[298,120],"low":1,"par":6,"tip":"Saute au centre, file rebondir tout à droite puis reviens ouvrir la sortie centrale.","help":"Passe le 1 gauche à 2 pour sauter dans le 2 central. Passe-le à 5 pour rebondir à droite, puis à 7 dès que la bille revient au centre."},{"name":"À contresens","n":[2,2,8],"m":[132,132,132],"h":[70,70,70],"p":[["rail",202],["rail",202]],"startDigit":2,"dir":-1,"turns":[[32,192,1]],"exit":{"x":180,"y":299,"top":false},"star":[48,192],"low":1,"par":3,"tip":"Départ à droite vers la gauche ! Le 9 ouvre le bas gauche, et le 4 ouvre le fond.","help":"Passe le 8 de droite à 9. Au centre, passe le 2 à 3 pour filer vers le rebond gauche. Au retour vers la droite, passe le 3 central à 4."},{"name":"Écho orange","n":[4,2,3],"m":[158,126,126],"h":[74,66,66],"p":[["arm",158,1],["rail",126]],"walls":[[134,136,10,74]],"turns":[[322,116,-1],[164,116,1]],"exit":{"x":180,"y":299,"top":false},"star":[118,130],"low":0,"par":7,"tip":"Monte par la rampe orange, rebondis à droite et ouvre la sortie au centre.","help":"Relève le pont orange, passe le 4 à 5 et le 2 central à 5. Après le rebond à droite, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Pendule","n":[4,2,3],"m":[126,126,126],"h":[70,70,70],"p":[["rail",126],["gate",126]],"turns":[[322,116,-1],[164,116,1]],"exit":{"x":180,"y":299,"top":false},"star":[298,116],"low":0,"par":6,"tip":"Attends le tout début du pont turquoise pour faire l’aller ET le retour avant qu’il ne s’éteigne !","help":"Passe le 4 à 5. Dans le 2 central, attends que le pont turquoise se rallume puis passe 2→5 pour rebondir à droite et revenir. De retour au centre, passe 5→7."},{"name":"Ping-pong","n":[2,8,0],"m":[130,130,130],"h":[72,72,72],"p":[["rail",202],["rail",202]],"startDigit":1,"dir":-1,"turns":[[32,192,1]],"star":[48,192],"low":1,"par":5,"tip":"Pars du centre vers la gauche pour prendre le cristal, puis repars tout à droite !","help":"Passe le 8 central à 9 pour aller toucher le losange gauche. De retour au centre, passe le 9 à 2 (3 coups) et ouvre le 0 de droite en 1."},{"name":"Treuil retour","n":[1,2,3],"m":[148,128,128],"h":[72,86,68],"p":[["pull",220,128],["rail",128]],"walls":[[134,138,10,82]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"star":[300,118],"low":1,"par":7,"tip":"Hisse la nacelle orange, file rebondir tout à droite puis ouvre le centre en 7.","help":"Passe à 2 à gauche, hisse la nacelle, passe le 2 central à 5. Après le rebond dans le 3, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Bascule miroir","n":[4,2,3],"m":[160,128,128],"h":[74,66,66],"p":[["flip",144,1],["rail",128]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"star":[118,124],"low":0,"par":6,"tip":"Monte par la bascule bleue, rebondis à droite et transforme le centre pour descendre.","help":"Passe le 4 à 5 (bascule haute), puis le 2 central à 5. Après le rebond à droite, laisse la bille rentrer au centre puis passe le 5 à 7."},{"name":"Boomerang","n":[2,8,0],"m":[130,130,130],"h":[70,70,70],"p":[["gate",200],["gate",200]],"startDigit":1,"dir":-1,"turns":[[32,190,1]],"exit":{"x":312,"y":299,"top":false},"star":[48,190],"low":1,"par":5,"tip":"Pars vers la gauche dès le début du pont turquoise, rebondis puis retraverse tout vers la droite !","help":"Attends que le pont turquoise s’allume, passe le 8 central à 9 pour rebondir dans le 2 gauche et revenir au centre. Au cycle suivant, passe le 9 central à 2 (3 coups) et ouvre le 0 de droite en 1."},{"name":"Tête en bas","n":[4,3,0],"m":[152,132,132],"h":[72,72,72],"p":[["rail",152],["rail",60]],"gravs":[[114,142,-1]],"exit":{"x":312,"y":6,"top":true},"star":[180,74],"low":0,"par":4,"tip":"L’anneau cyan-rose inverse la gravité ! La bille roule au plafond vers la sortie haute.","help":"Passe le 4 gauche à 5. Après l’anneau, la bille colle au plafond du 3 central : passe-le à 5 puis ouvre le 0 de droite en 1."},{"name":"Plafond néon","n":[3,2,0],"m":[152,152,152],"h":[76,76,76],"p":[["rail",76],["rail",76]],"g":-1,"exit":{"x":312,"y":6,"top":true},"star":[180,96],"low":0,"par":6,"tip":"Départ la tête en bas ! Les chiffres 5 et 6 ouvrent le haut à droite.","help":"Passe le 3 à 5 (le haut droit s’ouvre), le 2 central à 5, puis le 0 de droite à 1 pour monter dans la sortie."},{"name":"Double inversion","n":[4,3,0],"m":[148,148,148],"h":[72,72,72],"p":[["rail",148],["rail",76]],"gravs":[[114,138,-1],[246,94,1]],"star":[180,92],"low":0,"par":4,"tip":"Monte au plafond grâce au premier anneau, puis retombe vers la sortie basse grâce au second.","help":"Passe le 4 à 5, puis le 3 central à 5 pour traverser le plafond. Le second anneau rétablit la gravité : ouvre le 0 de droite en 1."},{"name":"Rampe inversée","n":[4,3,0],"m":[164,132,132],"h":[72,72,72],"p":[["arm",164,1],["rail",60]],"gravs":[[118,128,-1]],"exit":{"x":312,"y":6,"top":true},"star":[180,76],"low":0,"par":5,"tip":"Relève le pont orange pour atteindre l’anneau de gravité en hauteur.","help":"Relève le pont orange puis passe le 4 à 5. Après l’inversion dans le 3 central, passe-le à 5 puis le 0 à 1."},{"name":"Propulsion","n":[1,3,0],"m":[154,140,140],"h":[74,78,74],"p":[["spring",228],["rail",62]],"gravs":[[124,122,-1]],"exit":{"x":312,"y":6,"top":true},"star":[180,78],"low":1,"par":4,"tip":"Le ressort jaune t’envoie droit dans l’anneau de gravité.","help":"Passe le 1 gauche à 2. Le ressort te lance dans l’anneau : passe le 3 central à 5 puis le 0 de droite à 1."},{"name":"Porte céleste","n":[4,3,0],"m":[148,136,136],"h":[72,72,72],"p":[["rail",148],["gate",64]],"gravs":[[114,138,-1]],"exit":{"x":312,"y":6,"top":true},"star":[246,86],"low":0,"par":4,"tip":"En gravité inversée, tu roules SOUS le pont turquoise : passe quand il est actif.","help":"Passe le 4 à 5. Une fois au plafond du 3 central, attends le pont turquoise puis passe le 3 à 5 et le 0 à 1."},{"name":"Rebond céleste","n":[4,3,3],"m":[136,136,136],"h":[72,72,72],"p":[["rail",136],["rail",64]],"gravs":[[114,126,-1]],"turns":[[196,80,-1]],"extra":[0,64],"exit":{"x":48,"y":6,"top":true},"star":[176,80],"low":0,"par":7,"tip":"Inverse la gravité, rebondis vers la gauche au plafond et ouvre le toit du premier chiffre !","help":"Passe le 4 à 5. La bille flotte au plafond et rebondit au centre vers la gauche : une fois revenue à gauche, passe le 5 à 1 (6 coups) pour la laisser monter dans la sortie."},{"name":"Apesanteur","n":[4,3,0],"m":[148,138,138],"h":[72,72,72],"p":[["arm",148,1],["rail",66]],"gravs":[[116,114,-1],[246,128,-1]],"warp":[128,174,246,128],"exit":{"x":312,"y":6,"top":true},"star":[180,82],"low":0,"par":2,"tip":"Rampe baissée = portail direct vers le second anneau ! Rampe relevée = plafond central pour le cristal.","help":"Raccourci : laisse le pont orange baissé, passe gauche (4→5) et droite (0→1). Pour le cristal, relève le pont orange avant de partir, traverse le centre (3→5) et ouvre aussi droite (0→1)."},{"name":"Bascule inversée","n":[4,3,0],"m":[158,134,134],"h":[72,72,72],"p":[["flip",144,1],["rail",62]],"gravs":[[114,122,-1],[246,82,1]],"star":[180,78],"low":0,"par":4,"tip":"La bascule monte vers l’anneau de gravité, puis le second anneau te ramène vers le bas.","help":"Passe le 4 à 5 pour relever la bascule et prendre l’anneau. Au centre, passe le 3 à 5 puis ouvre le 0 à droite."},{"name":"Zéro-G","n":[4,3,3],"m":[154,136,136],"h":[72,72,72],"p":[["rail",154],["rail",64]],"gravs":[[114,144,-1],[246,84,1]],"turns":[[322,124,-1],[164,124,1]],"extra":[1,136],"exit":{"x":180,"y":299,"top":false},"star":[298,124],"low":0,"par":5,"tip":"Monte au plafond, traverse au-dessus, retombe à droite, rebondis vers le centre et sors en bas !","help":"Passe le 4 à 5, puis le 3 central à 5. Après le second anneau et le rebond à droite, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Faux départ","n":[4,2,8],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",126]],"links":[[2,1]],"caps":[1,0,3],"star":[180,116],"low":0,"par":4,"tip":"Le centre est FIXE : la droite le fait tourner. Attention, le préparer trop tôt bloque l’entrée !","help":"Ouvre d’abord le 4 gauche (→ 5) pour entrer dans le 2 central. Seulement une fois la bille au centre, fais 3 coups à droite (8→1 et centre 2→5)."},{"name":"Contre-poids","n":[3,3,9],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",126]],"links":[[0,1],[2,1,-1]],"caps":[null,0,2],"star":[180,116],"low":0,"par":6,"tip":"Gauche ajoute 1 au centre (FIXE), droite retire 1 : dans quel ordre cliquer pour ne pas bloquer le centre ?","help":"Clique d’abord 2 fois à droite (9→1 et centre recule 3→1). Puis 2 fois à gauche (3→5 et centre revient à 3, ouvert !). Une fois au centre, encore 2 fois à gauche (centre 3→5)."},{"name":"Double circuit","n":[4,0,0],"m":[158,126,136],"h":[74,64,72],"p":[["arm",158,1],["rail",126]],"extra":[1,190],"links":[[0,1],[1,2]],"star":[180,116],"low":0,"par":2,"tip":"En bas : 2 gestes suffisent. En haut pour le cristal, prépare le centre AVANT d’ouvrir la gauche !","help":"Record : laisse le pont bas, touche gauche (centre→1), puis centre en bas (1→2 et droite→1). Cristal : relève le pont, touche centre (0→1) AVANT gauche (centre→2), puis centre ×3 et droite ×3 (4→7)."},{"name":"Prise de tête","n":[3,3,8],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",126]],"links":[[2,0],[1,2]],"caps":[1,2,1],"star":[180,116],"low":0,"par":4,"tip":"Gauche (×1) ne peut pas atteindre 5 seul : emprunte d’abord un +1 à droite sans bloquer le centre !","help":"Touche droite (8→9, gauche 3→4) puis gauche (4→5). Une fois la bille entrée dans le 3 central, fais 2 coups au centre (3→5 et droite 9→1)."},{"name":"Sacrifice","n":[4,2,1],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",198]],"links":[[2,1,-1],[0,2,-1]],"caps":[1,1,1],"star":[180,186],"low":0,"par":3,"tip":"Le 2 central empêche de tomber vers le pont bas : ose fermer la sortie (1→2) pour le reculer en 1 !","help":"Touche droite (1→2, mais le câble bleu recule le centre 2→1 !). Touche gauche (4→5 et droite revient à 1 !). Une fois la bille au fond du 1 central, passe-le à 2."},{"name":"Surcharge","n":[3,2,9],"m":[158,126,126],"h":[74,66,72],"p":[["arm",158,1],["rail",126]],"links":[[1,0],[2,1]],"caps":[1,1,2],"star":[118,128],"low":0,"par":5,"tip":"Chaque chiffre dépend du voisin : ne clique pas à droite avant que la bille soit au centre !","help":"Relève le pont orange, touche le centre (2→3, gauche 3→4), puis gauche (4→5). Une fois la bille au centre, clique 2 fois à droite (9→1 et centre 3→5)."},{"name":"Anneau logique","n":[3,0,9],"m":[122,122,136],"h":[68,68,72],"p":[["gate",122],["rail",190]],"links":[[2,0],[0,1],[1,2]],"caps":[1,1,1],"star":[180,178],"low":0,"par":3,"tip":"Les trois chiffres forment une boucle : trouve le bon ordre pour chuter au fond du centre.","help":"Touche droite (9→0, gauche 3→4) puis gauche (4→5, centre 0→1) tant que le pont turquoise est actif. Une fois la bille au fond du 1 central, touche le centre (1→2 et droite 0→1)."},{"name":"Boucle fermée","n":[3,1,3],"m":[128,128,128],"h":[72,72,72],"p":[["rail",128],["rail",128]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"links":[[0,1],[1,0]],"caps":[null,2,0],"star":[298,118],"low":0,"par":6,"tip":"Gauche et centre tournent ensemble ! Garde la gauche pour ouvrir la sortie au retour.","help":"Clique 2 fois à gauche (3→5, centre 1→3). Une fois la bille au centre, clique 2 fois au centre (3→5). Après le rebond à droite, clique 2 fois à gauche quand la bille revient (centre 5→7)."},{"name":"Gravité câblée","n":[3,4,0],"m":[152,132,132],"h":[72,72,72],"p":[["rail",152],["rail",60]],"gravs":[[114,142,-1]],"exit":{"x":312,"y":6,"top":true},"links":[[2,0],[2,1,-1]],"caps":[1,2,1],"star":[180,74],"low":0,"par":4,"tip":"Droite (×1) aide la gauche (+1) ET débloque le centre (-1) en un seul coup !","help":"Touche d’abord droite (0→1, gauche 3→4, centre 4→3 !), puis gauche (4→5). Au plafond du 3 central, fais 2 coups au centre (3→5)."},{"name":"Court-circuit","n":[0,0,6],"m":[152,132,132],"h":[72,84,72],"p":[["spring",224],["gate",132]],"links":[[0,1],[0,2]],"caps":[null,0,0],"star":[180,122],"low":1,"par":5,"tip":"Un seul bouton commande les 3 chiffres : 2 coups pour sauter, puis 3 coups pile au bon moment !","help":"Fais 2 coups à gauche (0→2, centre→2, droite→8). Après le saut dans le 2 central, attends le pont turquoise puis fais 3 coups à gauche (centre→5, droite→1) !"},{"name":"La Tour","layout":"tower","n":[4,0,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":0,"par":5,"tip":"Bienvenue dans la Tour 2×2 ! Traverse en haut, tombe à droite, puis reviens à gauche en bas.","help":"Passe 1 (haut gauche) à 5 et 2 (haut droite) à 1 pour descendre. Ouvre 4 (bas droite) en 1 pour chuter sur le rebond, puis passe 3 (bas gauche) de 2 à 4."},{"name":"Rampe de tour","layout":"tower","n":[4,0,2,1],"m":[134,102,332,332],"h":[60,58,62,62],"p":[["arm",134,1],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,104],"low":0,"par":5,"tip":"Relève le pont orange du haut pour rejoindre la chute de droite.","help":"Relève le pont orange du haut, passe 1 à 5, puis 2 (haut droite) à 1. En bas, laisse la bille entrer dans 3 (bas gauche) et passe-le de 2 à 4."},{"name":"Ressort d’étage","layout":"tower","n":[1,0,2,1],"m":[116,106,332,332],"h":[62,62,62,62],"p":[["spring",178],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,118],"low":1,"par":4,"tip":"Le ressort du premier étage propulse la bille dans la cheminée de droite.","help":"Passe 1 (haut gauche) à 2 et 2 (haut droite) à 1. En bas, dès que la bille entre dans 3 (bas gauche), passe-le de 2 à 4."},{"name":"Double porte","layout":"tower","n":[4,1,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",116],["gate",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,106],"low":0,"par":4,"tip":"Un pont turquoise en haut, un autre en bas : synchronise ta descente !","help":"Passe 1 à 5 dès le début pour prendre le cristal sur le pont haut. Sur le toit du 0 en bas à droite, attends le pont turquoise bas avant de passer 4 à 1. Termine avec 3 (2→4)."},{"name":"Serpentin inversé","layout":"tower","n":[2,8,1,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",178],["rail",394]],"startDigit":1,"dir":-1,"low":1,"openBottom":[0,3],"exit":{"x":267,"y":449,"top":false},"turns":[[70,384,1]],"star":[180,384],"par":5,"tip":"Sens inverse ! Départ en haut à droite, descente à gauche et sortie en bas à droite.","help":"Passe 2 (haut droite) à 9 pour filer à gauche dans 1 (haut gauche), puis passe 1 de 2 à 4 pour chuter. En bas, passe 3 à 2 puis 4 (bas droite) de 3 à 4."},{"name":"Treuil de tour","layout":"tower","n":[1,0,2,1],"m":[128,112,332,332],"h":[60,62,62,62],"p":[["pull",188,112],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,146],"low":1,"par":5,"tip":"Hisse la nacelle en haut pour atteindre la chute vers l’étage inférieur.","help":"Passe 1 à 2, hisse la nacelle orange quand la bille est dessus, ouvre 2 (haut droite) en 1, puis passe 3 (bas gauche) de 2 à 4."},{"name":"Deux rampes","layout":"tower","n":[4,0,2,1],"m":[134,102,316,316],"h":[60,58,60,60],"p":[["arm",134,1],["arm",344,-1]],"turns":[[290,366,-1],[72,366,1]],"star":[180,106],"low":0,"par":5,"tip":"En bas, abaisse la rampe orange. En haut, relève la première rampe si tu vises le cristal !","help":"Record : abaisse la rampe basse, passe 1→5 et 2→1 (la bille file par le bas de la tour), puis 3 de 2→4. Pour le cristal, relève aussi la rampe haute avant de partir."},{"name":"Bascule de tour","layout":"tower","n":[4,0,2,1],"m":[132,106,332,332],"h":[60,60,62,62],"p":[["flip",118,1],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,108],"low":0,"par":4,"tip":"Surveille la bascule bleue du haut : 1 geste la relève, 2 gestes la rabaissent !","help":"Passe 1 à 5 (geste 1 : bascule relevée !). Quand la bille arrive au bout de la bascule, passe 2 à 1 pour chuter. En bas, passe 3 de 2 à 4."},{"name":"Catapulte d’étage","layout":"tower","n":[1,0,2,1],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["launch",188],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,120],"low":1,"par":5,"tip":"Catapulte la bille vers le chiffre haut droite, puis descends en serpentin.","help":"Ouvre 2 (haut droite) en 1 et passe 1 à 2. Déclenche la catapulte quand la bille est dessus. En bas, passe 3 de 2 à 4."},{"name":"Grande tour","layout":"tower","n":[1,0,2,0],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["lift",188,110],["gate",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":1,"par":5,"tip":"Ascenseur violet en haut, toit d’attente en bas droite et pont turquoise au rez-de-chaussée !","help":"Passe 1 à 2 et 2 à 1. Une fois la bille posée sur le 0 en bas à droite, attends le pont turquoise avant de passer 4 à 1. Termine par 3 (2→4)."},{"name":"Ascension","layout":"tower","n":[6,6,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["rail",332]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"gravs":[[212,322,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":8,"tip":"Pars du rez-de-chaussée, inverse la gravité, monte à l’étage et sors par le toit !","help":"Passe 3 à 5, 4 de 3 à 4 et 2 à 7 pour rebondir au plafond. Une fois la bille entrée dans le 6 en haut à gauche, passe-le à 1."},{"name":"Tour inversée","layout":"tower","n":[3,6,2,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["rail",394]],"startDigit":0,"g":-1,"dir":1,"low":0,"openBottom":[1,2],"exit":{"x":93,"y":449,"top":false},"gravs":[[267,76,1]],"turns":[[290,384,-1],[72,384,1]],"star":[180,73],"par":5,"tip":"Départ au plafond en haut ! L’anneau à droite rétablit la gravité pour descendre vers la sortie.","help":"Passe 1 (haut gauche) à 5 et 2 (haut droite) à 7. L’anneau te fait retomber jusqu’au rez-de-chaussée : passe 3 de 2 à 4."},{"name":"Montée mécanique","layout":"tower","n":[8,0,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["rail",54],["spring",404]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"gravs":[[212,295,-1]],"star":[290,220],"par":3,"tip":"Le ressort du bas te propulse dans l’anneau de gravité : ouvre toute la colonne droite vers le toit !","help":"Passe 3 (bas gauche) à 2, 4 (bas droite) de 3 à 4 quand la bille entre, et 2 (haut droite) de 0 à 1 pour filer droit dans la sortie haute."},{"name":"Plafond turquoise","layout":"tower","n":[6,7,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",54],["rail",332]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"gravs":[[212,322,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":7,"tip":"Attends que le pont turquoise du haut soit actif avant d’ouvrir le 3 en bas à droite.","help":"Passe 3 à 5. La bille attend sous le 3 en bas à droite : quand le pont turquoise du haut revient, passe 4 de 3 à 4. En haut à gauche, passe le 6 à 1."},{"name":"Rampe d’envol","layout":"tower","n":[5,7,4,0],"m":[116,116,344,316],"h":[62,62,60,60],"p":[["rail",54],["arm",344,1]],"startDigit":2,"low":0,"openBottom":[1,3],"openTop":[3],"exit":{"x":267,"y":449,"top":false},"extra":[[138,116,84]],"gravs":[[212,304,-1],[100,73,1]],"turns":[[290,73,-1],[66,106,1]],"star":[180,73],"par":3,"tip":"Monte à droite, traverse le plafond, retombe dans le 5 puis fonce vers la sortie bas-droite !","help":"Relève la rampe orange basse, passe 3 (bas gauche) à 5 et 4 (bas droite) à 1 : la bille fait tout le tour de la tour !"},{"name":"Double gravité","layout":"tower","n":[4,6,2,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["rail",394]],"startDigit":0,"low":0,"openBottom":[1,2],"exit":{"x":93,"y":449,"top":false},"gravs":[[118,106,-1],[272,76,1]],"turns":[[290,384,-1],[72,384,1]],"extra":[[138,116,84]],"star":[180,73],"par":4,"tip":"Passe par le plafond en haut pour le cristal, puis retrouve la gravité dans le 7 à droite !","help":"Passe 1 (haut gauche) à 5 et 2 (haut droite) à 7. L’anneau te ramène au sol : passe 3 de 2 à 4."},{"name":"Tour miroir","layout":"tower","n":[4,0,2,8],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["rail",394]],"startDigit":3,"dir":-1,"low":1,"openBottom":[0],"openTop":[1],"exit":{"x":267,"y":6,"top":true},"gravs":[[180,384,-1]],"warps":[[67,210,93,86,1]],"star":[180,73],"par":3,"tip":"Départ en bas à droite vers la gauche ! Envole-toi dans l’anneau de gauche vers le toit droit.","help":"Passe 4 à 9, 1 (haut gauche) à 5 et 2 (haut droite) à 1 : la bille monte dans le portail gauche puis traverse tout le plafond."},{"name":"Catapulte céleste","layout":"tower","n":[8,0,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["rail",54],["launch",404]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"gravs":[[204,300,-1]],"star":[290,180],"par":4,"tip":"Déclenche la catapulte pour atteindre l’anneau anti-gravité, puis ouvre la colonne droite vers le toit !","help":"Passe 3 à 2 et 2 (haut droite) à 1. Tire la catapulte quand la bille est dessus, puis passe 4 (bas droite) de 3 à 4."},{"name":"Bascule céleste","layout":"tower","n":[6,7,4,1],"m":[116,116,344,322],"h":[62,62,60,60],"p":[["rail",54],["flip",330,1]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"gravs":[[180,304,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":6,"tip":"Un seul geste en bas relève la bascule vers l’anneau de gravité !","help":"Passe 3 (bas gauche) à 5 (geste 1 : bascule haute vers l’anneau !). Une fois au plafond à gauche, passe le 6 à 1."},{"name":"Stratosphère","layout":"tower","n":[6,6,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["gate",54],["pull",404,332]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"gravs":[[204,322,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":9,"tip":"Hisse le treuil du bas vers l’anneau, ouvre le 3 de droite au bon moment et file sous le pont turquoise !","help":"Passe 2 à 7, 3 à 2 et monte la nacelle. Attends le pont turquoise haut avant de passer 4 de 3 à 4. En haut à gauche, passe le 6 à 1."},{"name":"Téléporteur","layout":"tower","n":[4,1,2,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",116],["rail",394]],"warps":[[180,160,267,360,-1]],"turns":[[290,384,-1],[72,384,1]],"star":[252,130],"low":0,"par":3,"tip":"Tombe dans l’anneau violet pour sauter directement au rez-de-chaussée, ou traverse le pont pour le cristal !","help":"Raccourci : attends que le pont turquoise s’éteigne pour plonger dans l’anneau, puis passe 3 (bas gauche) de 2 à 4. Pour le cristal, traverse le pont tant qu’il est actif."},{"name":"Câblage vertical","layout":"tower","n":[4,0,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"links":[[0,1],[0,3]],"caps":[1,0,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":0,"par":3,"tip":"Un seul clic en haut à gauche ouvre toute la colonne de droite (FIXE) !","help":"Touche 1 (haut gauche) : il passe à 5 et ouvre aussi 2 et 4 en 1 ! En bas à gauche, passe 3 de 2 à 4."},{"name":"Croisement","layout":"tower","n":[4,0,1,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"links":[[0,2],[1,3]],"caps":[1,1,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[290,250],"low":0,"par":4,"tip":"Les câbles relient chaque chiffre du haut à celui du bas !","help":"Touche 1 (1→5, 3 passe à 2) puis 2 (2→1, 4 passe à 1). En bas à gauche, passe 3 de 2 à 4."},{"name":"Diagonale","layout":"tower","n":[4,1,0,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["arm",116,1],["rail",394]],"warps":[[180,126,267,360,-1]],"links":[[0,2]],"caps":[null,0,0,0],"turns":[[290,384,-1],[72,384,1]],"star":[252,116],"low":0,"par":4,"tip":"Seul le chiffre 1 est actif : il pilote 3 (bas gauche) à distance ! Rampe basse = portail, rampe haute = cristal.","help":"Record : laisse la rampe basse, clique 1 deux fois (4→6, 3 passe à 2) pour prendre le portail, puis 2 fois quand la bille entre en bas à gauche (3 passe à 4). Pour le cristal, relève la rampe d’abord."},{"name":"Double portail","layout":"tower","n":[4,0,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",332]],"startDigit":2,"low":0,"openBottom":[1,3],"exit":{"x":267,"y":449,"top":false},"warps":[[180,322,93,106,1],[288,176,267,360,1]],"star":[180,106],"par":4,"tip":"Deux portails en chaîne : monte en haut à gauche par le premier, puis redescends à droite par le second !","help":"Passe 3 (bas gauche) à 5 pour prendre le premier portail vers le haut. Ouvre 1 (haut gauche) en 5 et 2 (haut droite) en 1 vers le second portail. En bas droite, passe 4 de 3 à 4."},{"name":"Chaîne 2×2","layout":"tower","n":[1,8,9,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",178],["rail",394]],"startDigit":1,"dir":-1,"low":1,"openBottom":[0,3],"exit":{"x":267,"y":449,"top":false},"links":[[1,0],[0,2],[2,3]],"caps":[2,1,1,0],"turns":[[64,384,1]],"star":[180,384],"par":4,"tip":"Cascade 2→1→3→4 : chaque chiffre débloque le suivant, jusqu’au 4 qui est FIXE !","help":"Touche 2 (haut droite : 8→9, 1 passe à 2). Une fois la bille dans 1, clique 1 deux fois (2→4, 3 passe de 9 à 1 et s’ouvre !). En bas, clique 3 une fois (1→2, 4 passe à 1) !"},{"name":"Portail céleste","layout":"tower","n":[8,0,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["gate",332]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"gravs":[[212,322,-1],[267,290,-1]],"warps":[[180,380,267,290,1]],"star":[204,322],"par":3,"tip":"Pont turquoise actif = cristal au passage. Pont éteint = portail direct vers la cheminée droite !","help":"Ouvre haut droite (0→1), passe bas gauche (4→5 : pont éteint pour le portail, ou pont actif pour le cristal), puis passe bas droite (3→4)."},{"name":"Soustraction","layout":"tower","n":[4,1,1,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"links":[[0,3,-1],[2,3]],"caps":[1,0,3,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":0,"par":4,"tip":"Haut gauche retire 1 à bas droite (FIXE), bas gauche lui ajoute 1 : compense la soustraction sans fermer l’entrée !","help":"Touche haut gauche (4→5, bas droite perd 1) et bas gauche une fois (1→2, bas droite revient à 1 — l’ordre est libre). Une fois la bille entrée en bas gauche, clique bas gauche deux fois (2→4)."},{"name":"Ressort câblé","layout":"tower","n":[1,0,2,0],"m":[116,106,332,332],"h":[62,62,62,62],"p":[["spring",178],["gate",394]],"links":[[0,1]],"caps":[1,0,2,1],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":1,"par":4,"tip":"Le ressort lance la bille à droite ; attends le pont turquoise du bas sur le toit du 0 !","help":"Passe 1 à 2 (ça ouvre aussi 2 en 1 !). Attends le pont turquoise bas avant de passer 4 à 1, puis passe 3 de 2 à 4."},{"name":"Tableau électrique","layout":"tower","n":[1,0,2,0],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["pull",188,110],["rail",394]],"walls":[[138,226,84,10],[212,118,10,108]],"links":[[0,1],[0,3]],"caps":[1,0,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,146],"low":1,"par":4,"tip":"La marche centrale bloque le passage bas : hisse le treuil pour franchir le mur vers la colonne droite !","help":"Passe haut gauche (1→2 : haut droite et bas droite passent à 1), hisse la nacelle orange dès que la bille embarque, puis passe bas gauche (2→4)."},{"name":"Quadruple saut","layout":"tower","n":[4,6,1,0],"m":[116,116,344,316],"h":[62,62,60,60],"p":[["spring",178],["spring",404]],"extra":[[138,54,84]],"startDigit":2,"low":1,"openBottom":[1,3],"openTop":[3],"exit":{"x":267,"y":449,"top":false},"gravs":[[212,295,-1],[93,73,1]],"turns":[[290,73,-1],[68,106,1]],"star":[226,104],"par":4,"tip":"Deux ressorts et deux anneaux de gravité : boucle le grand tour de la tour en bondissant !","help":"Passe 1 (haut gauche) à 5, 2 (haut droite) à 7, 3 (bas gauche) à 2 et 4 (bas droite) à 1 : la bille enchaîne les deux ressorts et les deux anneaux jusqu’à la sortie !"},{"name":"Orbite","n":[4,2,3],"m":[152,134,134],"h":[72,72,72],"p":[["rail",152],["gate",62]],"gravs":[[114,142,-1],[246,82,1]],"turns":[[322,124,-1],[164,124,1]],"extra":[1,134],"links":[[0,1]],"caps":[1,4,0],"exit":{"x":180,"y":299,"top":false},"star":[298,124],"low":0,"par":5,"tip":"Gravité inversée, pont turquoise au plafond, rebond et câble : guette le bon cycle au centre !","help":"Passe 4 à 5 (centre 2→3). Au plafond du 3 central, attends le pont turquoise puis fais 2 coups (3→5). Après le rebond à droite et le retour au centre, fais 2 coups (5→7)."},{"name":"Catapulte câblée","layout":"tower","n":[1,0,8,0],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["launch",188],["rail",394]],"walls":[[138,226,84,10],[212,118,10,108]],"openBottom":[1,3],"exit":{"x":267,"y":449,"top":false},"links":[[0,1],[3,1,-1]],"caps":[1,0,0,1],"star":[188,104],"low":1,"par":3,"tip":"Franchis le mur central à la catapulte, mais n’ouvre bas droite qu’après avoir passé haut droite : son câble −1 referme le haut !","help":"Passe haut gauche (1→2 : haut droite passe à 1), puis déclenche la catapulte vers le milieu de la plaque. Une fois la bille posée sur le toit de bas droite, clique bas droite (0→1)."},{"name":"Gratte-ciel","layout":"tower","n":[8,0,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["gate",226,null,222,90],["launch",404]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"gravs":[[204,300,-1]],"star":[290,226],"par":4,"tip":"La porte turquoise coupe la cheminée droite : la bille monte jusqu’au toit dès qu’elle s’éteint !","help":"Passe haut droite (0→1) et bas gauche (1→2), puis tire la catapulte. Passe bas droite (3→4) : même si la porte turquoise est encore active, la bille attend dessous puis file au toit dès l’extinction !"},{"name":"Bascule électrique","layout":"tower","n":[4,0,2,2],"m":[132,106,332,332],"h":[60,60,62,62],"p":[["flip",118,1],["gate",394]],"links":[[1,3,-1]],"caps":[1,1,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,108],"low":0,"par":4,"tip":"La bascule monte au premier geste ; ouvrir 2 abaisse aussi le chiffre 4 (FIXE) de 2 à 1 !","help":"Passe 1 à 5 (geste 1 : bascule relevée). Quand la bille arrive au bout et que le pont bas va revenir, passe 2 à 1 (4 passe à 1 !), puis 3 de 2 à 4."},{"name":"Paradoxe","n":[1,1,7],"m":[152,132,132],"h":[72,84,72],"p":[["launch",224],["gate",132]],"links":[[0,1],[0,2]],"caps":[null,0,0],"star":[246,122],"low":1,"par":5,"tip":"Catapulte + pont turquoise + un seul chiffre actif pour piloter les trois !","help":"Touche gauche 1 fois (1→2, centre→2, droite→8), catapulte dans le centre. Attends le pont turquoise puis touche gauche 3 fois (centre→5, droite→1)."},{"name":"Double ascenseur 2×2","layout":"tower","n":[1,0,5,1],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["lift",188,110],["pull",394,332]],"walls":[[138,226,84,10]],"turns":[[290,384,-1],[72,322,1]],"star":[180,344],"low":1,"par":5,"tip":"Ascenseur violet en haut, puis treuil orange en bas pour entrer à mi-hauteur du 5 !","help":"Passe 1 à 2 et 2 à 1. En bas, embarque sur la nacelle orange et hisse-la vers le 5 (bas gauche), puis passe le 5 à 7."},{"name":"Vortex 2×2","layout":"tower","n":[3,0,3,0],"m":[134,116,332,332],"h":[60,62,62,62],"p":[["arm",134,1],["rail",394]],"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"warps":[[288,176,93,360,1]],"gravs":[[210,384,-1]],"links":[[3,0],[1,2,-1]],"caps":[1,1,0,1],"star":[180,384],"low":0,"par":4,"tip":"Boucle en 8 : emprunte un coup en bas à droite, traverse le portail diagonal puis remonte en fusée vers le toit !","help":"Relève la rampe orange, touche bas droite (0→1, haut gauche passe à 4), puis haut gauche (4→5) et haut droite (0→1 : dégage l’accès au portail et recule bas gauche FIXE de 3→2 !)."},{"name":"L’horloger","layout":"tower","n":[4,0,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",226,null,222,90],["gate",394]],"extra":[[138,116,84]],"turns":[[290,384,-1],[72,384,1]],"star":[290,226],"low":0,"par":5,"tip":"Même horloge pour la cheminée et le pont bas : descends quand le turquoise s’éteint, traverse quand il se rallume !","help":"Passe 1 à 5 et 2 à 1 : la bille attend sur la porte de la cheminée, puis tombe dès qu’elle disparaît. Sur le 0 en bas à droite, attends le retour du pont bas avant de passer 4 à 1. Termine avec 3 (2→4)."},{"name":"Prison 8888","layout":"tower","n":[1,0,3,0],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["launch",188],["gate",394]],"walls":[[138,226,84,10]],"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"warps":[[288,176,93,360,1]],"gravs":[[210,384,-1]],"links":[[0,1],[3,2,-1]],"caps":[1,0,0,1],"star":[180,120],"low":1,"par":3,"tip":"L’ultime évasion : catapulte, portail diagonal, pont turquoise, câbles et fusée anti-gravité !","help":"Passe haut gauche (1→2, haut droite FIXE passe à 1) et tire la catapulte vers le milieu de la plaque pour prendre le cristal vers le portail. En bas à gauche, attends le pont turquoise puis touche bas droite (0→1, bas gauche FIXE passe 3→2) !"}];
+const LEVELS = [{"name":"Premier saut","n":[4,1,0],"m":[124,124,145],"h":[78,70,72],"p":[["rail",124],["rail",194]],"star":[182,184],"low":0,"par":3,"tip":"Touche un chiffre pour ajouter 1. La bille roule à droite vers la sortie verte.","help":"Passe le 4 à 5. Quand la bille est dans le 1, change-le en 2. Termine avec 1 à droite."},{"name":"L’aiguillage","n":[4,2,0],"m":[152,120,128],"h":[76,64,78],"p":[["arm",152,1],["rail",120]],"star":[119,124],"low":0,"par":6,"tip":"Fais glisser le bout orange vers le haut ou touche le pont pour le relever.","help":"Relève le pont orange. Passe à 5 à gauche puis au centre, et à 1 à droite."},{"name":"Tremplin","n":[1,2,0],"m":[145,128,116],"h":[70,87,68],"p":[["spring",215],["rail",128]],"star":[106,142],"low":1,"par":5,"tip":"Le ressort jaune te propulse. Prépare le chiffre d’arrivée avant de sauter.","help":"Passe à 2 à gauche. Le ressort envoie la bille en haut du 2 central. Passe ensuite à 5 au centre et à 1 à droite."},{"name":"Deux étages","n":[4,1,0],"m":[164,132,142],"h":[78,64,81],"p":[["arm",164,1],["rail",132]],"star":[182,123],"low":0,"extra":[1,196],"par":3,"tip":"Deux chemins. Passe par le haut pour le cristal ou par le bas pour économiser tes gestes.","help":"Par le bas, laisse tomber la bille dans le 1 avant de passer à 2. Pour le cristal, relève la rampe et prépare le 2 avant de partir."},{"name":"Escalier néon","n":[4,3,9],"m":[112,144,174],"h":[64,68,66],"p":[["rail",112],["rail",144]],"star":[180,134],"low":0,"par":5,"tip":"La bille descend d’étage en étage : ouvre chaque chiffre juste après son arrivée.","help":"Passe le 4 gauche à 5. Au centre, passe le 3 à 5. À droite, passe le 9 à 1."},{"name":"Double aiguillage","n":[4,3,5],"m":[162,130,108],"h":[74,64,64],"p":[["arm",162,1],["arm",130,1]],"star":[252,98],"low":0,"par":7,"tip":"Deux ponts orange à relever pour grimper jusqu’au toit de droite.","help":"Relève les deux ponts orange, passe à 5 à gauche puis au centre (3 → 5), et vise 7 à droite."},{"name":"Bond en chaîne","n":[1,1,0],"m":[152,136,120],"h":[72,82,68],"p":[["spring",224],["spring",218]],"star":[248,128],"low":1,"par":3,"tip":"Deux ressorts successifs : laisse la bille retomber au fond du 1 central.","help":"Passe à 2 à gauche. Quand la bille touche le bas du 1 central, passe-le à 2. Termine avec 1 à droite."},{"name":"Saut périlleux","n":[0,3,6],"m":[158,132,132],"h":[74,86,68],"p":[["spring",232],["rail",132]],"star":[182,122],"low":1,"par":5,"tip":"Un 0 fermé en bas doit passer à 2 pour laisser filer la bille vers le ressort.","help":"Passe le 0 gauche à 2. Après le saut dans le 3 central, passe-le à 5 puis ouvre le 6 de droite en 7."},{"name":"Pente douce","n":[4,3,6],"m":[152,120,152],"h":[64,62,64],"p":[["arm",152,1],["arm",120,-1]],"star":[252,142],"low":0,"par":6,"tip":"Relève le premier pont orange pour monter au centre, puis abaisse le second pour descendre à droite.","help":"Relève le pont gauche, abaisse le pont droit, passe 4→5, 3→5 au centre et 6→7 à droite."},{"name":"Grand toit","n":[1,3,5],"m":[152,132,108],"h":[72,82,64],"p":[["spring",224],["arm",132,1]],"walls":[[266,128,10,56]],"caps":[1,2,2],"star":[252,98],"low":1,"par":6,"tip":"Relève impérativement la rampe orange avant le saut : un muret bloque le passage bas et tes coups sont comptés !","help":"Relève le pont orange de droite. Passe à 2 à gauche, puis le 3 central à 5 après le saut. Termine par 7 à droite."},{"name":"À temps","n":[4,3,0],"m":[107,107,132],"h":[66,67,84],"p":[["gate",107],["rail",107]],"star":[111,97],"low":0,"par":4,"tip":"Le pont turquoise clignote avant de disparaître. Surveille la jauge sous le pont.","help":"Dès que le pont turquoise se déploie, passe à 5 à gauche. Une fois au centre, passe le 3 à 5. Puis ouvre le 0 à droite."},{"name":"Monte-charge","n":[1,2,8],"m":[152,142,148],"h":[80,90,78],"p":[["lift",232,142],["rail",142]],"star":[184,132],"low":1,"par":7,"tip":"La nacelle violette monte toute seule. Attends qu’elle dépose la bille.","help":"Libère la bille avec le 2. Laisse la plateforme violette la monter dans le 2 central avant de passer à 5. Termine par 1 à droite."},{"name":"Le treuil","n":[1,2,1],"m":[146,128,136],"h":[70,88,84],"p":[["pull",216,128],["rail",128]],"star":[135,157],"low":1,"par":5,"tip":"Fais glisser la nacelle orange vers le haut une fois la bille à bord.","help":"Passe à 2 à gauche. Lorsque la bille est sur la nacelle, glisse-la vers le haut. Passe ensuite à 5 au centre."},{"name":"Haute voltige","n":[1,2,5],"m":[152,146,114],"h":[78,84,64],"p":[["spring",230],["arm",146,1]],"walls":[[266,132,10,62]],"caps":[1,3,2],"star":[309,105],"low":1,"par":7,"tip":"Relève la rampe orange avant d’ouvrir le centre : un muret barre le bas et tes coups sont comptés !","help":"Relève le pont orange. Passe à 2 à gauche, puis le 2 central à 5 après le saut. À droite, passe le 5 à 7."},{"name":"La bascule","n":[4,2,1],"m":[166,134,148],"h":[76,68,78],"p":[["flip",150,1],["rail",134]],"star":[119,128],"low":0,"par":4,"tip":"Chaque +1 inverse la pente de la bascule bleue.","help":"Passe à 5 à gauche pour relever le bout droit du pont. Attends que la bille entre dans le 2 avant de le faire passer à 5."},{"name":"Métronome","n":[4,3,0],"m":[122,122,134],"h":[68,68,72],"p":[["gate",122],["gate",122]],"star":[246,112],"low":0,"par":4,"tip":"Deux ponts turquoise synchronisés : traverse vite ou attends le cycle suivant.","help":"Ouvre le 4 gauche (→ 5) dès le début. Une fois au centre, attends le retour des ponts puis passe le 3 à 5 et le 0 à 1."},{"name":"Hissage minuté","n":[1,2,6],"m":[148,130,130],"h":[72,86,68],"p":[["pull",220,130],["gate",130]],"star":[246,120],"low":1,"par":6,"tip":"Monte la nacelle orange puis franchis le pont turquoise quand il est plein.","help":"Passe à 2 à gauche, monte la nacelle dès que la bille embarque, puis attends le pont turquoise avant de passer le 2 central à 5 et le 6 à 7."},{"name":"Grue portuaire","n":[1,2,5],"m":[152,144,112],"h":[76,84,64],"p":[["lift",228,144],["arm",144,1]],"walls":[[266,134,10,62]],"caps":[1,3,2],"star":[254,110],"low":1,"par":7,"tip":"Relève la rampe orange avant d’ouvrir le centre : le muret bloque la chute basse.","help":"Relève la rampe orange. Passe à 2 à gauche, laisse l’ascenseur déposer la bille dans le 2, passe-le à 5, puis vise 7 à droite."},{"name":"Balancier","n":[3,3,0],"m":[164,132,108],"h":[74,64,64],"p":[["flip",148,1],["flip",116,1]],"caps":[2,2,1],"star":[250,96],"low":0,"par":5,"tip":"Piège de parité : prépare le chiffre de droite en premier pour garder les bascules relevées !","help":"Ouvre d’abord le 0 de droite (→ 1, geste 1), puis passe le 3 gauche à 5 (gestes 2 et 3 : bascules relevées !). Au centre, passe le 3 à 5 (gestes 4 et 5 : toujours relevées !)."},{"name":"Double treuil","n":[1,1,0],"m":[162,144,116],"h":[76,82,68],"p":[["pull",238,144],["pull",226,116]],"star":[250,144],"low":1,"par":5,"tip":"Deux nacelles manuelles à hisser l’une après l’autre.","help":"Passe à 2 à gauche, monte la première nacelle. Laisse la bille descendre au fond du 1 central, passe-le à 2, puis hisse la seconde nacelle vers le 1 de droite."},{"name":"Le passage","n":[4,2,1],"m":[128,128,122],"h":[70,76,80],"p":[["gate",128],["rail",128]],"star":[186,119],"low":0,"warp":[133,159,244,99],"par":1,"tip":"Laisse-toi tomber dans l’anneau violet pour prendre le raccourci.","help":"Pont déployé, passe à 5 à gauche, puis à 5 au centre. Pont absent, tombe dans l’anneau pour éviter le détour."},{"name":"Le détour","n":[4,1,2],"m":[154,122,122],"h":[82,64,64],"p":[["arm",154,1],["pull",186,122]],"walls":[[266,132,10,62]],"star":[182,177],"low":0,"warp":[127,169,244,162],"par":7,"tip":"Choisis ta route à gauche, puis remonte la nacelle à droite pour franchir la marche.","help":"Laisse le pont en bas pour prendre l’anneau (ou relève-le puis passe le 1 central à 2 pour le cristal). Monte la nacelle et passe le 2 de droite à 7."},{"name":"Catapulte","n":[1,2,0],"m":[156,135,133],"h":[73,94,83],"p":[["launch",229],["rail",135]],"star":[124,130],"low":1,"par":6,"tip":"Tire la plaque orange vers le bas et relâche quand la bille est dessus.","help":"Passe à 2. Quand la bille est sur la plaque, tire-la vers le bas puis relâche. Au centre, passe à 5 et ouvre le 0 à droite."},{"name":"Deux ascenseurs","n":[1,2,2],"m":[166,154,108],"h":[86,98,89],"p":[["lift",252,154],["lift",197,108]],"star":[265,120],"low":1,"par":6,"tip":"Prends le deuxième ascenseur pendant sa descente.","help":"Passe le 1 gauche à 2 pour monter dans le 2 central. Attends que le second ascenseur redescende, puis passe à 5. Entre dans le 2 de droite et passe-le à 4 (viser 7 coûte 3 gestes de plus)."},{"name":"Ricochet","n":[1,2,1],"m":[151,140,108],"h":[81,92,64],"p":[["launch",232],["arm",140,-1]],"star":[258,158],"low":1,"par":5,"tip":"Vise le cristal avec la rampe de droite avant de déclencher la catapulte.","help":"Lance la bille dans le 2 central. Pour le cristal, abaisse le pont de droite avant de passer à 5 au milieu."},{"name":"La grande fuite","n":[4,2,8],"m":[160,128,110],"h":[78,64,76],"p":[["arm",160,1],["gate",128]],"star":[181,119],"low":0,"warp":[128,176,240,98],"par":4,"tip":"Les anneaux sont reliés. Pour le cristal, traverse le chiffre central.","help":"Le bas mène à l’anneau. Pour le cristal, relève la rampe et traverse le 2. Passe le centre à 5 dès le retour du pont. Termine avec 1 à droite."},{"name":"Tir synchro","n":[1,2,6],"m":[152,132,132],"h":[76,88,68],"p":[["launch",228],["gate",132]],"star":[122,124],"low":1,"par":6,"tip":"Catapulte la bille au centre, puis passe le pont turquoise au bon rythme.","help":"Passe à 2 à gauche, catapulte la bille dans le 2 central. Attends le pont turquoise, passe à 5 au centre puis à 7 à droite."},{"name":"Artillerie","n":[1,1,0],"m":[158,146,120],"h":[74,84,70],"p":[["launch",232],["launch",230]],"star":[258,156],"low":1,"par":5,"tip":"Enchaîne deux tirs de catapulte pour bondir jusqu’au chiffre de droite.","help":"Passe à 2 à gauche et déclenche la première catapulte. Laisse tomber la bille au bas du 1 central, passe à 2, ouvre le 0 à droite puis catapulte-la."},{"name":"Saut quantique","n":[3,3,0],"m":[148,134,118],"h":[72,70,74],"p":[["flip",148,1],["arm",134,1]],"caps":[2,2,1],"star":[180,124],"low":0,"warp":[128,184,244,108],"par":3,"tip":"Choisis ton ordre de gestes : ouvrir gauche d’abord envoie dans l’anneau, ouvrir droite d’abord relève la bascule !","help":"Record : passe le 3 gauche à 5 (2 gestes : bascule basse vers l’anneau), puis ouvre le 0 de droite. Cristal : ouvre d’abord le 0 de droite, puis le 3 à 5, relève la rampe orange et passe le 3 central à 5."},{"name":"Évasion éclair","n":[1,2,5],"m":[154,136,112],"h":[76,86,66],"p":[["launch",230],["gate",136]],"caps":[1,3,2],"star":[182,124],"low":1,"par":7,"tip":"Boss du chapitre : catapulte dans le centre, guette le pont turquoise et règle tes 7 gestes sans en gaspiller !","help":"Passe à 2 à gauche et catapulte la bille dans le 2 central. Attends le retour du pont turquoise, passe le centre à 5 puis vise 7 à droite."},{"name":"Demi-tour","n":[4,2,3],"m":[128,128,128],"h":[72,72,72],"p":[["rail",128],["rail",128]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"star":[298,118],"low":0,"par":6,"tip":"Le losange doré renvoie la bille vers la gauche ! La sortie est sous le chiffre central.","help":"Passe le 4 gauche à 5. Entre dans le 2 central puis passe-le à 5. Après le rebond dans le 3 de droite, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Aller-retour","n":[4,3,1],"m":[130,130,130],"h":[72,72,72],"p":[["rail",130],["rail",130]],"turns":[[196,120,-1]],"exit":{"x":48,"y":299,"top":false},"star":[176,120],"low":0,"par":3,"tip":"Va toucher le losange au centre pour rebondir vers la sortie de gauche.","help":"Passe le 4 gauche à 5 pour traverser. Dès que la bille revient dans le 5 gauche, passe-le à 7 (2 coups) pour ouvrir la sortie."},{"name":"Rebond haut","n":[1,2,3],"m":[152,130,130],"h":[72,86,72],"p":[["spring",224],["rail",130]],"walls":[[134,140,10,84]],"turns":[[322,120,-1],[164,120,1]],"exit":{"x":180,"y":299,"top":false},"star":[298,120],"low":1,"par":6,"tip":"Saute au centre, file rebondir tout à droite puis reviens ouvrir la sortie centrale.","help":"Passe le 1 gauche à 2 pour sauter dans le 2 central. Passe-le à 5 pour rebondir à droite, puis à 7 dès que la bille revient au centre."},{"name":"À contresens","n":[2,2,8],"m":[132,132,132],"h":[70,70,70],"p":[["rail",202],["rail",202]],"startDigit":2,"dir":-1,"turns":[[32,192,1]],"exit":{"x":180,"y":299,"top":false},"star":[48,192],"low":1,"par":3,"tip":"Départ à droite vers la gauche ! Le 9 ouvre le bas gauche, et le 4 ouvre le fond.","help":"Passe le 8 de droite à 9. Au centre, passe le 2 à 3 pour filer vers le rebond gauche. Au retour vers la droite, passe le 3 central à 4."},{"name":"Écho orange","n":[4,2,3],"m":[158,126,126],"h":[74,66,66],"p":[["arm",158,1],["rail",126]],"walls":[[134,136,10,74]],"turns":[[322,116,-1],[164,116,1]],"exit":{"x":180,"y":299,"top":false},"star":[118,130],"low":0,"par":7,"tip":"Monte par la rampe orange, rebondis à droite et ouvre la sortie au centre.","help":"Relève le pont orange, passe le 4 à 5 et le 2 central à 5. Après le rebond à droite, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Pendule","n":[4,2,3],"m":[126,126,126],"h":[70,70,70],"p":[["rail",126],["gate",126]],"turns":[[322,116,-1],[164,116,1]],"exit":{"x":180,"y":299,"top":false},"star":[298,116],"low":0,"par":6,"tip":"Attends le tout début du pont turquoise pour faire l’aller ET le retour avant qu’il ne s’éteigne !","help":"Passe le 4 à 5. Dans le 2 central, attends que le pont turquoise se rallume puis passe 2→5 pour rebondir à droite et revenir. De retour au centre, passe 5→7."},{"name":"Ping-pong","n":[2,8,0],"m":[130,130,130],"h":[72,72,72],"p":[["rail",202],["rail",202]],"startDigit":1,"dir":-1,"turns":[[32,192,1]],"star":[48,192],"low":1,"par":5,"tip":"Pars du centre vers la gauche pour prendre le cristal, puis repars tout à droite !","help":"Passe le 8 central à 9 pour aller toucher le losange gauche. De retour au centre, passe le 9 à 2 (3 coups) et ouvre le 0 de droite en 1."},{"name":"Treuil retour","n":[1,2,3],"m":[148,128,128],"h":[72,86,68],"p":[["pull",220,128],["rail",128]],"walls":[[134,138,10,82]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"star":[300,118],"low":1,"par":7,"tip":"Hisse la nacelle orange, file rebondir tout à droite puis ouvre le centre en 7.","help":"Passe à 2 à gauche, hisse la nacelle, passe le 2 central à 5. Après le rebond dans le 3, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Bascule miroir","n":[4,2,3],"m":[160,128,128],"h":[74,66,66],"p":[["flip",144,1],["rail",128]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"star":[118,124],"low":0,"par":6,"tip":"Monte par la bascule bleue, rebondis à droite et transforme le centre pour descendre.","help":"Passe le 4 à 5 (bascule haute), puis le 2 central à 5. Après le rebond à droite, laisse la bille rentrer au centre puis passe le 5 à 7."},{"name":"Boomerang","n":[2,8,0],"m":[130,130,130],"h":[70,70,70],"p":[["gate",200],["gate",200]],"startDigit":1,"dir":-1,"turns":[[32,190,1]],"exit":{"x":312,"y":299,"top":false},"star":[48,190],"low":1,"par":5,"tip":"Pars vers la gauche dès le début du pont turquoise, rebondis puis retraverse tout vers la droite !","help":"Attends que le pont turquoise s’allume, passe le 8 central à 9 pour rebondir dans le 2 gauche et revenir au centre. Au cycle suivant, passe le 9 central à 2 (3 coups) et ouvre le 0 de droite en 1."},{"name":"Tête en bas","n":[4,3,0],"m":[152,132,132],"h":[72,72,72],"p":[["rail",152],["rail",60]],"gravs":[[114,142,-1]],"exit":{"x":312,"y":6,"top":true},"star":[180,74],"low":0,"par":4,"tip":"L’anneau cyan-rose inverse la gravité ! La bille roule au plafond vers la sortie haute.","help":"Passe le 4 gauche à 5. Après l’anneau, la bille colle au plafond du 3 central : passe-le à 5 puis ouvre le 0 de droite en 1."},{"name":"Plafond néon","n":[3,2,0],"m":[152,152,152],"h":[76,76,76],"p":[["rail",76],["rail",76]],"g":-1,"exit":{"x":312,"y":6,"top":true},"star":[180,96],"low":0,"par":6,"tip":"Départ la tête en bas ! Les chiffres 5 et 6 ouvrent le haut à droite.","help":"Passe le 3 à 5 (le haut droit s’ouvre), le 2 central à 5, puis le 0 de droite à 1 pour monter dans la sortie."},{"name":"Double inversion","n":[4,3,0],"m":[148,148,148],"h":[72,72,72],"p":[["rail",148],["rail",76]],"gravs":[[114,138,-1],[246,94,1]],"star":[180,92],"low":0,"par":4,"tip":"Monte au plafond grâce au premier anneau, puis retombe vers la sortie basse grâce au second.","help":"Passe le 4 à 5, puis le 3 central à 5 pour traverser le plafond. Le second anneau rétablit la gravité : ouvre le 0 de droite en 1."},{"name":"Rampe inversée","n":[4,3,0],"m":[164,132,132],"h":[72,72,72],"p":[["arm",164,1],["rail",60]],"gravs":[[118,128,-1]],"exit":{"x":312,"y":6,"top":true},"star":[180,76],"low":0,"par":5,"tip":"Relève le pont orange pour atteindre l’anneau de gravité en hauteur.","help":"Relève le pont orange puis passe le 4 à 5. Après l’inversion dans le 3 central, passe-le à 5 puis le 0 à 1."},{"name":"Propulsion","n":[1,3,0],"m":[154,140,140],"h":[74,78,74],"p":[["spring",228],["rail",62]],"gravs":[[124,122,-1]],"exit":{"x":312,"y":6,"top":true},"star":[180,78],"low":1,"par":4,"tip":"Le ressort jaune t’envoie droit dans l’anneau de gravité.","help":"Passe le 1 gauche à 2. Le ressort te lance dans l’anneau : passe le 3 central à 5 puis le 0 de droite à 1."},{"name":"Porte céleste","n":[4,3,0],"m":[148,136,136],"h":[72,72,72],"p":[["rail",148],["gate",64]],"gravs":[[114,138,-1]],"exit":{"x":312,"y":6,"top":true},"star":[246,86],"low":0,"par":4,"tip":"En gravité inversée, tu roules SOUS le pont turquoise : passe quand il est actif.","help":"Passe le 4 à 5. Une fois au plafond du 3 central, attends le pont turquoise puis passe le 3 à 5 et le 0 à 1."},{"name":"Rebond céleste","n":[4,3,3],"m":[136,136,136],"h":[72,72,72],"p":[["rail",136],["rail",64]],"gravs":[[114,126,-1]],"turns":[[196,80,-1]],"extra":[0,64],"exit":{"x":48,"y":6,"top":true},"star":[176,80],"low":0,"par":7,"tip":"Inverse la gravité, rebondis vers la gauche au plafond et ouvre le toit du premier chiffre !","help":"Passe le 4 à 5. La bille flotte au plafond et rebondit au centre vers la gauche : une fois revenue à gauche, passe le 5 à 1 (6 coups) pour la laisser monter dans la sortie."},{"name":"Apesanteur","n":[3,3,0],"m":[148,138,138],"h":[72,72,72],"p":[["flip",148,1],["gate",66]],"gravs":[[116,128,-1]],"caps":[2,2,1],"exit":{"x":312,"y":6,"top":true},"star":[180,82],"low":0,"par":5,"tip":"La bascule s’inverse à chaque +1 : ouvre droite d’abord pour prendre le plafond central et le cristal !","help":"Ouvre d’abord droite (0→1), puis passe gauche (3→5) : la bascule relevée t’envoie dans l’anneau. Au plafond du centre, guette le pont turquoise puis passe 3→5."},{"name":"Bascule inversée","n":[4,3,0],"m":[158,134,134],"h":[72,72,72],"p":[["flip",144,1],["rail",62]],"gravs":[[114,122,-1],[246,82,1]],"star":[180,78],"low":0,"par":4,"tip":"La bascule monte vers l’anneau de gravité, puis le second anneau te ramène vers le bas.","help":"Passe le 4 à 5 pour relever la bascule et prendre l’anneau. Au centre, passe le 3 à 5 puis ouvre le 0 à droite."},{"name":"Zéro-G","n":[4,3,3],"m":[154,136,136],"h":[72,72,72],"p":[["rail",154],["rail",64]],"gravs":[[114,144,-1],[246,84,1]],"turns":[[322,124,-1],[164,124,1]],"extra":[1,136],"exit":{"x":180,"y":299,"top":false},"star":[298,124],"low":0,"par":5,"tip":"Monte au plafond, traverse au-dessus, retombe à droite, rebondis vers le centre et sors en bas !","help":"Passe le 4 à 5, puis le 3 central à 5. Après le second anneau et le rebond à droite, laisse la bille revenir au centre puis passe le 5 à 7."},{"name":"Faux départ","n":[4,2,8],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",126]],"links":[[2,1]],"caps":[1,0,3],"star":[180,116],"low":0,"par":4,"tip":"Le centre est FIXE : la droite le fait tourner. Attention, le préparer trop tôt bloque l’entrée !","help":"Ouvre d’abord le 4 gauche (→ 5) pour entrer dans le 2 central. Seulement une fois la bille au centre, fais 3 coups à droite (8→1 et centre 2→5)."},{"name":"Contre-poids","n":[3,3,9],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",126]],"links":[[0,1],[2,1,-1]],"caps":[null,0,2],"star":[180,116],"low":0,"par":6,"tip":"Gauche ajoute 1 au centre (FIXE), droite retire 1 : dans quel ordre cliquer pour ne pas bloquer le centre ?","help":"Clique d’abord 2 fois à droite (9→1 et centre recule 3→1). Puis 2 fois à gauche (3→5 et centre revient à 3, ouvert !). Une fois au centre, encore 2 fois à gauche (centre 3→5)."},{"name":"Double circuit","n":[4,0,0],"m":[158,126,136],"h":[74,64,72],"p":[["arm",158,1],["rail",126]],"extra":[1,190],"links":[[0,1],[1,2]],"star":[180,116],"low":0,"par":2,"tip":"En bas : 2 gestes suffisent. En haut pour le cristal, prépare le centre AVANT d’ouvrir la gauche !","help":"Record : laisse le pont bas, touche gauche (centre→1), puis centre en bas (1→2 et droite→1). Cristal : relève le pont, touche centre (0→1) AVANT gauche (centre→2), puis centre ×3 et droite ×3 (4→7)."},{"name":"Prise de tête","n":[3,3,8],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",126]],"links":[[2,0],[1,2]],"caps":[1,2,1],"star":[180,116],"low":0,"par":4,"tip":"Gauche (×1) ne peut pas atteindre 5 seul : emprunte d’abord un +1 à droite sans bloquer le centre !","help":"Touche droite (8→9, gauche 3→4) puis gauche (4→5). Une fois la bille entrée dans le 3 central, fais 2 coups au centre (3→5 et droite 9→1)."},{"name":"Sacrifice","n":[4,2,1],"m":[126,126,142],"h":[72,72,72],"p":[["rail",126],["rail",198]],"links":[[2,1,-1],[0,2,-1]],"caps":[1,1,1],"star":[180,186],"low":0,"par":3,"tip":"Le 2 central empêche de tomber vers le pont bas : ose fermer la sortie (1→2) pour le reculer en 1 !","help":"Touche droite (1→2, mais le câble bleu recule le centre 2→1 !). Touche gauche (4→5 et droite revient à 1 !). Une fois la bille au fond du 1 central, passe-le à 2."},{"name":"Surcharge","n":[3,2,9],"m":[158,126,126],"h":[74,66,72],"p":[["arm",158,1],["rail",126]],"links":[[1,0],[2,1]],"caps":[1,1,2],"star":[118,128],"low":0,"par":5,"tip":"Chaque chiffre dépend du voisin : ne clique pas à droite avant que la bille soit au centre !","help":"Relève le pont orange, touche le centre (2→3, gauche 3→4), puis gauche (4→5). Une fois la bille au centre, clique 2 fois à droite (9→1 et centre 3→5)."},{"name":"Anneau logique","n":[3,0,9],"m":[122,122,136],"h":[68,68,72],"p":[["gate",122],["rail",190]],"links":[[2,0],[0,1],[1,2]],"caps":[1,1,1],"star":[180,178],"low":0,"par":3,"tip":"Les trois chiffres forment une boucle : trouve le bon ordre pour chuter au fond du centre.","help":"Touche droite (9→0, gauche 3→4) puis gauche (4→5, centre 0→1) tant que le pont turquoise est actif. Une fois la bille au fond du 1 central, touche le centre (1→2 et droite 0→1)."},{"name":"Boucle fermée","n":[3,1,3],"m":[128,128,128],"h":[72,72,72],"p":[["rail",128],["rail",128]],"turns":[[322,118,-1],[164,118,1]],"exit":{"x":180,"y":299,"top":false},"links":[[0,1],[1,0]],"caps":[null,2,0],"star":[298,118],"low":0,"par":6,"tip":"Gauche et centre tournent ensemble ! Garde la gauche pour ouvrir la sortie au retour.","help":"Clique 2 fois à gauche (3→5, centre 1→3). Une fois la bille au centre, clique 2 fois au centre (3→5). Après le rebond à droite, clique 2 fois à gauche quand la bille revient (centre 5→7)."},{"name":"Gravité câblée","n":[3,4,0],"m":[152,132,132],"h":[72,72,72],"p":[["rail",152],["rail",60]],"gravs":[[114,142,-1]],"exit":{"x":312,"y":6,"top":true},"links":[[2,0],[2,1,-1]],"caps":[1,2,1],"star":[180,74],"low":0,"par":4,"tip":"Droite (×1) aide la gauche (+1) ET débloque le centre (-1) en un seul coup !","help":"Touche d’abord droite (0→1, gauche 3→4, centre 4→3 !), puis gauche (4→5). Au plafond du 3 central, fais 2 coups au centre (3→5)."},{"name":"Court-circuit","n":[0,0,6],"m":[152,132,132],"h":[72,84,72],"p":[["spring",224],["gate",132]],"links":[[0,1],[0,2]],"caps":[null,0,0],"star":[180,122],"low":1,"par":5,"tip":"Un seul bouton commande les 3 chiffres : 2 coups pour sauter, puis 3 coups pile au bon moment !","help":"Fais 2 coups à gauche (0→2, centre→2, droite→8). Après le saut dans le 2 central, attends le pont turquoise puis fais 3 coups à gauche (centre→5, droite→1) !"},{"name":"La Tour","layout":"tower","n":[4,0,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":0,"par":5,"tip":"Bienvenue dans la Tour 2×2 ! Traverse en haut, tombe à droite, puis reviens à gauche en bas.","help":"Passe 1 (haut gauche) à 5 et 2 (haut droite) à 1 pour descendre. Ouvre 4 (bas droite) en 1 pour chuter sur le rebond, puis passe 3 (bas gauche) de 2 à 4."},{"name":"Rampe de tour","layout":"tower","n":[4,0,2,1],"m":[134,102,332,332],"h":[60,58,62,62],"p":[["arm",134,1],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,104],"low":0,"par":5,"tip":"Relève le pont orange du haut pour rejoindre la chute de droite.","help":"Relève le pont orange du haut, passe 1 à 5, puis 2 (haut droite) à 1. En bas, laisse la bille entrer dans 3 (bas gauche) et passe-le de 2 à 4."},{"name":"Ressort d’étage","layout":"tower","n":[1,0,2,1],"m":[116,106,332,332],"h":[62,62,62,62],"p":[["spring",178],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,118],"low":1,"par":4,"tip":"Le ressort du premier étage propulse la bille dans la cheminée de droite.","help":"Passe 1 (haut gauche) à 2 et 2 (haut droite) à 1. En bas, dès que la bille entre dans 3 (bas gauche), passe-le de 2 à 4."},{"name":"Double porte","layout":"tower","n":[4,1,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",116],["gate",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,106],"low":0,"par":4,"tip":"Un pont turquoise en haut, un autre en bas : synchronise ta descente !","help":"Passe 1 à 5 dès le début pour prendre le cristal sur le pont haut. Sur le toit du 0 en bas à droite, attends le pont turquoise bas avant de passer 4 à 1. Termine avec 3 (2→4)."},{"name":"Serpentin inversé","layout":"tower","n":[2,8,1,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",178],["rail",394]],"startDigit":1,"dir":-1,"low":1,"openBottom":[0,3],"exit":{"x":267,"y":449,"top":false},"turns":[[70,384,1]],"star":[180,384],"par":5,"tip":"Sens inverse ! Départ en haut à droite, descente à gauche et sortie en bas à droite.","help":"Passe 2 (haut droite) à 9 pour filer à gauche dans 1 (haut gauche), puis passe 1 de 2 à 4 pour chuter. En bas, passe 3 à 2 puis 4 (bas droite) de 3 à 4."},{"name":"Treuil de tour","layout":"tower","n":[1,0,2,1],"m":[128,112,332,332],"h":[60,62,62,62],"p":[["pull",188,112],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,146],"low":1,"par":5,"tip":"Hisse la nacelle en haut pour atteindre la chute vers l’étage inférieur.","help":"Passe 1 à 2, hisse la nacelle orange quand la bille est dessus, ouvre 2 (haut droite) en 1, puis passe 3 (bas gauche) de 2 à 4."},{"name":"Deux rampes","layout":"tower","n":[4,0,2,1],"m":[134,102,316,316],"h":[60,58,60,60],"p":[["arm",134,1],["arm",344,-1]],"turns":[[290,366,-1],[72,366,1]],"star":[180,106],"low":0,"par":5,"tip":"En bas, abaisse la rampe orange. En haut, relève la première rampe si tu vises le cristal !","help":"Record : abaisse la rampe basse, passe 1→5 et 2→1 (la bille file par le bas de la tour), puis 3 de 2→4. Pour le cristal, relève aussi la rampe haute avant de partir."},{"name":"Bascule de tour","layout":"tower","n":[4,0,2,1],"m":[132,106,332,332],"h":[60,60,62,62],"p":[["flip",118,1],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,108],"low":0,"par":4,"tip":"Surveille la bascule bleue du haut : 1 geste la relève, 2 gestes la rabaissent !","help":"Passe 1 à 5 (geste 1 : bascule relevée !). Quand la bille arrive au bout de la bascule, passe 2 à 1 pour chuter. En bas, passe 3 de 2 à 4."},{"name":"Catapulte d’étage","layout":"tower","n":[1,0,2,1],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["launch",188],["rail",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,120],"low":1,"par":5,"tip":"Catapulte la bille vers le chiffre haut droite, puis descends en serpentin.","help":"Ouvre 2 (haut droite) en 1 et passe 1 à 2. Déclenche la catapulte quand la bille est dessus. En bas, passe 3 de 2 à 4."},{"name":"Grande tour","layout":"tower","n":[1,0,2,0],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["lift",188,110],["gate",394]],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":1,"par":5,"tip":"Ascenseur violet en haut, toit d’attente en bas droite et pont turquoise au rez-de-chaussée !","help":"Passe 1 à 2 et 2 à 1. Une fois la bille posée sur le 0 en bas à droite, attends le pont turquoise avant de passer 4 à 1. Termine par 3 (2→4)."},{"name":"Ascension","layout":"tower","n":[6,6,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["rail",332]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"links":[[2,3,-1],[0,1,-1]],"caps":[5,1,1,2],"gravs":[[212,322,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":9,"tip":"Monte à l’étage au plafond, mais n’ouvre haut gauche qu’à la fin : son câble −1 referme haut droite !","help":"Passe 3 à 5 (4 recule à 2), 2 à 7, puis 4 de 2 à 4 pour monter au plafond. Une fois la bille entrée dans le 6 en haut à gauche, passe-le à 1."},{"name":"Tour inversée","layout":"tower","n":[3,6,2,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["rail",394]],"startDigit":0,"g":-1,"dir":1,"low":0,"openBottom":[1,2],"exit":{"x":93,"y":449,"top":false},"gravs":[[267,76,1]],"turns":[[290,384,-1],[72,384,1]],"star":[180,73],"par":5,"tip":"Départ au plafond en haut ! L’anneau à droite rétablit la gravité pour descendre vers la sortie.","help":"Passe 1 (haut gauche) à 5 et 2 (haut droite) à 7. L’anneau te fait retomber jusqu’au rez-de-chaussée : passe 3 de 2 à 4."},{"name":"Montée mécanique","layout":"tower","n":[8,0,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["rail",54],["spring",404]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"links":[[2,3,-1],[0,3]],"caps":[2,1,1,0],"gravs":[[212,295,-1]],"star":[290,220],"par":4,"tip":"Bas droite est FIXE et recule quand tu ouvres bas gauche : utilise haut gauche pour le rouvrir !","help":"Passe 3 (bas gauche) à 2 (4 recule à 2) et 2 (haut droite) à 1. Clique 1 (haut gauche) deux fois quand la bille est entrée en bas à droite pour faire passer 4 à 4."},{"name":"Plafond turquoise","layout":"tower","n":[6,7,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",54],["rail",332]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"links":[[0,1,-1]],"caps":[5,0,1,1],"gravs":[[212,322,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":7,"tip":"Attends le pont turquoise haut avant d’ouvrir bas droite, et touche haut gauche en dernier (son câble −1 ferme le 7) !","help":"Passe 3 à 5. Quand le pont turquoise du haut revient, passe 4 de 3 à 4. Une fois en haut à gauche, passe le 6 à 1."},{"name":"Rampe d’envol","layout":"tower","n":[3,7,4,0],"m":[116,116,344,316],"h":[62,62,60,60],"p":[["gate",54],["arm",344,1]],"startDigit":2,"low":0,"openBottom":[1,3],"openTop":[3],"exit":{"x":267,"y":449,"top":false},"links":[[2,3,-1],[0,3]],"caps":[2,0,1,0],"extra":[[138,116,84]],"gravs":[[212,304,-1],[100,73,1]],"turns":[[290,73,-1],[66,106,1]],"star":[180,73],"par":4,"tip":"Bas droite est FIXE : ouvre-le via haut gauche, et lance la bille au bon cycle du pont turquoise haut !","help":"Relève la rampe orange basse et passe 1 (haut gauche) de 3 à 5 (4 passe à 2). Pendant que le pont turquoise du haut est éteint (juste avant son retour), passe 3 à 5 (4 descend à 1) !"},{"name":"Double gravité","layout":"tower","n":[4,6,2,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["rail",394]],"startDigit":0,"low":0,"openBottom":[1,2],"exit":{"x":93,"y":449,"top":false},"gravs":[[118,106,-1],[272,76,1]],"turns":[[290,384,-1],[72,384,1]],"extra":[[138,116,84]],"star":[180,73],"par":4,"tip":"Passe par le plafond en haut pour le cristal, puis retrouve la gravité dans le 7 à droite !","help":"Passe 1 (haut gauche) à 5 et 2 (haut droite) à 7. L’anneau te ramène au sol : passe 3 de 2 à 4."},{"name":"Tour miroir","layout":"tower","n":[3,0,2,8],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",54],["rail",394]],"startDigit":3,"dir":-1,"low":1,"openBottom":[0],"openTop":[1],"exit":{"x":267,"y":6,"top":true},"links":[[3,0],[0,1,-1]],"caps":[1,2,0,1],"gravs":[[180,384,-1]],"warps":[[67,210,93,86,1]],"star":[180,73],"par":4,"tip":"Ferme le bas de haut gauche en 5 pour guider la bille dans le portail, et pars au bon cycle du pont turquoise haut !","help":"Pendant que le pont turquoise du haut est éteint (juste avant son retour), passe 4 à 9 (1 passe à 4), 1 à 5 (2 recule à 9) et clique 2 deux fois (9→1) pour filer jusqu’au toit droit."},{"name":"Catapulte céleste","layout":"tower","n":[8,0,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["rail",54],["launch",404]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"gravs":[[204,300,-1]],"star":[290,180],"par":4,"tip":"Déclenche la catapulte pour atteindre l’anneau anti-gravité, puis ouvre la colonne droite vers le toit !","help":"Passe 3 à 2 et 2 (haut droite) à 1. Tire la catapulte quand la bille est dessus, puis passe 4 (bas droite) de 3 à 4."},{"name":"Bascule céleste","layout":"tower","n":[6,7,4,1],"m":[116,116,344,322],"h":[62,62,60,60],"p":[["gate",54],["flip",330,1]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"links":[[0,1,-1]],"caps":[5,0,1,0],"gravs":[[180,304,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":6,"tip":"Lance au bon cycle du pont turquoise haut, et garde tes coups sur haut gauche pour la fin !","help":"Quand le pont turquoise du haut va revenir, passe 3 (bas gauche) à 5 (la bascule monte). Une fois en haut à gauche, passe le 6 à 1."},{"name":"Stratosphère","layout":"tower","n":[6,6,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["gate",54],["pull",404,332]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[0,3],"exit":{"x":93,"y":6,"top":true},"links":[[1,3,-1],[0,1,-1]],"caps":[5,1,1,2],"gravs":[[204,322,-1]],"turns":[[290,73,-1]],"star":[180,73],"par":10,"tip":"Ouvrir haut droite recule bas droite, et toucher haut gauche trop tôt referme haut droite ! Guette aussi le pont turquoise.","help":"Passe 2 à 7 (4 recule à 2) et 3 à 2, puis monte la nacelle. Attends le pont turquoise haut avant de cliquer 4 deux fois (2→4). Une fois dans le 6 en haut à gauche, passe-le à 1."},{"name":"Téléporteur","layout":"tower","n":[4,1,2,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",116],["rail",394]],"warps":[[180,160,267,360,-1]],"turns":[[290,384,-1],[72,384,1]],"star":[252,130],"low":0,"par":3,"tip":"Tombe dans l’anneau violet pour sauter directement au rez-de-chaussée, ou traverse le pont pour le cristal !","help":"Raccourci : attends que le pont turquoise s’éteigne pour plonger dans l’anneau, puis passe 3 (bas gauche) de 2 à 4. Pour le cristal, traverse le pont tant qu’il est actif."},{"name":"Câblage vertical","layout":"tower","n":[4,0,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"links":[[0,1],[0,3]],"caps":[1,0,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":0,"par":3,"tip":"Un seul clic en haut à gauche ouvre toute la colonne de droite (FIXE) !","help":"Touche 1 (haut gauche) : il passe à 5 et ouvre aussi 2 et 4 en 1 ! En bas à gauche, passe 3 de 2 à 4."},{"name":"Croisement","layout":"tower","n":[4,0,1,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"links":[[0,2],[1,3]],"caps":[1,1,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[290,250],"low":0,"par":4,"tip":"Les câbles relient chaque chiffre du haut à celui du bas !","help":"Touche 1 (1→5, 3 passe à 2) puis 2 (2→1, 4 passe à 1). En bas à gauche, passe 3 de 2 à 4."},{"name":"Diagonale","layout":"tower","n":[4,1,0,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["arm",116,1],["rail",394]],"warps":[[180,126,267,360,-1]],"links":[[0,2]],"caps":[null,0,0,0],"turns":[[290,384,-1],[72,384,1]],"star":[252,116],"low":0,"par":4,"tip":"Seul le chiffre 1 est actif : il pilote 3 (bas gauche) à distance ! Rampe basse = portail, rampe haute = cristal.","help":"Record : laisse la rampe basse, clique 1 deux fois (4→6, 3 passe à 2) pour prendre le portail, puis 2 fois quand la bille entre en bas à gauche (3 passe à 4). Pour le cristal, relève la rampe d’abord."},{"name":"Double portail","layout":"tower","n":[3,9,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",116],["rail",332]],"startDigit":2,"low":0,"openBottom":[1,3],"exit":{"x":267,"y":449,"top":false},"links":[[2,0],[0,1,-1],[3,1,-1]],"caps":[1,3,1,1],"warps":[[180,322,93,106,1],[288,176,267,360,1]],"star":[180,106],"par":6,"tip":"Deux portails en chaîne + double câble −1 : 1 et 4 reculent tous les deux haut droite !","help":"Passe 3 à 5 (1 passe à 4) pour prendre le premier portail. En haut à gauche, guette le pont turquoise puis passe 1 à 5 (2 recule à 8) et clique 2 trois fois (8→1). Une fois dans le second portail, ouvre 4 (3→4) !"},{"name":"Chaîne 2×2","layout":"tower","n":[1,8,9,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",178],["rail",394]],"startDigit":1,"dir":-1,"low":1,"openBottom":[0,3],"exit":{"x":267,"y":449,"top":false},"links":[[1,0],[0,2],[2,3]],"caps":[2,1,1,0],"turns":[[64,384,1]],"star":[180,384],"par":4,"tip":"Cascade 2→1→3→4 : chaque chiffre débloque le suivant, jusqu’au 4 qui est FIXE !","help":"Touche 2 (haut droite : 8→9, 1 passe à 2). Une fois la bille dans 1, clique 1 deux fois (2→4, 3 passe de 9 à 1 et s’ouvre !). En bas, clique 3 une fois (1→2, 4 passe à 1) !"},{"name":"Portail céleste","layout":"tower","n":[8,0,4,3],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",54],["gate",332]],"startDigit":2,"low":0,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"links":[[2,3,-1],[0,3]],"caps":[2,1,1,0],"gravs":[[212,322,-1],[267,290,-1]],"warps":[[180,380,267,290,1]],"star":[204,322],"par":4,"tip":"Bas droite est FIXE et recule quand tu ouvres bas gauche : utilise haut gauche (×2) pour ouvrir la cheminée !","help":"Ouvre haut droite (0→1), passe bas gauche (4→5, pont éteint pour le portail ou actif pour le cristal : 4 recule à 2), puis clique haut gauche 2 fois (4 passe à 4)."},{"name":"Soustraction","layout":"tower","n":[4,1,1,1],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["rail",116],["rail",394]],"links":[[0,3,-1],[2,3]],"caps":[1,0,3,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":0,"par":4,"tip":"Haut gauche retire 1 à bas droite (FIXE), bas gauche lui ajoute 1 : compense la soustraction sans fermer l’entrée !","help":"Touche haut gauche (4→5, bas droite perd 1) et bas gauche une fois (1→2, bas droite revient à 1 — l’ordre est libre). Une fois la bille entrée en bas gauche, clique bas gauche deux fois (2→4)."},{"name":"Ressort câblé","layout":"tower","n":[1,0,2,0],"m":[116,106,332,332],"h":[62,62,62,62],"p":[["spring",178],["gate",394]],"links":[[0,1]],"caps":[1,0,2,1],"turns":[[290,384,-1],[72,384,1]],"star":[180,384],"low":1,"par":4,"tip":"Le ressort lance la bille à droite ; attends le pont turquoise du bas sur le toit du 0 !","help":"Passe 1 à 2 (ça ouvre aussi 2 en 1 !). Attends le pont turquoise bas avant de passer 4 à 1, puis passe 3 de 2 à 4."},{"name":"Tableau électrique","layout":"tower","n":[1,0,2,0],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["pull",188,110],["rail",394]],"walls":[[138,226,84,10],[212,118,10,108]],"links":[[0,1],[0,3]],"caps":[1,0,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,146],"low":1,"par":4,"tip":"La marche centrale bloque le passage bas : hisse le treuil pour franchir le mur vers la colonne droite !","help":"Passe haut gauche (1→2 : haut droite et bas droite passent à 1), hisse la nacelle orange dès que la bille embarque, puis passe bas gauche (2→4)."},{"name":"Quadruple saut","layout":"tower","n":[3,5,1,1],"m":[116,116,344,316],"h":[62,62,60,60],"p":[["spring",178],["spring",404]],"extra":[[138,54,84]],"startDigit":2,"low":1,"openBottom":[1,3],"openTop":[3],"exit":{"x":267,"y":449,"top":false},"links":[[2,3,-1],[0,1],[3,0,-1],[3,1,-1]],"caps":[3,0,1,1],"gravs":[[212,295,-1],[93,73,1]],"turns":[[290,73,-1],[68,106,1]],"star":[226,104],"par":5,"tip":"Haut droite est FIXE et piloté par haut gauche, mais ouvrir bas droite recule haut gauche de 1 !","help":"Passe 3 à 2 (4 recule à 0), clique 1 deux fois (3→5, 2 passe à 7) pour monter en haut à gauche. Une fois la bille en vol, ouvre 4 (0→1, 1 recule à 4) puis clique 1 une 3e fois (4→5) !"},{"name":"Orbite","n":[4,2,3],"m":[152,134,134],"h":[72,72,72],"p":[["rail",152],["gate",62]],"gravs":[[114,142,-1],[246,82,1]],"turns":[[322,124,-1],[164,124,1]],"extra":[1,134],"links":[[0,1]],"caps":[1,4,0],"exit":{"x":180,"y":299,"top":false},"star":[298,124],"low":0,"par":5,"tip":"Gravité inversée, pont turquoise au plafond, rebond et câble : guette le bon cycle au centre !","help":"Passe 4 à 5 (centre 2→3). Au plafond du 3 central, attends le pont turquoise puis fais 2 coups (3→5). Après le rebond à droite et le retour au centre, fais 2 coups (5→7)."},{"name":"Catapulte câblée","layout":"tower","n":[1,0,8,0],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["launch",188],["rail",394]],"walls":[[138,226,84,10],[212,118,10,108]],"openBottom":[1,3],"exit":{"x":267,"y":449,"top":false},"links":[[0,1],[3,1,-1]],"caps":[1,0,0,1],"star":[188,104],"low":1,"par":3,"tip":"Franchis le mur central à la catapulte, mais n’ouvre bas droite qu’après avoir passé haut droite : son câble −1 referme le haut !","help":"Passe haut gauche (1→2 : haut droite passe à 1), puis déclenche la catapulte vers le milieu de la plaque. Une fois la bille posée sur le toit de bas droite, clique bas droite (0→1)."},{"name":"Gratte-ciel","layout":"tower","n":[8,0,1,3],"m":[116,116,344,332],"h":[62,62,60,62],"p":[["gate",226,null,222,90],["launch",404]],"startDigit":2,"low":1,"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"gravs":[[204,300,-1]],"star":[290,226],"par":4,"tip":"La porte turquoise coupe la cheminée droite : la bille monte jusqu’au toit dès qu’elle s’éteint !","help":"Passe haut droite (0→1) et bas gauche (1→2), puis tire la catapulte. Passe bas droite (3→4) : même si la porte turquoise est encore active, la bille attend dessous puis file au toit dès l’extinction !"},{"name":"Bascule électrique","layout":"tower","n":[4,0,2,2],"m":[132,106,332,332],"h":[60,60,62,62],"p":[["flip",118,1],["gate",394]],"links":[[1,3,-1]],"caps":[1,1,2,0],"turns":[[290,384,-1],[72,384,1]],"star":[180,108],"low":0,"par":4,"tip":"La bascule monte au premier geste ; ouvrir 2 abaisse aussi le chiffre 4 (FIXE) de 2 à 1 !","help":"Passe 1 à 5 (geste 1 : bascule relevée). Quand la bille arrive au bout et que le pont bas va revenir, passe 2 à 1 (4 passe à 1 !), puis 3 de 2 à 4."},{"name":"Paradoxe","n":[1,1,7],"m":[152,132,132],"h":[72,84,72],"p":[["launch",224],["gate",132]],"links":[[0,1],[0,2]],"caps":[null,0,0],"star":[246,122],"low":1,"par":5,"tip":"Catapulte + pont turquoise + un seul chiffre actif pour piloter les trois !","help":"Touche gauche 1 fois (1→2, centre→2, droite→8), catapulte dans le centre. Attends le pont turquoise puis touche gauche 3 fois (centre→5, droite→1)."},{"name":"Double ascenseur 2×2","layout":"tower","n":[1,0,5,1],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["lift",188,110],["pull",394,332]],"walls":[[138,226,84,10]],"turns":[[290,384,-1],[72,322,1]],"star":[180,344],"low":1,"par":5,"tip":"Ascenseur violet en haut, puis treuil orange en bas pour entrer à mi-hauteur du 5 !","help":"Passe 1 à 2 et 2 à 1. En bas, embarque sur la nacelle orange et hisse-la vers le 5 (bas gauche), puis passe le 5 à 7."},{"name":"Vortex 2×2","layout":"tower","n":[3,0,3,0],"m":[134,116,332,332],"h":[60,62,62,62],"p":[["arm",134,1],["rail",394]],"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"warps":[[288,176,93,360,1]],"gravs":[[210,384,-1]],"links":[[3,0],[1,2,-1]],"caps":[1,1,0,1],"star":[180,384],"low":0,"par":4,"tip":"Boucle en 8 : emprunte un coup en bas à droite, traverse le portail diagonal puis remonte en fusée vers le toit !","help":"Relève la rampe orange, touche bas droite (0→1, haut gauche passe à 4), puis haut gauche (4→5) et haut droite (0→1 : dégage l’accès au portail et recule bas gauche FIXE de 3→2 !)."},{"name":"L’horloger","layout":"tower","n":[4,0,2,0],"m":[116,116,332,332],"h":[62,62,62,62],"p":[["gate",226,null,222,90],["gate",394]],"extra":[[138,116,84]],"turns":[[290,384,-1],[72,384,1]],"star":[290,226],"low":0,"par":5,"tip":"Même horloge pour la cheminée et le pont bas : descends quand le turquoise s’éteint, traverse quand il se rallume !","help":"Passe 1 à 5 et 2 à 1 : la bille attend sur la porte de la cheminée, puis tombe dès qu’elle disparaît. Sur le 0 en bas à droite, attends le retour du pont bas avant de passer 4 à 1. Termine avec 3 (2→4)."},{"name":"Prison 8888","layout":"tower","n":[0,9,4,9],"m":[128,110,332,332],"h":[60,62,62,62],"p":[["launch",188],["gate",394]],"walls":[[138,226,84,10]],"openBottom":[1],"openTop":[1,3],"exit":{"x":267,"y":6,"top":true},"warps":[[288,176,93,360,1]],"gravs":[[210,384,-1]],"links":[[0,1],[3,1,-1],[3,2,-1]],"caps":[4,0,0,2],"star":[180,120],"low":1,"par":7,"tip":"L’ultime évasion en 2 temps : ouvrir le bas referme haut droite ! Garde 2 coups sur haut gauche pour rouvrir la sortie du toit.","help":"Clique haut gauche 2 fois (0→2, haut droite passe 9→1) et tire la catapulte vers le portail. En bas à gauche, guette le pont turquoise puis clique bas droite 2 fois (9→1, bas gauche 4→2, haut droite 1→9). Une fois la bille sous le toit droit, clique haut gauche 2 dernières fois (haut droite 9→1) !"}];
 const FONT = {
   P: [30, 27, 27, 30, 24, 24, 24],
   R: [30, 27, 27, 30, 28, 30, 27],
@@ -1099,7 +1168,7 @@ function createRenderer(ctx, rnd) {
     for (let x = 0; x < 360;) {
       const w = 10 + Math.floor(rnd() * 8) * 3;
       const h = 16 + Math.floor(rnd() * 38) + (1 - row) * 20;
-      bg.fillStyle = row ? '#161631' : '#342456';
+      bg.fillStyle = row ? '#0e0c1ee6' : '#1d1736ba';
       bg.fillRect(x, 300 - h, w, h + 18);
       if (rnd() < 0.42) bg.fillRect(x + w / 2, 287 - h, 2, 15);
       for (let j = x + 3; j < x + w - 3; j += 6) {
@@ -1427,7 +1496,7 @@ function createRenderer(ctx, rnd) {
     }
   }
 
-  function drawBall(state, trail, skin, t) {
+  function drawBall(state, trail, skin, t, streak = 0) {
     const { x, y, vy, g, dir } = state.ball;
     drawTrail(trail, skin, g, t);
     trail.push([x, y]);
@@ -1439,6 +1508,17 @@ function createRenderer(ctx, rnd) {
     const blink = t % 3.2 < 0.1;
     ctx.save();
     ctx.translate(x, y);
+    if (streak >= 3) {
+      const pulse = 13.5 + Math.sin(t * 9) * 1.8;
+      ctx.save();
+      ctx.globalAlpha = streak >= 5 ? 0.65 : 0.45;
+      ctx.strokeStyle = streak >= 5 ? '#ffe168' : '#ff9a4d';
+      ctx.lineWidth = streak >= 5 ? 2.2 : 1.6;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     const squash = Math.min(0.18, Math.abs(vy) / 2300);
     ctx.scale(dir * (1 - squash), g * (1 + squash));
     drawCharacter(ctx, skin, { mood, blink, t, glow: true });
@@ -1485,20 +1565,27 @@ function createRenderer(ctx, rnd) {
     ctx.fillText('SORTIE', ex, exit.y + 27);
   }
 
-  function draw({ state, hand, specks, rings = [], trail, skin, shake = 0, nightMode = false, playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
+  function draw({ state, hand, specks, rings = [], floats = [], trail, skin, shake = 0, nightMode = false, chapter = 0, streak = 0, fallText = 'Nouvel essai !', playX = 0, playY = 0, viewW = 360, viewH = 346, t }) {
     const { L } = state;
     const { W, H, xs, exit, exitDigit, count } = layoutMetrics(L);
     const openBottom = new Set(L.openBottom ?? (L.layout === 'tower' ? [1, exit.top ? -1 : exitDigit] : [exit.top ? -1 : exitDigit]));
+    const pal = CHAPTER_THEMES[chapter] || CHAPTER_THEMES[0];
+    const chColor = CHAPTERS[chapter]?.color || '#ff6687';
 
     const clamp = v => Math.max(0, Math.min(1, v));
     const sg = ctx.createLinearGradient(0, 0, 0, viewH);
-    sg.addColorStop(0, playY > 0 ? '#0d0a20' : '#100f29');
-    if (playY > 0) sg.addColorStop(clamp(playY / viewH), '#141130');
-    sg.addColorStop(clamp((playY + H * 0.58) / viewH), '#262052');
-    sg.addColorStop(clamp((playY + H * 0.83) / viewH), '#563172');
-    sg.addColorStop(clamp((playY + H) / viewH), '#221839');
-    if (viewH > playY + H) sg.addColorStop(1, '#0d0a20');
+    sg.addColorStop(0, playY > 0 ? pal[5] : pal[0]);
+    if (playY > 0) sg.addColorStop(clamp(playY / viewH), pal[1]);
+    sg.addColorStop(clamp((playY + H * 0.58) / viewH), pal[2]);
+    sg.addColorStop(clamp((playY + H * 0.83) / viewH), pal[3]);
+    sg.addColorStop(clamp((playY + H) / viewH), pal[4]);
+    if (viewH > playY + H) sg.addColorStop(1, pal[5]);
     rect(0, 0, viewW, viewH, sg);
+
+    const hg = ctx.createRadialGradient(viewW / 2, playY + H * 0.84, 18, viewW / 2, playY + H * 0.84, 210);
+    hg.addColorStop(0, chColor + '28');
+    hg.addColorStop(1, chColor + '00');
+    rect(0, playY, viewW, H, hg);
 
     for (const [x, y, a] of stars) {
       const sy = playY + y;
@@ -1605,9 +1692,9 @@ function createRenderer(ctx, rnd) {
     if (viewH > playY + H) {
       const ext = viewH - playY - H;
       const dg = ctx.createLinearGradient(0, H, 0, H + ext);
-      dg.addColorStop(0, '#17112e');
-      dg.addColorStop(0.55, '#110d26');
-      dg.addColorStop(1, '#0d0a20');
+      dg.addColorStop(0, pal[4]);
+      dg.addColorStop(0.55, pal[0]);
+      dg.addColorStop(1, pal[5]);
       rect(-playX, H, viewW, ext, dg);
       if (!exit.top) {
         if (exit.x - exitHalf > -playX) rect(-playX, H, exit.x - exitHalf + playX, 3, '#581c3e');
@@ -1627,13 +1714,13 @@ function createRenderer(ctx, rnd) {
 
     if (!state.got && L.star) drawCrystal(L, t);
     if (state.fall > 0) {
-      rect(74, H / 2 - 28, 212, 42, '#171530ee');
+      rect(64, H / 2 - 28, 232, 42, '#171530ee');
       ctx.font = 'bold 15px monospace';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#ffd2dd';
-      ctx.fillText('Nouvel essai !', 180, H / 2 - 2);
+      ctx.fillStyle = fallText === 'Nouvel essai !' ? '#ffd2dd' : '#ffe168';
+      ctx.fillText(fallText, 180, H / 2 - 2);
     }
-    if (!state.won) drawBall(state, trail, skin, t);
+    if (!state.won) drawBall(state, trail, skin, t, streak);
     // Expanding neon shockwave rings
     for (const rg of rings) {
       const p = 1 - rg.l / rg.maxL;
@@ -1649,6 +1736,22 @@ function createRenderer(ctx, rnd) {
     for (const p of specks) {
       ctx.globalAlpha = Math.min(1, p.l * 5);
       rect(p.x, p.y, p.sz || 3, p.sz || 3, p.c);
+    }
+    for (const f of floats) {
+      const p = 1 - f.l / f.maxL;
+      const pop = p < 0.16 ? 0.7 + (p / 0.16) * 0.42 : 1.12 - Math.min(0.12, (p - 0.16) * 0.4);
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.scale((f.s || 1) * pop, (f.s || 1) * pop);
+      ctx.globalAlpha = Math.max(0, Math.min(1, (1 - p) * 2.4));
+      ctx.font = '900 13px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#120d26e6';
+      ctx.strokeText(f.text, 0, 0);
+      ctx.fillStyle = f.c;
+      ctx.fillText(f.text, 0, 0);
+      ctx.restore();
     }
     ctx.globalAlpha = 1;
     // Optional Daily Challenge "Mode Nuit" neon spotlight around the ball
@@ -1789,6 +1892,285 @@ function createHeroRenderer(artCtx, rnd) {
   return { hero };
 }
 
+// Layered retro-synthwave SVG scenery for each chapter of the vertical saga map (360×700).
+function sagaZoneBackdrop(idx, ch, pal) {
+  const r = createRng(1337 + idx * 193);
+  const c = ch.color;
+  const flip = x => (idx % 2 ? 360 - x : x);
+  const out = [];
+
+  // Soft horizon glow and seamless top/bottom chapter blend
+  const gid = 'sg' + idx;
+  out.push(
+    '<defs>',
+    '<radialGradient id="' + gid + '" cx="50%" cy="62%" r="58%">',
+    '<stop offset="0%" stop-color="' + c + '" stop-opacity=".24"/>',
+    '<stop offset="55%" stop-color="' + pal[3] + '" stop-opacity=".14"/>',
+    '<stop offset="100%" stop-color="' + pal[3] + '" stop-opacity="0"/>',
+    '</radialGradient>',
+    '<linearGradient id="sm' + idx + '" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0%" stop-color="' + pal[0] + '" stop-opacity=".35"/>',
+    '<stop offset="22%" stop-color="' + pal[2] + '" stop-opacity="0"/>',
+    '<stop offset="78%" stop-color="' + pal[4] + '" stop-opacity="0"/>',
+    '<stop offset="100%" stop-color="' + pal[5] + '" stop-opacity=".48"/>',
+    '</linearGradient>',
+    '</defs>',
+    '<rect width="360" height="700" fill="url(#' + gid + ')"/>'
+  );
+
+  // Subtle vertical tower scaffolding rails framing left & right edges
+  for (const sx of [6, 350]) {
+    out.push('<rect x="' + sx + '" y="0" width="4" height="700" fill="#0b081b" fill-opacity=".55"/>');
+    out.push('<line x1="' + (sx + 2) + '" y1="0" x2="' + (sx + 2) + '" y2="700" stroke="' + c + '" stroke-opacity=".2" stroke-width="1" stroke-dasharray="10 14"/>');
+  }
+
+  // Faint retro synthwave horizon grid near bottom
+  out.push('<g stroke="' + c + '" stroke-opacity=".1" stroke-width="1">');
+  for (let i = 0; i < 6; i++) {
+    const gy = 545 + i * i * 6.2;
+    out.push('<line x1="0" y1="' + gy.toFixed(1) + '" x2="360" y2="' + gy.toFixed(1) + '"/>');
+  }
+  for (let i = -4; i <= 4; i++) {
+    out.push('<line x1="' + (180 + i * 28) + '" y1="545" x2="' + (180 + i * 74) + '" y2="700"/>');
+  }
+  out.push('</g>');
+
+  // Giant sliced retro moon / sun behind the S-curve
+  const sunX = flip(210), sunY = 340, sunR = 78;
+  out.push('<g fill="' + c + '">');
+  for (let y = -sunR; y < sunR; y += 8) {
+    const hw = Math.sqrt(Math.max(0, sunR * sunR - y * y));
+    const sliceH = y > 8 ? Math.max(2, 6 - (y - 8) / 15) : 6.4;
+    const op = (0.045 + (1 - (y + sunR) / (sunR * 2)) * 0.085).toFixed(3);
+    out.push('<rect x="' + (sunX - hw).toFixed(1) + '" y="' + (sunY + y).toFixed(1) + '" width="' + (hw * 2).toFixed(1) + '" height="' + sliceH.toFixed(1) + '" rx="1.5" fill-opacity="' + op + '"/>');
+  }
+  out.push('</g>');
+
+  // Giant soft watermark chapter number in the distance
+  const numStr = String(ch.id).padStart(2, '0');
+  out.push('<text x="180" y="392" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="900" font-size="170" fill="#ffffff" fill-opacity=".03" stroke="' + c + '" stroke-opacity=".07" stroke-width="1.5">' + numStr + '</text>');
+
+  // Twinkling pixel starfield & cross sparkles
+  out.push('<g class="saga-stars">');
+  for (let i = 0; i < 42; i++) {
+    const sx = (14 + r() * 332).toFixed(1);
+    const sy = (14 + r() * 610).toFixed(1);
+    const op = (0.28 + r() * 0.55).toFixed(2);
+    if (i % 7 === 0) {
+      out.push('<path d="M' + sx + ' ' + (+sy - 4.5) + 'v9M' + (+sx - 4.5) + ' ' + sy + 'h9" stroke="#fff2cc" stroke-opacity="' + op + '" stroke-width="1.4"/>');
+    } else {
+      const sz = (1.5 + r() * 1.8).toFixed(1);
+      out.push('<rect x="' + sx + '" y="' + sy + '" width="' + sz + '" height="' + sz + '" fill="' + (i % 3 ? '#f3e7ff' : c) + '" fill-opacity="' + op + '"/>');
+    }
+  }
+  out.push('</g>');
+
+  // Soft drifting cloud / neon mist wisps
+  const cloud = (cx, cy, w, op) =>
+    '<g fill="#ffffff" fill-opacity="' + op + '">' +
+    '<rect x="' + (cx - w / 2) + '" y="' + cy + '" width="' + w + '" height="10" rx="5"/>' +
+    '<rect x="' + (cx - w * 0.28) + '" y="' + (cy - 7) + '" width="' + (w * 0.56) + '" height="10" rx="5"/>' +
+    '</g>';
+  out.push(cloud(flip(78), 278, 86, '.05'), cloud(flip(278), 446, 98, '.045'), cloud(flip(110), 112, 70, '.04'));
+
+  // Two-layer city skyline rising from the bottom of the chapter zone
+  for (let layer = 0; layer < 2; layer++) {
+    const col = layer ? '#0c091a' : '#17112e';
+    const op = layer ? '.72' : '.48';
+    let bx = 0;
+    while (bx < 360) {
+      const bw = 18 + Math.floor(r() * 24) + layer * 6;
+      const edgeBoost = Math.abs(bx + bw / 2 - 180) / 180;
+      const bh = 36 + Math.floor((0.45 + edgeBoost * 0.95) * r() * (layer ? 68 : 96));
+      const by = 700 - bh;
+      out.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="' + col + '" fill-opacity="' + op + '"/>');
+      out.push('<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="2" fill="' + c + '" fill-opacity="' + (layer ? '.18' : '.08') + '"/>');
+      if (r() < 0.35 && bh > 62) {
+        const ax = bx + Math.floor(bw / 2);
+        out.push('<rect x="' + ax + '" y="' + (by - 16) + '" width="1.5" height="16" fill="' + col + '" fill-opacity="' + op + '"/>');
+        out.push('<circle cx="' + (ax + 0.75) + '" cy="' + (by - 17) + '" r="2" fill="' + c + '" fill-opacity=".65"/>');
+      }
+      for (let wx = bx + 4; wx < bx + bw - 5; wx += 7) {
+        for (let wy = by + 8; wy < 688; wy += 10) {
+          if (r() < (layer ? 0.28 : 0.18)) {
+            out.push('<rect x="' + wx + '" y="' + wy + '" width="3" height="4.5" fill="' + (r() < 0.35 ? '#ffd68a' : c) + '" fill-opacity="' + (layer ? '.34' : '.2') + '"/>');
+          }
+        }
+      }
+      bx += bw + 1;
+    }
+  }
+
+  // Helper for crisp mini 7-segment neon signs
+  const svgDigit = (x, y, s, d, col, op = '.48') => {
+    const mask = MASKS[d] || '';
+    const w = s * 1.15, h = s * 1.05, t = Math.max(2, s * 0.24);
+    const segs = [
+      [x + t, y, w - t * 2, t],
+      [x + w - t, y + t, t, h - t],
+      [x + w - t, y + h + t, t, h - t],
+      [x + t, y + h * 2, w - t * 2, t],
+      [x, y + h + t, t, h - t],
+      [x, y + t, t, h - t],
+      [x + t, y + h, w - t * 2, t],
+    ];
+    let str = '<g fill="' + col + '" fill-opacity="' + op + '">';
+    for (let j = 0; j < 7; j++) {
+      if (mask.includes('abcdefg'[j])) {
+        const [sx, sy, sw, sh] = segs[j];
+        str += '<rect x="' + sx.toFixed(1) + '" y="' + sy.toFixed(1) + '" width="' + sw.toFixed(1) + '" height="' + sh.toFixed(1) + '" rx="1"/>';
+      }
+    }
+    return str + '</g>';
+  };
+
+  // Helper for decorative mechanical gear
+  const svgGear = (gx, gy, rad, col, cls = 'saga-spin') => {
+    let teeth = '';
+    for (let a = 0; a < 8; a++) {
+      teeth += '<rect x="-3.2" y="' + (-rad - 4.5) + '" width="6.4" height="7" rx="1.5" transform="rotate(' + (a * 45) + ')"/>';
+    }
+    return '<g transform="translate(' + gx + ' ' + gy + ')"><g class="' + cls + '" fill="' + col + '" fill-opacity=".22" stroke="' + col + '" stroke-opacity=".42" stroke-width="1.6">' +
+      teeth + '<circle r="' + rad + '"/><circle r="' + (rad * 0.42).toFixed(1) + '" fill="' + pal[2] + '"/></g></g>';
+  };
+
+  // Helper for neon swirling portal
+  const svgPortal = (px, py, rad, col) =>
+    '<g transform="translate(' + px + ' ' + py + ')">' +
+    '<circle r="' + (rad + 7) + '" fill="' + col + '" fill-opacity=".08"/>' +
+    '<g class="saga-spin" stroke="' + col + '" stroke-width="2.4">' +
+    '<path d="M0 ' + (-rad) + 'A' + rad + ' ' + rad + ' 0 1 1 ' + (-rad * 0.7).toFixed(1) + ' ' + (rad * 0.7).toFixed(1) + '" stroke-opacity=".55"/>' +
+    '<path d="M0 ' + (rad * 0.62).toFixed(1) + 'A' + (rad * 0.62).toFixed(1) + ' ' + (rad * 0.62).toFixed(1) + ' 0 1 1 ' + (rad * 0.45).toFixed(1) + ' ' + (-rad * 0.42).toFixed(1) + '" stroke-opacity=".35"/>' +
+    '</g><circle r="3.5" fill="#fff" fill-opacity=".5"/></g>';
+
+  // Helper for crystal gem decal
+  const svgGem = (gx, gy, sc, col = '#6ef5ff') =>
+    '<g transform="translate(' + gx + ' ' + gy + ') scale(' + sc + ')" fill="' + col + '" fill-opacity=".24" stroke="' + col + '" stroke-opacity=".5" stroke-width="1.4">' +
+    '<polygon points="-10,-3 -5,-10 5,-10 10,-3 0,11"/><line x1="-10" y1="-3" x2="10" y2="-3" stroke-opacity=".35"/></g>';
+
+  // Chapter-specific themed neon landmarks placed in the S-curve's open pockets
+  const pLowX = flip(74), pHighX = flip(286), pMidX = flip(66), pTopX = flip(68), pBotX = flip(292);
+  if (idx === 0) {
+    // Les toits : 888 neon billboard, coiled spring, crystal
+    out.push(
+      '<g transform="translate(' + (pHighX - 38) + ' 162)">',
+      '<rect width="76" height="44" rx="6" fill="#130d26" fill-opacity=".55" stroke="#ff6687" stroke-opacity=".42" stroke-width="1.6"/>',
+      svgDigit(11, 10, 10, 8, '#ff6687', '.65'),
+      svgDigit(31, 10, 10, 8, '#ff6687', '.65'),
+      svgDigit(51, 10, 10, 8, '#ff6687', '.65'),
+      '<line x1="20" y1="44" x2="20" y2="56" stroke="#ff6687" stroke-opacity=".35" stroke-width="2"/>',
+      '<line x1="56" y1="44" x2="56" y2="56" stroke="#ff6687" stroke-opacity=".35" stroke-width="2"/>',
+      '</g>',
+      '<g transform="translate(' + pLowX + ' 516)" stroke="#ffe168" stroke-opacity=".5" stroke-width="2.6">',
+      '<line x1="-22" y1="-16" x2="22" y2="-16"/><path d="M-12,-14 l24,8 -24,8 24,8 -18,6"/><line x1="-20" y1="18" x2="20" y2="18" stroke="#ff9a4d"/></g>',
+      svgGem(pTopX, 96, 1.05)
+    );
+  } else if (idx === 1) {
+    // Les machines : interlocking gears & vertical lift gauge
+    out.push(
+      svgGear(pLowX - 8, 504, 20, '#74f6d2', 'saga-spin'),
+      svgGear(pLowX + 24, 528, 13, '#74f6d2', 'saga-spin-rev'),
+      svgGear(pHighX, 186, 18, '#74f6d2', 'saga-spin-rev'),
+      '<g transform="translate(' + pMidX + ' 348)" stroke="#74f6d2" stroke-opacity=".35" stroke-width="2">',
+      '<line x1="-10" y1="-36" x2="-10" y2="36" stroke-dasharray="4 5"/><line x1="10" y1="-36" x2="10" y2="36" stroke-dasharray="4 5"/>',
+      '<rect x="-18" y="-6" width="36" height="8" rx="3" fill="#74f6d2" fill-opacity=".28"/></g>'
+    );
+  } else if (idx === 2) {
+    // Les passages : swirling portals & tilted seesaw
+    out.push(
+      svgPortal(pLowX, 514, 22, '#c58bff'),
+      svgPortal(pHighX, 186, 20, '#c58bff'),
+      '<path d="M' + pLowX + ' 490 Q180 340 ' + pHighX + ' 208" stroke="#c58bff" stroke-opacity=".14" stroke-width="2" stroke-dasharray="5 9"/>',
+      '<g transform="translate(' + pMidX + ' 350) rotate(-18)" stroke="#63baff" stroke-opacity=".48" stroke-width="3">',
+      '<line x1="-26" y1="0" x2="26" y2="0"/><circle r="5" fill="#171136"/></g>'
+    );
+  } else if (idx === 3) {
+    // Demi-tour : golden turn bumpers & boomerang chevrons
+    for (const [bx, by, dir] of [[pLowX, 514, -1], [pHighX, 188, 1]]) {
+      out.push(
+        '<g transform="translate(' + bx + ' ' + by + ')">',
+        '<polygon points="0,-24 24,0 0,24 -24,0" fill="#ffbe55" fill-opacity=".16" stroke="#ffbe55" stroke-opacity=".5" stroke-width="2"/>',
+        '<path d="M' + (-6 * dir) + ' -8 L' + (6 * dir) + ' 0 L' + (-6 * dir) + ' 8 M' + (-12 * dir) + ' -6 L' + (-2 * dir) + ' 0 L' + (-12 * dir) + ' 6" stroke="#ffe4a3" stroke-opacity=".62" stroke-width="2.2"/>',
+        '</g>'
+      );
+    }
+    out.push(svgGem(pBotX, 608, 1.1, '#ffbe55'));
+  } else if (idx === 4) {
+    // Gravité : dual cyan/pink inversion rings & upward arrows
+    for (const [gx, gy, sc] of [[pLowX, 514, 1.15], [pHighX, 184, 1], [pTopX, 94, 0.72]]) {
+      out.push(
+        '<g transform="translate(' + gx + ' ' + gy + ') scale(' + sc + ')">',
+        '<circle r="22" fill="#0d1b33" fill-opacity=".45"/>',
+        '<path d="M0 -18 A18 18 0 0 1 0 18" stroke="#5be7ff" stroke-opacity=".6" stroke-width="3"/>',
+        '<path d="M0 18 A18 18 0 0 1 0 -18" stroke="#ff72c6" stroke-opacity=".6" stroke-width="3"/>',
+        '<path d="M0 9V-9M-6 -3L0 -9L6 -3" stroke="#ffffff" stroke-opacity=".6" stroke-width="2"/>',
+        '</g>'
+      );
+    }
+  } else if (idx === 5) {
+    // Câblage : circuit-board traces & +1/-1 chips
+    out.push(
+      '<g stroke="#ff82c4" stroke-opacity=".26" stroke-width="2">',
+      '<path d="M' + pLowX + ' 514 H' + (pLowX > 180 ? 335 : 25) + ' V440"/>',
+      '<path d="M' + pHighX + ' 186 H' + (pHighX > 180 ? 335 : 25) + ' V110" stroke="#68e2ff"/>',
+      '</g>',
+      '<g transform="translate(' + pLowX + ' 514)"><rect x="-24" y="-14" width="48" height="28" rx="6" fill="#23102f" fill-opacity=".65" stroke="#ff82c4" stroke-opacity=".55" stroke-width="1.8"/><text y="5" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="900" font-size="14" fill="#ffc2e2" fill-opacity=".75">+1</text></g>',
+      '<g transform="translate(' + pHighX + ' 186)"><rect x="-24" y="-14" width="48" height="28" rx="6" fill="#102138" fill-opacity=".65" stroke="#68e2ff" stroke-opacity=".55" stroke-width="1.8"/><text y="5" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="900" font-size="14" fill="#b8f0ff" fill-opacity=".75">-1</text></g>',
+      svgGem(pMidX, 356, 0.95, '#ff82c4')
+    );
+  } else if (idx === 6) {
+    // La Tour 88/88 : stacked 2x2 glowing sign & girders
+    out.push(
+      '<g transform="translate(' + (pHighX - 30) + ' 152)">',
+      '<rect width="60" height="66" rx="6" fill="#1a1423" fill-opacity=".58" stroke="#ffe168" stroke-opacity=".46" stroke-width="1.8"/>',
+      svgDigit(11, 8, 9, 8, '#ffe168', '.62'), svgDigit(31, 8, 9, 8, '#ffe168', '.62'),
+      '<line x1="8" y1="33" x2="52" y2="33" stroke="#ffe168" stroke-opacity=".32" stroke-width="1.5"/>',
+      svgDigit(11, 39, 9, 8, '#ffe168', '.62'), svgDigit(31, 39, 9, 8, '#ffe168', '.62'),
+      '</g>',
+      '<g transform="translate(' + pLowX + ' 514)" stroke="#ffe168" stroke-opacity=".3" stroke-width="2">',
+      '<rect x="-20" y="-34" width="40" height="68" rx="4"/><line x1="-20" y1="0" x2="20" y2="0"/><line x1="-20" y1="-34" x2="20" y2="0"/><line x1="20" y1="0" x2="-20" y2="34"/></g>'
+    );
+  } else if (idx === 7) {
+    // Ascension : emerald aurora ribbons & floating crystal
+    out.push(
+      '<path d="M0 240 Q120 140 240 220 T360 170" stroke="#68f7a6" stroke-opacity=".16" stroke-width="24"/>',
+      '<path d="M0 250 Q120 155 240 230 T360 185" stroke="#5be7ff" stroke-opacity=".12" stroke-width="10"/>',
+      '<path d="M0 490 Q110 420 220 470 T360 410" stroke="#68f7a6" stroke-opacity=".11" stroke-width="18"/>',
+      svgGem(pLowX, 514, 1.25, '#68f7a6'),
+      svgGem(pHighX, 186, 1.15, '#5be7ff')
+    );
+  } else if (idx === 8) {
+    // Double circuit : twin linked portals & microchip
+    out.push(
+      svgPortal(pLowX, 514, 21, '#9c9bff'),
+      svgPortal(pHighX, 186, 21, '#9c9bff'),
+      svgGear(pMidX, 352, 15, '#9c9bff', 'saga-spin'),
+      '<path d="M' + pLowX + ' 490 C' + pLowX + ' 320 ' + pHighX + ' 380 ' + pHighX + ' 208" stroke="#9c9bff" stroke-opacity=".18" stroke-width="2" stroke-dasharray="6 8"/>'
+    );
+  } else {
+    // Prison 8888 : crimson spotlights, laser bars & 8888 beacon
+    out.push(
+      '<polygon points="40,700 130,0 190,0 85,700" fill="#ff527b" fill-opacity=".06"/>',
+      '<polygon points="320,700 230,0 170,0 275,700" fill="#ff527b" fill-opacity=".06"/>',
+      '<g stroke="#ff527b" stroke-opacity=".18" stroke-width="2">',
+      '<line x1="20" y1="0" x2="20" y2="700"/><line x1="30" y1="0" x2="30" y2="700"/>',
+      '<line x1="330" y1="0" x2="330" y2="700"/><line x1="340" y1="0" x2="340" y2="700"/>',
+      '</g>',
+      '<g transform="translate(' + (pLowX - 42) + ' 492)">',
+      '<rect width="84" height="42" rx="6" fill="#200b1b" fill-opacity=".68" stroke="#ff527b" stroke-opacity=".55" stroke-width="1.8"/>',
+      svgDigit(8, 11, 8.5, 8, '#ff527b', '.75'),
+      svgDigit(25, 11, 8.5, 8, '#ff527b', '.75'),
+      svgDigit(42, 11, 8.5, 8, '#ff527b', '.75'),
+      svgDigit(59, 11, 8.5, 8, '#ff527b', '.75'),
+      '</g>',
+      svgPortal(pHighX, 186, 22, '#ff527b')
+    );
+  }
+
+  out.push('<rect width="360" height="700" fill="url(#sm' + idx + ')"/>');
+  return '<svg class="saga-bg" viewBox="0 0 360 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + out.join('') + '</svg>';
+}
+
 
 
 
@@ -1804,6 +2186,7 @@ drawLogo($('#logo').getContext('2d'));
 
 const TOTAL = LEVELS.length;
 const MAX_STARS = TOTAL * 3;
+const CHAPTER_UNLOCK_REQ = 7;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
 
@@ -1811,11 +2194,11 @@ const DAILY_MODS = [
   { id: 'night', name: 'Mode Nuit', desc: 'Un halo lumineux suit la bille dans l’obscurité.' },
   { id: 'nohint', name: 'Instinct pur', desc: 'Indice verrouillé : résous les 3 niveaux sans aide !' },
   { id: 'crystal', name: 'Chasseur de cristal', desc: 'Attrape le cristal avant de sortir pour valider !' },
-  { id: 'par', name: 'Par strict', desc: 'Termine dans la limite de gestes max pour valider !' },
+  { id: 'par', name: 'Gestes limités', desc: 'Termine dans la limite de gestes max pour valider !' },
 ];
 
 let best = [], collected = [], perfect = [], bestTime = [];
-let view = 'home', returnTo = 'home', skin = 0, haptic = false, timerOn = false, resume = 0, on = true, local = true;
+let view = 'home', returnTo = 'home', skin = 0, haptic = true, timerOn = false, resume = 0, unlockedMax = 0, on = true, local = true;
 let mapChapter = 0;
 let dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
 let dailyStage = null; // null = normal mode, 0..2 = playing Daily Challenge stage
@@ -1914,10 +2297,19 @@ try {
   }
   const p = JSON.parse(localStorage.getItem('prison888.mobile') || '{}');
 
-  haptic = !!p.haptic;
+  haptic = p.haptic !== false;
   timerOn = !!p.timerOn;
   on = p.on !== false;
-  if (Number.isInteger(p.resume) && LEVELS[p.resume]) resume = p.resume;
+  if (Number.isInteger(p.unlockedMax)) {
+    unlockedMax = Math.max(0, Math.min(CHAPTERS.length - 1, p.unlockedMax));
+  } else {
+    for (let i = 0; i < TOTAL; i++) if (best[i] != null) unlockedMax = Math.max(unlockedMax, Math.floor(i / 10));
+  }
+  syncUnlocks();
+  if (Number.isInteger(p.resume) && LEVELS[p.resume] && isChapterUnlocked(Math.floor(p.resume / 10))) resume = p.resume;
+  if (Array.isArray(p.chain)) {
+    chain = [...new Set(p.chain.filter(i => Number.isInteger(i) && i >= 0 && i < TOTAL))];
+  }
   const ds = JSON.parse(localStorage.getItem('prison888.daily') || 'null');
   if (ds && typeof ds === 'object') {
     dailySave = {
@@ -1937,7 +2329,7 @@ try {
 function save() {
   saveStats();
   try {
-    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume }));
+    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume, unlockedMax, chain: attemptOpen ? [] : chain.slice(-TOTAL) }));
     localStorage.setItem('prison888.v2', JSON.stringify([best, collected, perfect, bestTime]));
     localStorage.setItem('prison888.daily', JSON.stringify(dailySave));
   } catch {
@@ -2005,6 +2397,31 @@ function chapterStars(ch) {
   return n;
 }
 
+function chapterWins(ch) {
+  let n = 0;
+  const from = ch * 10, to = Math.min(TOTAL, from + 10);
+  for (let i = from; i < to; i++) if (best[i] != null) n++;
+  return n;
+}
+
+function syncUnlocks() {
+  while (unlockedMax < CHAPTERS.length - 1 && chapterWins(unlockedMax) >= CHAPTER_UNLOCK_REQ) unlockedMax++;
+}
+
+function isChapterUnlocked(ch) {
+  return ch <= 0 || ch <= unlockedMax;
+}
+
+function hardIndexInChapter(ch) {
+  const from = ch * 10;
+  const score = l => l.par + (l.caps?.some(c => c != null) ? 2 : 0) + (l.links?.length ? 2 : 0);
+  let pick = from + 5;
+  for (let k = 4; k <= 7; k++) {
+    if (LEVELS[from + k] && score(LEVELS[from + k]) > score(LEVELS[pick])) pick = from + k;
+  }
+  return pick;
+}
+
 function selectSkin() {
   document.documentElement.style.setProperty('--orb', SKINS[skin][1]);
   document.documentElement.style.setProperty('--shade', SKINS[skin][2]);
@@ -2018,8 +2435,9 @@ function soundIcon() {
 }
 
 let level = 0, state = null, hand = null, hintStage = 0;
-let specks = [], rings = [], trail = [];
-let shake = 0, hitstop = 0, runMs = 0;
+let specks = [], rings = [], floats = [], trail = [];
+let shake = 0, hitstop = 0, runMs = 0, minStarDist = Infinity, fallText = 'Nouvel essai !';
+let winCue = null, winTimers = [];
 
 const INTRO_RULES = {
   0: 'Touche un chiffre pour ajouter 1. La bille roule vers la sortie verte.',
@@ -2049,6 +2467,20 @@ function burst(x, y, c, n, speed = 100) {
 function ring(x, y, maxR, c, maxL = 0.28) {
   if (reduced) return;
   rings.push({ x, y, r: 6, maxR, c, l: maxL, maxL });
+}
+
+function addFloat(x, y, text, c, s = 1, maxL = 0.72) {
+  if (reduced) return;
+  floats.push({ x: Math.max(28, Math.min(332, x)), y, text, c, s, l: maxL, maxL });
+}
+
+function popCombo(x, y, c) {
+  if (combo >= 2) addFloat(x, y - 16, '×' + combo, c, 1 + Math.min(0.35, (combo - 2) * 0.1));
+}
+
+function clearWinTimers() {
+  for (const id of winTimers) clearTimeout(id);
+  winTimers = [];
 }
 
 function addShake(amount) {
@@ -2184,7 +2616,16 @@ function updateHud() {
     lvlBtn.setAttribute('aria-label', 'Choisir le parcours');
   }
   $('#name').textContent = L.name;
-  $('#moves').textContent = String(state.moves).padStart(2, '0');
+  const stEl = $('#streak');
+  stEl.hidden = chain.length < 2;
+  if (chain.length >= 2) {
+    stEl.textContent = '🔥' + chain.length;
+    stEl.classList.toggle('hot', chain.length >= 3);
+    stEl.setAttribute('aria-label', 'Série de ' + chain.length + ' victoires');
+  }
+  const mvEl = $('#moves');
+  mvEl.textContent = String(state.moves).padStart(2, '0');
+  mvEl.classList.toggle('over', state.moves > L.par);
   const tEl = $('#timer');
   tEl.hidden = !timerOn;
   if (timerOn) tEl.textContent = (runMs / 1000).toFixed(1) + 's';
@@ -2204,7 +2645,8 @@ function updateHud() {
   $('#objectives').innerHTML = ['Sortie', 'Cristal', L.par + (L.par === 1 ? ' geste max' : ' gestes max')].map((s, i) => {
     const done = starsFor(level)[i];
     const live = [state.won, state.got, state.moves <= L.par][i];
-    return '<span class="' + (done ? 'done' : live ? 'live' : '') + '">' + (done ? '★ ' : '☆ ') + s + '</span>';
+    const miss = i === 2 && !done && state.moves > L.par;
+    return '<span class="' + (done ? 'done' : live ? 'live' : miss ? 'miss' : '') + '">' + (done ? '★ ' : '☆ ') + s + '</span>';
   }).join('');
 
   const labels = L.layout === 'tower' ? ['Haut gauche', 'Haut droite', 'Bas gauche', 'Bas droite'] : ['Gauche', 'Milieu', 'Droite'];
@@ -2216,8 +2658,10 @@ function updateHud() {
     if (kb) {
       kb.disabled = rem === 0;
       const linked = L.links?.some(l => l[0] === i);
+      const cur = state.digits[i];
       const tag = rem != null ? (rem === 0 ? 'FIXE' : '×' + rem) : (linked ? '⚡' : '');
-      kb.innerHTML = (L.layout === 'tower' ? '<i>' + (i + 1) + '</i>' : '') + '+1' + (tag ? '<small>' + tag + '</small>' : '');
+      const sub = rem === 0 ? '' : '<em>' + cur + '→' + ((cur + 1) % 10) + '</em>';
+      kb.innerHTML = (L.layout === 'tower' ? '<i>' + (i + 1) + '</i>' : '') + '<span>+1</span>' + sub + (tag ? '<small>' + tag + '</small>' : '');
     }
     const aria = labels[i] + ' · ' + state.digits[i] + ' → ' + ((state.digits[i] + 1) % 10);
     document.querySelectorAll('[data-i="' + i + '"]').forEach(el => el.setAttribute('aria-label', aria));
@@ -2254,6 +2698,7 @@ function handleEvent(ev, a, b, c) {
     addHitstop(0.042);
     comboTone(1, 'triangle', 0.18);
     tone(880, 0.18, 0.05);
+    popCombo(state.ball.x, state.ball.y, '#ffb757');
     updateHud();
   } else if (ev === 'tune') {
     tone(b < 0 ? 740 : 410, 0.12);
@@ -2265,12 +2710,14 @@ function handleEvent(ev, a, b, c) {
     addShake(3);
     comboTone(0, 'sine', 0.16);
     tone(PENTA[Math.min(PENTA.length - 1, combo + 1)], 0.16, 0.05);
+    popCombo(state.ball.x, state.ball.y, '#ffde72');
   } else if (ev === 'bounce') {
     tone(190, 0.085);
     burst(state.ball.x, state.ball.y + 9 * state.ball.g, '#ffde72', 5);
   } else if (ev === 'turn') {
     buzz(10);
     comboTone(0, 'triangle', 0.12);
+    popCombo(a, b, '#ffbe55');
     burst(a, b, '#ffbe55', 14);
     ring(a, b, 28, '#ffbe55', 0.24);
   } else if (ev === 'grav') {
@@ -2289,6 +2736,7 @@ function handleEvent(ev, a, b, c) {
     addHitstop(0.045);
     comboTone(2, 'sine', 0.18);
     tone(1174.66, 0.16, 0.07);
+    popCombo(c, state.ball.y, '#e3a6ff');
     trail = [];
   } else if (ev === 'star') {
     buzz(24);
@@ -2297,16 +2745,23 @@ function handleEvent(ev, a, b, c) {
     addShake(3);
     addHitstop(0.045);
     tone(880, 0.15); tone(1318.5, 0.22, 0.07);
+    addFloat(L.star[0], L.star[1] - 14, '+1 ★', '#ffe352', 1.12);
     updateHud();
   } else if (ev === 'win') {
     finish();
   } else if (ev === 'fall') {
+    const { H, exit } = layoutMetrics(L);
     retries++;
     combo = 0;
+    fallText = !!a === !!exit.top && Math.abs(state.ball.x - exit.x) < W * 0.9
+      ? 'Sortie frôlée !'
+      : !state.got && L.star && minStarDist < 42
+        ? 'Cristal frôlé !'
+        : 'Nouvel essai !';
     buzz(30);
     addShake(6.5);
     tone(123, 0.38);
-    burst(state.ball.x, a ? 14 : layoutMetrics(L).H - 14, '#ff7090', 18, 125);
+    burst(state.ball.x, a ? 14 : H - 14, '#ff7090', 18, 125);
   } else if (ev === 'restart') {
     start(level, true, dailyStage);
   }
@@ -2338,13 +2793,18 @@ function start(i, again = false, dailyIdx = null) {
   }
   state = createState(LEVELS[i]);
   if (!again) hintStage = 0;
+  clearWinTimers();
+  winCue = null;
   combo = 0;
   shake = 0;
   hitstop = 0;
   runMs = 0;
+  minStarDist = Infinity;
+  fallText = 'Nouvel essai !';
   trail = [];
   specks = [];
   rings = [];
+  floats = [];
   buildControls(state.L);
   mountHandles();
   $('#win').hidden = true;
@@ -2423,8 +2883,10 @@ function finish() {
       dailyNote = '⚠️ Condition « ' + plan.mod.name + ' » non remplie pour le Défi du jour.';
     }
   } else {
-    const remaining = LEVELS.findIndex((_, i) => best[i] == null);
-    resume = level < TOTAL - 1 && best[level + 1] == null ? level + 1 : remaining >= 0 ? remaining : level;
+    syncUnlocks();
+    const canNext = level < TOTAL - 1 && best[level + 1] == null && isChapterUnlocked(Math.floor((level + 1) / 10));
+    const remaining = LEVELS.findIndex((_, i) => best[i] == null && isChapterUnlocked(Math.floor(i / 10)));
+    resume = canNext ? level + 1 : remaining >= 0 ? remaining : level;
   }
 
   if (qualified) {
@@ -2443,19 +2905,18 @@ function finish() {
   stats.daily = Math.max(stats.daily || 0, dailySave.streak);
   announce(previous);
   save();
-  buzz([24, 55, 40]);
+  addHitstop(0.055);
+  buzz([18, 40, 28]);
   updateHud();
   burst(exit.x, exit.top ? 28 : exit.y + 4, '#70ffe1', 45, 135);
   ring(exit.x, exit.top ? 28 : exit.y + 4, 54, '#70ffe1', 0.42);
+  tone(659.25, 0.14);
+  tone(987.77, 0.18, 0.05);
 
   const chapterEnd = dailyStage == null && ((level + 1) % 10 === 0);
   const grandFinale = dailyStage == null && level === TOTAL - 1;
-  if (grandFinale || chapterEnd || dailyClearedAll) {
-    fireworks(H);
-    [523, 659, 784, 1046, 1318].forEach((n, j) => tone(n, 0.36, j * 0.08));
-  } else {
-    [523, 659, 784, 1046].forEach((n, j) => tone(n, 0.33, j * 0.085));
-  }
+  if (grandFinale || chapterEnd || dailyClearedAll) fireworks(H);
+  winCue = { earned: starsFor(level), fresh: run, big: grandFinale || chapterEnd || dailyClearedAll || isPerfectRun };
 
   const nowStars = totalStars();
   const ch = CHAPTERS[Math.floor(level / 10)];
@@ -2472,7 +2933,8 @@ function finish() {
             : 'Bille libérée !';
 
   const timeStr = timerOn ? (' · ' + (elapsed / 1000).toFixed(1) + 's' + (newTimeRecord ? ' ⚡' : '')) : '';
-  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + timeStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
+  const streakStr = chain.length >= 2 ? (' · 🔥 ' + chain.length) : '';
+  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + timeStr + streakStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
 
   $('#prize').innerHTML = starsFor(level).map((earned, i) =>
     '<div class="' + (run[i] ? 'fresh' : earned ? 'saved' : 'missed') + '">' + (earned ? '★' : '☆') +
@@ -2485,7 +2947,9 @@ function finish() {
     ? '♛ Coup parfait ! 3 étoiles en une fois !'
     : starsFor(level).every(Boolean)
       ? 'Trois étoiles cumulées !'
-      : 'Les étoiles restent acquises entre les essais.');
+      : !starsFor(level)[2] && state.moves === L.par + 1
+        ? 'Presque ! À 1 geste de l’objectif.'
+        : 'Les étoiles restent acquises entre les essais.');
 
   SKINS.forEach((s, i) => {
     if (s[3] > before && s[3] <= nowStars) pendingSkins.add(i);
@@ -2498,7 +2962,39 @@ function finish() {
   if (dailyStage != null) {
     $('#next').textContent = dailyStage < 2 ? 'Étape suivante (' + (dailyStage + 2) + '/3) →' : 'Voir le Défi du jour';
   } else {
-    $('#next').textContent = level === TOTAL - 1 ? 'Voir les parcours' : 'Défi suivant →';
+    const nextLocked = level < TOTAL - 1 && !isChapterUnlocked(Math.floor((level + 1) / 10));
+    $('#next').textContent = level === TOTAL - 1 || nextLocked ? 'Voir les parcours' : 'Défi suivant →';
+  }
+}
+
+function revealWin() {
+  if (!$('#win').hidden) return;
+  $('#win').hidden = false;
+  const cue = winCue;
+  winCue = null;
+  if (!cue) return;
+  clearWinTimers();
+  const notes = [523.25, 659.25, 783.99];
+  const delays = [80, 240, 400];
+  delays.forEach((ms, i) => {
+    winTimers.push(setTimeout(() => {
+      if (view !== 'game' || $('#win').hidden) return;
+      if (cue.earned[i]) {
+        tone(notes[i], 0.22, 0, cue.fresh[i] ? 'triangle' : 'sine');
+        if (cue.fresh[i]) tone(notes[i] * 2, 0.16, 0.03, 'sine');
+        buzz(cue.fresh[i] ? 18 : 9);
+      } else {
+        tone(210, 0.07, 0, 'sine');
+      }
+    }, ms));
+  });
+  if (cue.big) {
+    winTimers.push(setTimeout(() => {
+      if (view !== 'game' || $('#win').hidden) return;
+      tone(1046.5, 0.34, 0, 'triangle');
+      tone(1318.5, 0.4, 0.07, 'sine');
+      buzz([20, 45, 35]);
+    }, 540));
   }
 }
 
@@ -2515,8 +3011,10 @@ function updateDailyButton() {
 function switchScreen(to) {
   hand = null;
   acc = 0;
+  if (to !== 'game') clearWinTimers();
   view = to;
-  $('#panel').classList.toggle('scroll-panel', to === 'trophies' || to === 'skins');
+  $('#panel').classList.toggle('scroll-panel', to === 'trophies' || to === 'skins' || to === 'map');
+  $('#panel').classList.toggle('map-panel', to === 'map');
   $('#home').hidden = to !== 'home';
   $('#board').hidden = to !== 'game';
   $('#panel').hidden = to === 'home' || to === 'game';
@@ -2528,8 +3026,9 @@ function switchScreen(to) {
     const next = SKINS.find(s => s[3] > n);
     const wonCount = best.filter(v => v != null).length;
     $('#tally').textContent = '★' + n + '/' + MAX_STARS + (crowns ? ' ♛' + crowns : '');
+    const homeStreak = attemptOpen ? 0 : chain.length;
     $('#play').innerHTML = '<span>' + (!wonCount && !resume ? 'Jouer' : wonCount === TOTAL ? 'Rejouer' : 'Continuer') +
-      '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + '</small></span>';
+      '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + (homeStreak >= 2 ? ' · 🔥 ' + homeStreak : '') + '</small></span>';
     $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
       const s = chapterStars(ch);
       const any = Array.from({ length: 10 }, (__, k) => best[ch * 10 + k] != null).some(Boolean);
@@ -2565,42 +3064,199 @@ function panel(to) {
 
   if (to === 'map') {
     $('#heading').textContent = 'Parcours';
-    const tabs = document.createElement('div');
-    tabs.className = 'chapters';
+    const nStars = totalStars(), nCrowns = totalCrowns();
+    const nextSkinIdx = SKINS.findIndex(s => s[3] > nStars);
+    const nextSkin = nextSkinIdx >= 0 ? SKINS[nextSkinIdx] : null;
+
+    const nav = document.createElement('div');
+    nav.className = 'saga-nav';
+    nav.innerHTML = '<div class="saga-meta"><span>★ ' + nStars + '/' + MAX_STARS + ' · ♛ ' + nCrowns + '/' + TOTAL + '</span>' +
+      '<small>' + (nextSkin ? '<canvas class="saga-next-skin" width="48" height="48" aria-hidden="true"></canvas>' + nextSkin[0] + ' · ' + nextSkin[3] + ' ★' : 'Toutes les billes ★ !') + '</small></div>';
+    if (nextSkin) renderSkinIcon(nav.querySelector('.saga-next-skin'), nextSkinIdx, 'idle');
+    const pills = document.createElement('div');
+    pills.className = 'saga-pills';
+    const zones = [];
+    const pillEls = [];
+    let focusNode = null;
+    const scrollToEl = (el, smooth) => {
+      if (!el) return;
+      const br = body.getBoundingClientRect();
+      const tr = el.getBoundingClientRect();
+      const navH = nav.getBoundingClientRect().height;
+      const top = Math.max(0, body.scrollTop + (tr.top + tr.height / 2) - (br.top + navH + (br.height - navH) / 2));
+      if (smooth && !reduced && body.scrollTo) body.scrollTo({ top, behavior: 'smooth' });
+      else body.scrollTop = top;
+    };
     CHAPTERS.forEach((ch, idx) => {
+      const unlocked = isChapterUnlocked(idx);
       const st = chapterStars(idx);
-      const b = document.createElement('button');
-      b.className = 'chap' + (idx === mapChapter ? ' current' : '') + (st === 30 ? ' gold' : '');
-      b.style.setProperty('--ch', ch.color);
-      b.innerHTML = '<b>' + String(ch.id).padStart(2, '0') + '</b><small>' + st + '/30</small>';
-      b.setAttribute('aria-label', 'Chapitre ' + ch.id + ' ' + ch.name + ' ' + st + ' sur 30 étoiles');
-      b.onclick = () => { mapChapter = idx; tone(520 + idx * 24, 0.06); panel('map'); };
-      tabs.append(b);
+      const p = document.createElement('button');
+      p.className = 'saga-pill' + (idx === mapChapter ? ' current' : '') + (st === 30 ? ' gold' : '') + (!unlocked ? ' locked' : '');
+      p.style.setProperty('--ch', ch.color);
+      p.textContent = (unlocked ? '' : '🔒') + String(ch.id).padStart(2, '0');
+      p.setAttribute('aria-label', 'Chapitre ' + ch.id + ' ' + ch.name + (unlocked ? ' ' + st + ' sur 30 étoiles' : ' verrouillé'));
+      p.onclick = () => {
+        mapChapter = idx;
+        pillEls.forEach((el, j) => el.classList.toggle('current', j === idx));
+        tone(500 + idx * 24, 0.055);
+        scrollToEl(idx === Math.floor(resume / 10) && focusNode ? focusNode : zones[idx], true);
+      };
+      pills.append(p);
+      pillEls.push(p);
     });
-    body.append(tabs);
+    nav.append(pills);
+    body.append(nav);
 
-    const ch = CHAPTERS[mapChapter];
-    const head = document.createElement('div');
-    head.className = 'chaphead';
-    head.style.setProperty('--ch', ch.color);
-    head.innerHTML = '<h3>' + String(ch.id).padStart(2, '0') + ' · ' + ch.name.toUpperCase() + '</h3><small>' + ch.sub + '</small>';
-    body.append(head);
+    const track = document.createElement('div');
+    track.className = 'saga-track';
+    body.append(track);
 
-    const g = document.createElement('div');
-    g.className = 'grid';
-    body.append(g);
-    const from = mapChapter * 10, toIdx = Math.min(TOTAL, from + 10);
-    for (let i = from; i < toIdx; i++) {
-      const b = document.createElement('button');
-      b.className = 'route' + (i === resume ? ' current' : '');
-      b.innerHTML = (perfect[i] ? '<i class="crown" title="Parfait (3★ en un coup)">♛</i>' : '') +
-        String(i + 1).padStart(2, '0') + '<small>' + starsFor(i).map(v => v ? '<em>★</em>' : '☆').join('') + '</small>';
-      b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name + ' ' + starsFor(i).filter(Boolean).length + ' étoiles' + (perfect[i] ? ' parfait' : ''));
-      b.onclick = () => start(i);
-      g.append(b);
+    const summit = document.createElement('div');
+    summit.className = 'saga-summit' + (best[TOTAL - 1] != null ? ' gold' : '');
+    summit.innerHTML = best[TOTAL - 1] != null
+      ? '🏆 PRISON 8888 VAINCUE !<small>Liberté absolue — ' + nStars + '/' + MAX_STARS + ' étoiles</small>'
+      : '▲ SOMMET · PRISON 8888<small>Évade-toi étage par étage</small>';
+    track.append(summit);
+
+    const STAGE_H = 700, Y_BOT = 650, Y_TOP = 82, STEP = (Y_BOT - Y_TOP) / 9;
+
+    for (let idx = CHAPTERS.length - 1; idx >= 0; idx--) {
+      const ch = CHAPTERS[idx];
+      const pal = CHAPTER_THEMES[idx] || CHAPTER_THEMES[0];
+      const unlocked = isChapterUnlocked(idx);
+      const st = chapterStars(idx);
+      const prevWins = idx > 0 ? chapterWins(idx - 1) : CHAPTER_UNLOCK_REQ;
+      const from = idx * 10;
+      const hardIdx = hardIndexInChapter(idx);
+
+      const zone = document.createElement('section');
+      zone.className = 'saga-zone' + (!unlocked ? ' locked' : '');
+      zone.style.setProperty('--ch', ch.color);
+      zone.style.setProperty('--z1', pal[1]);
+      zone.style.setProperty('--z2', pal[2]);
+      zone.style.setProperty('--z3', pal[4]);
+      zones[idx] = zone;
+
+      const stage = document.createElement('div');
+      stage.className = 'saga-stage';
+
+      const pts = [];
+      for (let k = 0; k < 10; k++) {
+        const x = 180 + Math.sin(k * (Math.PI / 4.5) + (idx % 2 ? Math.PI : 0)) * 92;
+        const y = Y_BOT - k * STEP;
+        pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+      }
+
+      const segPath = ([x0, y0], [x1, y1]) => {
+        const my = ((y0 + y1) / 2).toFixed(1);
+        return 'M' + x0 + ' ' + y0 + 'C' + x0 + ' ' + my + ' ' + x1 + ' ' + my + ' ' + x1 + ' ' + y1;
+      };
+      const baseSegs = [];
+      const litSegs = [];
+      if (idx > 0) {
+        const d = segPath([180, STAGE_H], pts[0]);
+        baseSegs.push(d);
+        if (unlocked) litSegs.push(d);
+      }
+      for (let k = 0; k < 9; k++) {
+        const d = segPath(pts[k], pts[k + 1]);
+        baseSegs.push(d);
+        if (unlocked && best[from + k] != null) litSegs.push(d);
+      }
+      if (idx < CHAPTERS.length - 1) {
+        const d = segPath(pts[9], [180, 0]);
+        baseSegs.push(d);
+        if (unlocked && best[from + 9] != null) litSegs.push(d);
+      }
+
+      const baseD = baseSegs.join('');
+      const litD = litSegs.join('');
+      stage.innerHTML = sagaZoneBackdrop(idx, ch, pal) +
+        '<svg class="saga-svg" viewBox="0 0 360 ' + STAGE_H + '" aria-hidden="true">' +
+        '<path d="' + baseD + '" stroke="#0c091db8" stroke-width="13"/>' +
+        '<path d="' + baseD + '" stroke="#ffffff26" stroke-width="3" stroke-dasharray="6 9"/>' +
+        (litD ? '<path d="' + litD + '" stroke="' + ch.color + '" stroke-opacity=".3" stroke-width="13"/>' +
+          '<path d="' + litD + '" stroke="' + ch.color + '" stroke-width="4.2"/>' : '') +
+        '</svg>';
+
+      for (let k = 0; k < 10; k++) {
+        const i = from + k;
+        const [x, y] = pts[k];
+        const sArr = starsFor(i);
+        const sCount = sArr.filter(Boolean).length;
+        const isDone = best[i] != null;
+        const isCur = i === resume;
+        const isBoss = k === 9;
+        const isHard = i === hardIdx && !isBoss;
+
+        const b = document.createElement('button');
+        b.className = 'saga-node' + (isDone ? ' done' : '') + (sCount === 3 ? ' gold' : '') +
+          (isBoss ? ' boss' : '') + (isHard ? ' hard' : '') + (isCur ? ' current' : '') + (!unlocked ? ' locked' : '');
+        b.style.left = (x / 3.6) + '%';
+        b.style.top = (y / (STAGE_H / 100)) + '%';
+        b.disabled = !unlocked;
+
+        let inner = (unlocked ? String(i + 1).padStart(2, '0') : '🔒') +
+          '<span class="st">' + sArr.map(v => v ? '<em>★</em>' : '☆').join('') + '</span>';
+        if (perfect[i]) inner += '<i class="cr" aria-hidden="true">♛</i>';
+        else if (isBoss && unlocked && !isCur) inner += '<span class="badge">' + (i === TOTAL - 1 ? '8888' : 'FINAL') + '</span>';
+        else if (isHard && unlocked && !isCur && !isDone) inner += '<span class="badge">DÉFI</span>';
+        if (isCur && unlocked) {
+          inner += '<span class="tag-cur ' + (x > 190 ? 'left' : 'right') + '">' + LEVELS[i].name + '</span>';
+          inner += '<canvas class="saga-avatar" width="72" height="72" aria-hidden="true"></canvas>';
+        }
+        b.innerHTML = inner;
+        if (isCur && unlocked) {
+          renderSkinIcon(b.querySelector('.saga-avatar'), skin, 'happy');
+          focusNode = b;
+        }
+        b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name +
+          (unlocked ? ' ' + sCount + ' étoiles' + (perfect[i] ? ' parfait' : '') : ' verrouillé'));
+        b.onclick = () => start(i);
+        stage.append(b);
+      }
+
+      const gate = document.createElement('button');
+      gate.type = 'button';
+      gate.className = 'saga-gate' + (!unlocked ? ' locked' : '') + (st === 30 ? ' gold' : '');
+      const pct = unlocked ? Math.round((st / 30) * 100) : Math.min(100, Math.round((prevWins / CHAPTER_UNLOCK_REQ) * 100));
+      gate.innerHTML = '<span class="saga-gate-num">' + (unlocked ? String(ch.id).padStart(2, '0') : '🔒') + '</span>' +
+        '<div class="saga-gate-info"><b>' + ch.name.toUpperCase() + '</b>' +
+        '<small>' + (unlocked ? ch.sub : 'Termine ' + prevWins + '/' + CHAPTER_UNLOCK_REQ + ' niveaux du Ch. ' + idx + ' pour ouvrir') + '</small>' +
+        '<div class="saga-gate-bar"><i style="width:' + pct + '%"></i></div></div>' +
+        '<span class="saga-gate-stat">' + (unlocked ? st + '/30 ★' : prevWins + '/' + CHAPTER_UNLOCK_REQ) + '</span>';
+      gate.onclick = () => {
+        if (!unlocked) {
+          tone(180, 0.08, 0, 'square');
+          buzz(12);
+          gate.classList.remove('bump');
+          void gate.offsetWidth;
+          gate.classList.add('bump');
+        } else {
+          start(from);
+        }
+      };
+
+      zone.append(stage, gate);
+      track.append(zone);
     }
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · ♛ ' + totalCrowns() + '/' + TOTAL + ' parfaits (3★ en un coup).');
-    button('Accueil', goHome);
+
+    const foot = document.createElement('div');
+    foot.className = 'saga-foot';
+    const homeBtn = document.createElement('button');
+    homeBtn.className = 'row';
+    homeBtn.textContent = 'Accueil';
+    homeBtn.onclick = goHome;
+    foot.append(homeBtn);
+    track.append(foot);
+
+    requestAnimationFrame(() => {
+      scrollToEl(focusNode || zones[mapChapter] || zones[0], false);
+      const activePill = pillEls[mapChapter];
+      if (activePill) {
+        pills.scrollLeft = Math.max(0, activePill.offsetLeft - (pills.clientWidth - activePill.offsetWidth) / 2);
+      }
+    });
   } else if (to === 'daily') {
     const plan = getDailyPlan();
     const doneCount = dailySave.done.filter(Boolean).length;
@@ -2698,7 +3354,7 @@ function panel(to) {
           announcements.length = 0;
           pendingSkins.clear();
           showAnnouncement();
-          best = []; collected = []; perfect = []; bestTime = []; resume = 0; skin = 0;
+          best = []; collected = []; perfect = []; bestTime = []; resume = 0; unlockedMax = 0; skin = 0;
           dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
           selectSkin(); save(); tone(280, 0.15); panel(to);
         }, 'row danger');
@@ -2749,7 +3405,7 @@ $('#next').onclick = () => {
     } else {
       panel('daily');
     }
-  } else if (level === TOTAL - 1) {
+  } else if (level === TOTAL - 1 || !isChapterUnlocked(Math.floor((level + 1) / 10))) {
     panel('map');
   } else {
     start(level + 1);
@@ -2794,12 +3450,18 @@ function frame(now) {
       specks = specks.filter(s => s.l > 0);
       for (const rg of rings) rg.l -= 1 / 120;
       rings = rings.filter(rg => rg.l > 0);
+      for (const f of floats) { f.y -= 32 / 120; f.l -= 1 / 120; }
+      floats = floats.filter(f => f.l > 0);
       if (shake > 0) shake = Math.max(0, shake - 28 / 120);
       if (state.won) {
-        if (!specks.length && !rings.length) $('#win').hidden = false;
+        if (!specks.length && !rings.length) revealWin();
       } else {
         runMs += 1000 / 120;
         stepState(state, 1 / 120, hand, handleEvent);
+        if (!state.got && state.L.star) {
+          const sd = Math.hypot(state.L.star[0] - state.ball.x, state.L.star[1] - state.ball.y);
+          if (sd < minStarDist) minStarDist = sd;
+        }
       }
       acc -= 1 / 120;
     }
@@ -2809,8 +3471,11 @@ function frame(now) {
     }
     if (!state.won || $('#win').hidden) {
       renderer.draw({
-        state, hand, specks, rings, trail, skin, shake,
+        state, hand, specks, rings, floats, trail, skin, shake,
         nightMode: activeDailyMod()?.id === 'night',
+        chapter: Math.floor(level / 10),
+        streak: chain.length,
+        fallText,
         playX, playY, viewW, viewH, t: now / 1000,
       });
     }

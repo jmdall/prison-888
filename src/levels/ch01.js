@@ -144,8 +144,9 @@ export const CHAPTER_LEVELS = [
   {
     name: 'Grand toit',
     n: [1, 3, 5], m: [152, 132, 108], h: [72, 82, 64],
-    p: [['spring', 224], ['arm', 132, 1]], star: [252, 98], low: 1, par: 6,
-    tip: 'Combine ressort jaune et rampe orange relevée pour atteindre la corniche haute.',
+    p: [['spring', 224], ['arm', 132, 1]], walls: [[266, 128, 10, 56]],
+    caps: [1, 2, 2], star: [252, 98], low: 1, par: 6,
+    tip: 'Relève impérativement la rampe orange avant le saut : un muret bloque le passage bas et tes coups sont comptés !',
     help: 'Relève le pont orange de droite. Passe à 2 à gauche, puis le 3 central à 5 après le saut. Termine par 7 à droite.',
     _sol: {
       par: [

@@ -1,19 +1,21 @@
 // Chapitre 10 : Prison 8888 (Niveaux 91–100) — Le grand final multi-mécaniques.
 export const CHAPTER_LEVELS = [
-  // 91 — Double ressort vertical : ressort bas -> gravité -> plafond -> retombe en 1 -> ressort haut -> sortie bas-droite !
+  // 91 — Double ressort vertical câblé
   {
     name: 'Quadruple saut',
     layout: 'tower',
-    n: [4, 6, 1, 0], m: [116, 116, 344, 316], h: [62, 62, 60, 60],
+    n: [3, 5, 1, 1], m: [116, 116, 344, 316], h: [62, 62, 60, 60],
     p: [['spring', 178], ['spring', 404]], extra: [[138, 54, 84]], startDigit: 2, low: 1,
     openBottom: [1, 3], openTop: [3], exit: { x: 267, y: 449, top: false },
+    links: [[2, 3, -1], [0, 1], [3, 0, -1], [3, 1, -1]], caps: [3, 0, 1, 1],
     gravs: [[212, 295, -1], [93, 73, 1]], turns: [[290, 73, -1], [68, 106, 1]],
-    star: [226, 104], par: 4,
-    tip: 'Deux ressorts et deux anneaux de gravité : boucle le grand tour de la tour en bondissant !',
-    help: 'Passe 1 (haut gauche) à 5, 2 (haut droite) à 7, 3 (bas gauche) à 2 et 4 (bas droite) à 1 : la bille enchaîne les deux ressorts et les deux anneaux jusqu’à la sortie !',
+    star: [226, 104], par: 5,
+    tip: 'Haut droite est FIXE et piloté par haut gauche, mais ouvrir bas droite recule haut gauche de 1 !',
+    help: 'Passe 3 à 2 (4 recule à 0), clique 1 deux fois (3→5, 2 passe à 7) pour monter en haut à gauche. Une fois la bille en vol, ouvre 4 (0→1, 1 recule à 4) puis clique 1 une 3e fois (4→5) !',
     _sol: {
       par: [
-        [0.05, ['d0', 'd1', 'd2', 'd3']],
+        [0.05, ['d0', 'd0', 'd2']],
+        { when: s => s.ball.g > 0 && s.ball.y < 140 && s.ball.x < 120, do: ['d3', 'd0'] },
       ],
     },
   },
@@ -167,25 +169,26 @@ export const CHAPTER_LEVELS = [
       ],
     },
   },
-  // 100 (Grand Boss Final — Prison 8888) : Tour 2×2 + Catapulte + Portail diagonal + Câbles + Porte turquoise + Gravité + Sortie haute !
+  // 100 (Grand Boss Final — Prison 8888) : Tour 2×2 + Catapulte + Portail diagonal + Câbles en 2 phases + Porte turquoise + Gravité + Sortie haute !
   {
     name: 'Prison 8888',
     layout: 'tower',
-    n: [1, 0, 3, 0], m: [128, 110, 332, 332], h: [60, 62, 62, 62],
+    n: [0, 9, 4, 9], m: [128, 110, 332, 332], h: [60, 62, 62, 62],
     p: [['launch', 188], ['gate', 394]],
     walls: [[138, 226, 84, 10]],
     openBottom: [1], openTop: [1, 3], exit: { x: 267, y: 6, top: true },
     warps: [[288, 176, 93, 360, 1]],
     gravs: [[210, 384, -1]],
-    links: [[0, 1], [3, 2, -1]], caps: [1, 0, 0, 1],
-    star: [180, 120], low: 1, par: 3,
-    tip: 'L’ultime évasion : catapulte, portail diagonal, pont turquoise, câbles et fusée anti-gravité !',
-    help: 'Passe haut gauche (1→2, haut droite FIXE passe à 1) et tire la catapulte vers le milieu de la plaque pour prendre le cristal vers le portail. En bas à gauche, attends le pont turquoise puis touche bas droite (0→1, bas gauche FIXE passe 3→2) !',
+    links: [[0, 1], [3, 1, -1], [3, 2, -1]], caps: [4, 0, 0, 2],
+    star: [180, 120], low: 1, par: 7,
+    tip: 'L’ultime évasion en 2 temps : ouvrir le bas referme haut droite ! Garde 2 coups sur haut gauche pour rouvrir la sortie du toit.',
+    help: 'Clique haut gauche 2 fois (0→2, haut droite passe 9→1) et tire la catapulte vers le portail. En bas à gauche, guette le pont turquoise puis clique bas droite 2 fois (9→1, bas gauche 4→2, haut droite 1→9). Une fois la bille sous le toit droit, clique haut gauche 2 dernières fois (haut droite 9→1) !',
     _sol: {
       par: [
-        [0.05, 'd0'],
+        [0.05, ['d0', 'd0']],
         { when: s => s.ball.ride === 0 && s.ball.x > 165, do: 'b0' },
-        { when: s => s.ball.y > 330 && s.ball.x < 130 && s.bridges[1].active && s.bridges[1].phase < 0.3, do: 'd3' },
+        { when: s => s.ball.y > 330 && s.ball.x < 130 && s.bridges[1].active && s.bridges[1].phase < 0.3, do: ['d3', 'd3'] },
+        { when: s => s.ball.g < 0 && s.ball.x > 240 && s.ball.y < 200, do: ['d0', 'd0'] },
       ],
     },
   },

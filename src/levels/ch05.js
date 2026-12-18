@@ -115,20 +115,16 @@ export const CHAPTER_LEVELS = [
   // 48
   {
     name: 'Apesanteur',
-    n: [4, 3, 0], m: [148, 138, 138], h: [72, 72, 72],
-    p: [['arm', 148, 1], ['rail', 66]], gravs: [[116, 114, -1], [246, 128, -1]], warp: [128, 174, 246, 128],
-    exit: { x: 312, y: 6, top: true },
-    star: [180, 82], low: 0, par: 2,
-    tip: 'Rampe baissée = portail direct vers le second anneau ! Rampe relevée = plafond central pour le cristal.',
-    help: 'Raccourci : laisse le pont orange baissé, passe gauche (4→5) et droite (0→1). Pour le cristal, relève le pont orange avant de partir, traverse le centre (3→5) et ouvre aussi droite (0→1).',
+    n: [3, 3, 0], m: [148, 138, 138], h: [72, 72, 72],
+    p: [['flip', 148, 1], ['gate', 66]], gravs: [[116, 128, -1]],
+    caps: [2, 2, 1], exit: { x: 312, y: 6, top: true },
+    star: [180, 82], low: 0, par: 5,
+    tip: 'La bascule s’inverse à chaque +1 : ouvre droite d’abord pour prendre le plafond central et le cristal !',
+    help: 'Ouvre d’abord droite (0→1), puis passe gauche (3→5) : la bascule relevée t’envoie dans l’anneau. Au plafond du centre, guette le pont turquoise puis passe 3→5.',
     _sol: {
       par: [
-        [0.05, ['d0', 'd2']],
-      ],
-      star: [
-        [0.05, ['b0:-1', 'd0']],
-        { when: s => s.ball.g < 0 && s.ball.x > 165, do: ['d1', 'd1'] },
-        { when: s => s.ball.x > 250, do: 'd2' },
+        [0.05, ['d2', 'd0', 'd0']],
+        { when: s => s.ball.g < 0 && s.ball.x > 165 && s.bridges[1].active && s.bridges[1].phase < 0.3, do: ['d1', 'd1'] },
       ],
     },
   },
