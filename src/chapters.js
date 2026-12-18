@@ -11,6 +11,19 @@ export const CHAPTERS = [
   { id: 10, name: 'Prison 8888', sub: 'Le grand final multi-mécaniques', color: '#ff527b' },
 ];
 
+export const CHAPTER_THEMES = [
+  ['#100f29', '#141130', '#262052', '#563172', '#221839', '#0d0a20'], // 1 Les toits
+  ['#0a1722', '#0d1d2b', '#163647', '#235c68', '#132a36', '#08111a'], // 2 Les machines
+  ['#120e2b', '#171136', '#2b1e5c', '#542f87', '#231645', '#0e0a21'], // 3 Les passages
+  ['#1c1121', '#231529', '#422238', '#733848', '#2e1828', '#130b17'], // 4 Demi-tour
+  ['#0a1529', '#0d1b33', '#142d57', '#1f4f82', '#102442', '#070f1e'], // 5 Gravité
+  ['#1c0d25', '#23102f', '#42174a', '#70246b', '#2e1138', '#13081a'], // 6 Câblage
+  ['#1a1423', '#21192c', '#382a3e', '#614346', '#291e2e', '#120d19'], // 7 La Tour 88/88
+  ['#09191c', '#0c2024', '#12383b', '#1d5e58', '#0f2c2f', '#071214'], // 8 Ascension
+  ['#0c102e', '#10153a', '#1d2461', '#323c8f', '#171c4a', '#080b21'], // 9 Double circuit
+  ['#200b1b', '#280d22', '#4a1430', '#7a1f42', '#330e24', '#150712'], // 10 Prison 8888
+];
+
 // [name, fill, shade, starsRequired, faceType, trailType, tagline, optionalAchievementsRequired]
 export const SKINS = [
   ['Soleil', '#ffe367', '#ffad2e', 0, 'classic', 'spark', 'Sourire classique'],

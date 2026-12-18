@@ -2,7 +2,7 @@
 
 Jeu de puzzle hors ligne sur afficheurs 7 segments : **100 niveaux** répartis en **10 chapitres** (300 étoiles, 21 succès et 14 billes), incluant les modes **Demi-tour**, **Gravité inversée**, **Câblage** et la **Tour verticale 2×2 (88/88)**.
 
-Le menu **Succès** affiche 21 objectifs dont 3 secrets. Comète devient disponible à 6 succès et Éclipse à 15. Les anciennes sauvegardes donnent automatiquement les succès déductibles des records et de la série quotidienne enregistrée. Les nouveaux compteurs démarrent à la mise à jour. Les séries en cours pour Intouchable et Obstiné se jouent en une session.
+Le menu **Succès** affiche 21 objectifs dont 3 secrets. Comète devient disponible à 6 succès et Éclipse à 15. Les anciennes sauvegardes donnent automatiquement les succès déductibles des records et de la série quotidienne enregistrée. Les nouveaux compteurs démarrent à la mise à jour. La série en cours pour Obstiné se joue en une session ; celle d’Intouchable est conservée entre deux victoires (et réinitialisée si un essai est abandonné).
 
 - **Obstiné** compte uniquement les chutes sur un même niveau. Un redémarrage manuel ne rapporte aucune chute.
 - **Sans filet** exige un coup parfait sans aide. Un indice consulté reste enregistré pour ce niveau jusqu’à sa prochaine victoire validée, même après fermeture du jeu.

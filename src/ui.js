@@ -1,7 +1,7 @@
 import { achievementList, mechanics, readStats } from './achievements.js';
 import { layoutMetrics, isManualBridge, createState, changeDigit, tuneBridge, stepState } from './engine.js';
-import { CHAPTERS, SKINS } from './chapters.js';
-import { createRng, drawLogo, renderSkinIcon, createRenderer, createHeroRenderer } from './render.js';
+import { CHAPTERS, CHAPTER_THEMES, SKINS } from './chapters.js';
+import { createRng, drawLogo, renderSkinIcon, createRenderer, createHeroRenderer, sagaZoneBackdrop } from './render.js';
 import { LEVELS } from './levels/index.js';
 
 const $ = s => document.querySelector(s);
@@ -14,6 +14,7 @@ drawLogo($('#logo').getContext('2d'));
 
 const TOTAL = LEVELS.length;
 const MAX_STARS = TOTAL * 3;
+const CHAPTER_UNLOCK_REQ = 7;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
 
@@ -21,11 +22,11 @@ const DAILY_MODS = [
   { id: 'night', name: 'Mode Nuit', desc: 'Un halo lumineux suit la bille dans l’obscurité.' },
   { id: 'nohint', name: 'Instinct pur', desc: 'Indice verrouillé : résous les 3 niveaux sans aide !' },
   { id: 'crystal', name: 'Chasseur de cristal', desc: 'Attrape le cristal avant de sortir pour valider !' },
-  { id: 'par', name: 'Par strict', desc: 'Termine dans la limite de gestes max pour valider !' },
+  { id: 'par', name: 'Gestes limités', desc: 'Termine dans la limite de gestes max pour valider !' },
 ];
 
 let best = [], collected = [], perfect = [], bestTime = [];
-let view = 'home', returnTo = 'home', skin = 0, haptic = false, timerOn = false, resume = 0, on = true, local = true;
+let view = 'home', returnTo = 'home', skin = 0, haptic = true, timerOn = false, resume = 0, unlockedMax = 0, on = true, local = true;
 let mapChapter = 0;
 let dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
 let dailyStage = null; // null = normal mode, 0..2 = playing Daily Challenge stage
@@ -124,10 +125,19 @@ try {
   }
   const p = JSON.parse(localStorage.getItem('prison888.mobile') || '{}');
 
-  haptic = !!p.haptic;
+  haptic = p.haptic !== false;
   timerOn = !!p.timerOn;
   on = p.on !== false;
-  if (Number.isInteger(p.resume) && LEVELS[p.resume]) resume = p.resume;
+  if (Number.isInteger(p.unlockedMax)) {
+    unlockedMax = Math.max(0, Math.min(CHAPTERS.length - 1, p.unlockedMax));
+  } else {
+    for (let i = 0; i < TOTAL; i++) if (best[i] != null) unlockedMax = Math.max(unlockedMax, Math.floor(i / 10));
+  }
+  syncUnlocks();
+  if (Number.isInteger(p.resume) && LEVELS[p.resume] && isChapterUnlocked(Math.floor(p.resume / 10))) resume = p.resume;
+  if (Array.isArray(p.chain)) {
+    chain = [...new Set(p.chain.filter(i => Number.isInteger(i) && i >= 0 && i < TOTAL))];
+  }
   const ds = JSON.parse(localStorage.getItem('prison888.daily') || 'null');
   if (ds && typeof ds === 'object') {
     dailySave = {
@@ -147,7 +157,7 @@ try {
 function save() {
   saveStats();
   try {
-    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume }));
+    localStorage.setItem('prison888.mobile', JSON.stringify({ on, haptic, timerOn, skin, resume, unlockedMax, chain: attemptOpen ? [] : chain.slice(-TOTAL) }));
     localStorage.setItem('prison888.v2', JSON.stringify([best, collected, perfect, bestTime]));
     localStorage.setItem('prison888.daily', JSON.stringify(dailySave));
   } catch {
@@ -215,6 +225,31 @@ function chapterStars(ch) {
   return n;
 }
 
+function chapterWins(ch) {
+  let n = 0;
+  const from = ch * 10, to = Math.min(TOTAL, from + 10);
+  for (let i = from; i < to; i++) if (best[i] != null) n++;
+  return n;
+}
+
+function syncUnlocks() {
+  while (unlockedMax < CHAPTERS.length - 1 && chapterWins(unlockedMax) >= CHAPTER_UNLOCK_REQ) unlockedMax++;
+}
+
+function isChapterUnlocked(ch) {
+  return ch <= 0 || ch <= unlockedMax;
+}
+
+function hardIndexInChapter(ch) {
+  const from = ch * 10;
+  const score = l => l.par + (l.caps?.some(c => c != null) ? 2 : 0) + (l.links?.length ? 2 : 0);
+  let pick = from + 5;
+  for (let k = 4; k <= 7; k++) {
+    if (LEVELS[from + k] && score(LEVELS[from + k]) > score(LEVELS[pick])) pick = from + k;
+  }
+  return pick;
+}
+
 function selectSkin() {
   document.documentElement.style.setProperty('--orb', SKINS[skin][1]);
   document.documentElement.style.setProperty('--shade', SKINS[skin][2]);
@@ -228,8 +263,9 @@ function soundIcon() {
 }
 
 let level = 0, state = null, hand = null, hintStage = 0;
-let specks = [], rings = [], trail = [];
-let shake = 0, hitstop = 0, runMs = 0;
+let specks = [], rings = [], floats = [], trail = [];
+let shake = 0, hitstop = 0, runMs = 0, minStarDist = Infinity, fallText = 'Nouvel essai !';
+let winCue = null, winTimers = [];
 
 const INTRO_RULES = {
   0: 'Touche un chiffre pour ajouter 1. La bille roule vers la sortie verte.',
@@ -259,6 +295,20 @@ function burst(x, y, c, n, speed = 100) {
 function ring(x, y, maxR, c, maxL = 0.28) {
   if (reduced) return;
   rings.push({ x, y, r: 6, maxR, c, l: maxL, maxL });
+}
+
+function addFloat(x, y, text, c, s = 1, maxL = 0.72) {
+  if (reduced) return;
+  floats.push({ x: Math.max(28, Math.min(332, x)), y, text, c, s, l: maxL, maxL });
+}
+
+function popCombo(x, y, c) {
+  if (combo >= 2) addFloat(x, y - 16, '×' + combo, c, 1 + Math.min(0.35, (combo - 2) * 0.1));
+}
+
+function clearWinTimers() {
+  for (const id of winTimers) clearTimeout(id);
+  winTimers = [];
 }
 
 function addShake(amount) {
@@ -394,7 +444,16 @@ function updateHud() {
     lvlBtn.setAttribute('aria-label', 'Choisir le parcours');
   }
   $('#name').textContent = L.name;
-  $('#moves').textContent = String(state.moves).padStart(2, '0');
+  const stEl = $('#streak');
+  stEl.hidden = chain.length < 2;
+  if (chain.length >= 2) {
+    stEl.textContent = '🔥' + chain.length;
+    stEl.classList.toggle('hot', chain.length >= 3);
+    stEl.setAttribute('aria-label', 'Série de ' + chain.length + ' victoires');
+  }
+  const mvEl = $('#moves');
+  mvEl.textContent = String(state.moves).padStart(2, '0');
+  mvEl.classList.toggle('over', state.moves > L.par);
   const tEl = $('#timer');
   tEl.hidden = !timerOn;
   if (timerOn) tEl.textContent = (runMs / 1000).toFixed(1) + 's';
@@ -414,7 +473,8 @@ function updateHud() {
   $('#objectives').innerHTML = ['Sortie', 'Cristal', L.par + (L.par === 1 ? ' geste max' : ' gestes max')].map((s, i) => {
     const done = starsFor(level)[i];
     const live = [state.won, state.got, state.moves <= L.par][i];
-    return '<span class="' + (done ? 'done' : live ? 'live' : '') + '">' + (done ? '★ ' : '☆ ') + s + '</span>';
+    const miss = i === 2 && !done && state.moves > L.par;
+    return '<span class="' + (done ? 'done' : live ? 'live' : miss ? 'miss' : '') + '">' + (done ? '★ ' : '☆ ') + s + '</span>';
   }).join('');
 
   const labels = L.layout === 'tower' ? ['Haut gauche', 'Haut droite', 'Bas gauche', 'Bas droite'] : ['Gauche', 'Milieu', 'Droite'];
@@ -426,8 +486,10 @@ function updateHud() {
     if (kb) {
       kb.disabled = rem === 0;
       const linked = L.links?.some(l => l[0] === i);
+      const cur = state.digits[i];
       const tag = rem != null ? (rem === 0 ? 'FIXE' : '×' + rem) : (linked ? '⚡' : '');
-      kb.innerHTML = (L.layout === 'tower' ? '<i>' + (i + 1) + '</i>' : '') + '+1' + (tag ? '<small>' + tag + '</small>' : '');
+      const sub = rem === 0 ? '' : '<em>' + cur + '→' + ((cur + 1) % 10) + '</em>';
+      kb.innerHTML = (L.layout === 'tower' ? '<i>' + (i + 1) + '</i>' : '') + '<span>+1</span>' + sub + (tag ? '<small>' + tag + '</small>' : '');
     }
     const aria = labels[i] + ' · ' + state.digits[i] + ' → ' + ((state.digits[i] + 1) % 10);
     document.querySelectorAll('[data-i="' + i + '"]').forEach(el => el.setAttribute('aria-label', aria));
@@ -464,6 +526,7 @@ function handleEvent(ev, a, b, c) {
     addHitstop(0.042);
     comboTone(1, 'triangle', 0.18);
     tone(880, 0.18, 0.05);
+    popCombo(state.ball.x, state.ball.y, '#ffb757');
     updateHud();
   } else if (ev === 'tune') {
     tone(b < 0 ? 740 : 410, 0.12);
@@ -475,12 +538,14 @@ function handleEvent(ev, a, b, c) {
     addShake(3);
     comboTone(0, 'sine', 0.16);
     tone(PENTA[Math.min(PENTA.length - 1, combo + 1)], 0.16, 0.05);
+    popCombo(state.ball.x, state.ball.y, '#ffde72');
   } else if (ev === 'bounce') {
     tone(190, 0.085);
     burst(state.ball.x, state.ball.y + 9 * state.ball.g, '#ffde72', 5);
   } else if (ev === 'turn') {
     buzz(10);
     comboTone(0, 'triangle', 0.12);
+    popCombo(a, b, '#ffbe55');
     burst(a, b, '#ffbe55', 14);
     ring(a, b, 28, '#ffbe55', 0.24);
   } else if (ev === 'grav') {
@@ -499,6 +564,7 @@ function handleEvent(ev, a, b, c) {
     addHitstop(0.045);
     comboTone(2, 'sine', 0.18);
     tone(1174.66, 0.16, 0.07);
+    popCombo(c, state.ball.y, '#e3a6ff');
     trail = [];
   } else if (ev === 'star') {
     buzz(24);
@@ -507,16 +573,23 @@ function handleEvent(ev, a, b, c) {
     addShake(3);
     addHitstop(0.045);
     tone(880, 0.15); tone(1318.5, 0.22, 0.07);
+    addFloat(L.star[0], L.star[1] - 14, '+1 ★', '#ffe352', 1.12);
     updateHud();
   } else if (ev === 'win') {
     finish();
   } else if (ev === 'fall') {
+    const { H, exit } = layoutMetrics(L);
     retries++;
     combo = 0;
+    fallText = !!a === !!exit.top && Math.abs(state.ball.x - exit.x) < W * 0.9
+      ? 'Sortie frôlée !'
+      : !state.got && L.star && minStarDist < 42
+        ? 'Cristal frôlé !'
+        : 'Nouvel essai !';
     buzz(30);
     addShake(6.5);
     tone(123, 0.38);
-    burst(state.ball.x, a ? 14 : layoutMetrics(L).H - 14, '#ff7090', 18, 125);
+    burst(state.ball.x, a ? 14 : H - 14, '#ff7090', 18, 125);
   } else if (ev === 'restart') {
     start(level, true, dailyStage);
   }
@@ -548,13 +621,18 @@ function start(i, again = false, dailyIdx = null) {
   }
   state = createState(LEVELS[i]);
   if (!again) hintStage = 0;
+  clearWinTimers();
+  winCue = null;
   combo = 0;
   shake = 0;
   hitstop = 0;
   runMs = 0;
+  minStarDist = Infinity;
+  fallText = 'Nouvel essai !';
   trail = [];
   specks = [];
   rings = [];
+  floats = [];
   buildControls(state.L);
   mountHandles();
   $('#win').hidden = true;
@@ -633,8 +711,10 @@ function finish() {
       dailyNote = '⚠️ Condition « ' + plan.mod.name + ' » non remplie pour le Défi du jour.';
     }
   } else {
-    const remaining = LEVELS.findIndex((_, i) => best[i] == null);
-    resume = level < TOTAL - 1 && best[level + 1] == null ? level + 1 : remaining >= 0 ? remaining : level;
+    syncUnlocks();
+    const canNext = level < TOTAL - 1 && best[level + 1] == null && isChapterUnlocked(Math.floor((level + 1) / 10));
+    const remaining = LEVELS.findIndex((_, i) => best[i] == null && isChapterUnlocked(Math.floor(i / 10)));
+    resume = canNext ? level + 1 : remaining >= 0 ? remaining : level;
   }
 
   if (qualified) {
@@ -653,19 +733,18 @@ function finish() {
   stats.daily = Math.max(stats.daily || 0, dailySave.streak);
   announce(previous);
   save();
-  buzz([24, 55, 40]);
+  addHitstop(0.055);
+  buzz([18, 40, 28]);
   updateHud();
   burst(exit.x, exit.top ? 28 : exit.y + 4, '#70ffe1', 45, 135);
   ring(exit.x, exit.top ? 28 : exit.y + 4, 54, '#70ffe1', 0.42);
+  tone(659.25, 0.14);
+  tone(987.77, 0.18, 0.05);
 
   const chapterEnd = dailyStage == null && ((level + 1) % 10 === 0);
   const grandFinale = dailyStage == null && level === TOTAL - 1;
-  if (grandFinale || chapterEnd || dailyClearedAll) {
-    fireworks(H);
-    [523, 659, 784, 1046, 1318].forEach((n, j) => tone(n, 0.36, j * 0.08));
-  } else {
-    [523, 659, 784, 1046].forEach((n, j) => tone(n, 0.33, j * 0.085));
-  }
+  if (grandFinale || chapterEnd || dailyClearedAll) fireworks(H);
+  winCue = { earned: starsFor(level), fresh: run, big: grandFinale || chapterEnd || dailyClearedAll || isPerfectRun };
 
   const nowStars = totalStars();
   const ch = CHAPTERS[Math.floor(level / 10)];
@@ -682,7 +761,8 @@ function finish() {
             : 'Bille libérée !';
 
   const timeStr = timerOn ? (' · ' + (elapsed / 1000).toFixed(1) + 's' + (newTimeRecord ? ' ⚡' : '')) : '';
-  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + timeStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
+  const streakStr = chain.length >= 2 ? (' · 🔥 ' + chain.length) : '';
+  $('#score').textContent = state.moves + (state.moves === 1 ? ' geste' : ' gestes') + ' · Record ' + best[level] + timeStr + streakStr + ' · ★ ' + nowStars + '/' + MAX_STARS;
 
   $('#prize').innerHTML = starsFor(level).map((earned, i) =>
     '<div class="' + (run[i] ? 'fresh' : earned ? 'saved' : 'missed') + '">' + (earned ? '★' : '☆') +
@@ -695,7 +775,9 @@ function finish() {
     ? '♛ Coup parfait ! 3 étoiles en une fois !'
     : starsFor(level).every(Boolean)
       ? 'Trois étoiles cumulées !'
-      : 'Les étoiles restent acquises entre les essais.');
+      : !starsFor(level)[2] && state.moves === L.par + 1
+        ? 'Presque ! À 1 geste de l’objectif.'
+        : 'Les étoiles restent acquises entre les essais.');
 
   SKINS.forEach((s, i) => {
     if (s[3] > before && s[3] <= nowStars) pendingSkins.add(i);
@@ -708,7 +790,39 @@ function finish() {
   if (dailyStage != null) {
     $('#next').textContent = dailyStage < 2 ? 'Étape suivante (' + (dailyStage + 2) + '/3) →' : 'Voir le Défi du jour';
   } else {
-    $('#next').textContent = level === TOTAL - 1 ? 'Voir les parcours' : 'Défi suivant →';
+    const nextLocked = level < TOTAL - 1 && !isChapterUnlocked(Math.floor((level + 1) / 10));
+    $('#next').textContent = level === TOTAL - 1 || nextLocked ? 'Voir les parcours' : 'Défi suivant →';
+  }
+}
+
+function revealWin() {
+  if (!$('#win').hidden) return;
+  $('#win').hidden = false;
+  const cue = winCue;
+  winCue = null;
+  if (!cue) return;
+  clearWinTimers();
+  const notes = [523.25, 659.25, 783.99];
+  const delays = [80, 240, 400];
+  delays.forEach((ms, i) => {
+    winTimers.push(setTimeout(() => {
+      if (view !== 'game' || $('#win').hidden) return;
+      if (cue.earned[i]) {
+        tone(notes[i], 0.22, 0, cue.fresh[i] ? 'triangle' : 'sine');
+        if (cue.fresh[i]) tone(notes[i] * 2, 0.16, 0.03, 'sine');
+        buzz(cue.fresh[i] ? 18 : 9);
+      } else {
+        tone(210, 0.07, 0, 'sine');
+      }
+    }, ms));
+  });
+  if (cue.big) {
+    winTimers.push(setTimeout(() => {
+      if (view !== 'game' || $('#win').hidden) return;
+      tone(1046.5, 0.34, 0, 'triangle');
+      tone(1318.5, 0.4, 0.07, 'sine');
+      buzz([20, 45, 35]);
+    }, 540));
   }
 }
 
@@ -725,8 +839,10 @@ function updateDailyButton() {
 function switchScreen(to) {
   hand = null;
   acc = 0;
+  if (to !== 'game') clearWinTimers();
   view = to;
-  $('#panel').classList.toggle('scroll-panel', to === 'trophies' || to === 'skins');
+  $('#panel').classList.toggle('scroll-panel', to === 'trophies' || to === 'skins' || to === 'map');
+  $('#panel').classList.toggle('map-panel', to === 'map');
   $('#home').hidden = to !== 'home';
   $('#board').hidden = to !== 'game';
   $('#panel').hidden = to === 'home' || to === 'game';
@@ -738,8 +854,9 @@ function switchScreen(to) {
     const next = SKINS.find(s => s[3] > n);
     const wonCount = best.filter(v => v != null).length;
     $('#tally').textContent = '★' + n + '/' + MAX_STARS + (crowns ? ' ♛' + crowns : '');
+    const homeStreak = attemptOpen ? 0 : chain.length;
     $('#play').innerHTML = '<span>' + (!wonCount && !resume ? 'Jouer' : wonCount === TOTAL ? 'Rejouer' : 'Continuer') +
-      '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + '</small></span>';
+      '<small>' + String(resume + 1).padStart(2, '0') + ' · ' + LEVELS[resume].name + (homeStreak >= 2 ? ' · 🔥 ' + homeStreak : '') + '</small></span>';
     $('#progress').innerHTML = CHAPTERS.map((_, ch) => {
       const s = chapterStars(ch);
       const any = Array.from({ length: 10 }, (__, k) => best[ch * 10 + k] != null).some(Boolean);
@@ -775,42 +892,199 @@ function panel(to) {
 
   if (to === 'map') {
     $('#heading').textContent = 'Parcours';
-    const tabs = document.createElement('div');
-    tabs.className = 'chapters';
+    const nStars = totalStars(), nCrowns = totalCrowns();
+    const nextSkinIdx = SKINS.findIndex(s => s[3] > nStars);
+    const nextSkin = nextSkinIdx >= 0 ? SKINS[nextSkinIdx] : null;
+
+    const nav = document.createElement('div');
+    nav.className = 'saga-nav';
+    nav.innerHTML = '<div class="saga-meta"><span>★ ' + nStars + '/' + MAX_STARS + ' · ♛ ' + nCrowns + '/' + TOTAL + '</span>' +
+      '<small>' + (nextSkin ? '<canvas class="saga-next-skin" width="48" height="48" aria-hidden="true"></canvas>' + nextSkin[0] + ' · ' + nextSkin[3] + ' ★' : 'Toutes les billes ★ !') + '</small></div>';
+    if (nextSkin) renderSkinIcon(nav.querySelector('.saga-next-skin'), nextSkinIdx, 'idle');
+    const pills = document.createElement('div');
+    pills.className = 'saga-pills';
+    const zones = [];
+    const pillEls = [];
+    let focusNode = null;
+    const scrollToEl = (el, smooth) => {
+      if (!el) return;
+      const br = body.getBoundingClientRect();
+      const tr = el.getBoundingClientRect();
+      const navH = nav.getBoundingClientRect().height;
+      const top = Math.max(0, body.scrollTop + (tr.top + tr.height / 2) - (br.top + navH + (br.height - navH) / 2));
+      if (smooth && !reduced && body.scrollTo) body.scrollTo({ top, behavior: 'smooth' });
+      else body.scrollTop = top;
+    };
     CHAPTERS.forEach((ch, idx) => {
+      const unlocked = isChapterUnlocked(idx);
       const st = chapterStars(idx);
-      const b = document.createElement('button');
-      b.className = 'chap' + (idx === mapChapter ? ' current' : '') + (st === 30 ? ' gold' : '');
-      b.style.setProperty('--ch', ch.color);
-      b.innerHTML = '<b>' + String(ch.id).padStart(2, '0') + '</b><small>' + st + '/30</small>';
-      b.setAttribute('aria-label', 'Chapitre ' + ch.id + ' ' + ch.name + ' ' + st + ' sur 30 étoiles');
-      b.onclick = () => { mapChapter = idx; tone(520 + idx * 24, 0.06); panel('map'); };
-      tabs.append(b);
+      const p = document.createElement('button');
+      p.className = 'saga-pill' + (idx === mapChapter ? ' current' : '') + (st === 30 ? ' gold' : '') + (!unlocked ? ' locked' : '');
+      p.style.setProperty('--ch', ch.color);
+      p.textContent = (unlocked ? '' : '🔒') + String(ch.id).padStart(2, '0');
+      p.setAttribute('aria-label', 'Chapitre ' + ch.id + ' ' + ch.name + (unlocked ? ' ' + st + ' sur 30 étoiles' : ' verrouillé'));
+      p.onclick = () => {
+        mapChapter = idx;
+        pillEls.forEach((el, j) => el.classList.toggle('current', j === idx));
+        tone(500 + idx * 24, 0.055);
+        scrollToEl(idx === Math.floor(resume / 10) && focusNode ? focusNode : zones[idx], true);
+      };
+      pills.append(p);
+      pillEls.push(p);
     });
-    body.append(tabs);
+    nav.append(pills);
+    body.append(nav);
 
-    const ch = CHAPTERS[mapChapter];
-    const head = document.createElement('div');
-    head.className = 'chaphead';
-    head.style.setProperty('--ch', ch.color);
-    head.innerHTML = '<h3>' + String(ch.id).padStart(2, '0') + ' · ' + ch.name.toUpperCase() + '</h3><small>' + ch.sub + '</small>';
-    body.append(head);
+    const track = document.createElement('div');
+    track.className = 'saga-track';
+    body.append(track);
 
-    const g = document.createElement('div');
-    g.className = 'grid';
-    body.append(g);
-    const from = mapChapter * 10, toIdx = Math.min(TOTAL, from + 10);
-    for (let i = from; i < toIdx; i++) {
-      const b = document.createElement('button');
-      b.className = 'route' + (i === resume ? ' current' : '');
-      b.innerHTML = (perfect[i] ? '<i class="crown" title="Parfait (3★ en un coup)">♛</i>' : '') +
-        String(i + 1).padStart(2, '0') + '<small>' + starsFor(i).map(v => v ? '<em>★</em>' : '☆').join('') + '</small>';
-      b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name + ' ' + starsFor(i).filter(Boolean).length + ' étoiles' + (perfect[i] ? ' parfait' : ''));
-      b.onclick = () => start(i);
-      g.append(b);
+    const summit = document.createElement('div');
+    summit.className = 'saga-summit' + (best[TOTAL - 1] != null ? ' gold' : '');
+    summit.innerHTML = best[TOTAL - 1] != null
+      ? '🏆 PRISON 8888 VAINCUE !<small>Liberté absolue — ' + nStars + '/' + MAX_STARS + ' étoiles</small>'
+      : '▲ SOMMET · PRISON 8888<small>Évade-toi étage par étage</small>';
+    track.append(summit);
+
+    const STAGE_H = 700, Y_BOT = 650, Y_TOP = 82, STEP = (Y_BOT - Y_TOP) / 9;
+
+    for (let idx = CHAPTERS.length - 1; idx >= 0; idx--) {
+      const ch = CHAPTERS[idx];
+      const pal = CHAPTER_THEMES[idx] || CHAPTER_THEMES[0];
+      const unlocked = isChapterUnlocked(idx);
+      const st = chapterStars(idx);
+      const prevWins = idx > 0 ? chapterWins(idx - 1) : CHAPTER_UNLOCK_REQ;
+      const from = idx * 10;
+      const hardIdx = hardIndexInChapter(idx);
+
+      const zone = document.createElement('section');
+      zone.className = 'saga-zone' + (!unlocked ? ' locked' : '');
+      zone.style.setProperty('--ch', ch.color);
+      zone.style.setProperty('--z1', pal[1]);
+      zone.style.setProperty('--z2', pal[2]);
+      zone.style.setProperty('--z3', pal[4]);
+      zones[idx] = zone;
+
+      const stage = document.createElement('div');
+      stage.className = 'saga-stage';
+
+      const pts = [];
+      for (let k = 0; k < 10; k++) {
+        const x = 180 + Math.sin(k * (Math.PI / 4.5) + (idx % 2 ? Math.PI : 0)) * 92;
+        const y = Y_BOT - k * STEP;
+        pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+      }
+
+      const segPath = ([x0, y0], [x1, y1]) => {
+        const my = ((y0 + y1) / 2).toFixed(1);
+        return 'M' + x0 + ' ' + y0 + 'C' + x0 + ' ' + my + ' ' + x1 + ' ' + my + ' ' + x1 + ' ' + y1;
+      };
+      const baseSegs = [];
+      const litSegs = [];
+      if (idx > 0) {
+        const d = segPath([180, STAGE_H], pts[0]);
+        baseSegs.push(d);
+        if (unlocked) litSegs.push(d);
+      }
+      for (let k = 0; k < 9; k++) {
+        const d = segPath(pts[k], pts[k + 1]);
+        baseSegs.push(d);
+        if (unlocked && best[from + k] != null) litSegs.push(d);
+      }
+      if (idx < CHAPTERS.length - 1) {
+        const d = segPath(pts[9], [180, 0]);
+        baseSegs.push(d);
+        if (unlocked && best[from + 9] != null) litSegs.push(d);
+      }
+
+      const baseD = baseSegs.join('');
+      const litD = litSegs.join('');
+      stage.innerHTML = sagaZoneBackdrop(idx, ch, pal) +
+        '<svg class="saga-svg" viewBox="0 0 360 ' + STAGE_H + '" aria-hidden="true">' +
+        '<path d="' + baseD + '" stroke="#0c091db8" stroke-width="13"/>' +
+        '<path d="' + baseD + '" stroke="#ffffff26" stroke-width="3" stroke-dasharray="6 9"/>' +
+        (litD ? '<path d="' + litD + '" stroke="' + ch.color + '" stroke-opacity=".3" stroke-width="13"/>' +
+          '<path d="' + litD + '" stroke="' + ch.color + '" stroke-width="4.2"/>' : '') +
+        '</svg>';
+
+      for (let k = 0; k < 10; k++) {
+        const i = from + k;
+        const [x, y] = pts[k];
+        const sArr = starsFor(i);
+        const sCount = sArr.filter(Boolean).length;
+        const isDone = best[i] != null;
+        const isCur = i === resume;
+        const isBoss = k === 9;
+        const isHard = i === hardIdx && !isBoss;
+
+        const b = document.createElement('button');
+        b.className = 'saga-node' + (isDone ? ' done' : '') + (sCount === 3 ? ' gold' : '') +
+          (isBoss ? ' boss' : '') + (isHard ? ' hard' : '') + (isCur ? ' current' : '') + (!unlocked ? ' locked' : '');
+        b.style.left = (x / 3.6) + '%';
+        b.style.top = (y / (STAGE_H / 100)) + '%';
+        b.disabled = !unlocked;
+
+        let inner = (unlocked ? String(i + 1).padStart(2, '0') : '🔒') +
+          '<span class="st">' + sArr.map(v => v ? '<em>★</em>' : '☆').join('') + '</span>';
+        if (perfect[i]) inner += '<i class="cr" aria-hidden="true">♛</i>';
+        else if (isBoss && unlocked && !isCur) inner += '<span class="badge">' + (i === TOTAL - 1 ? '8888' : 'FINAL') + '</span>';
+        else if (isHard && unlocked && !isCur && !isDone) inner += '<span class="badge">DÉFI</span>';
+        if (isCur && unlocked) {
+          inner += '<span class="tag-cur ' + (x > 190 ? 'left' : 'right') + '">' + LEVELS[i].name + '</span>';
+          inner += '<canvas class="saga-avatar" width="72" height="72" aria-hidden="true"></canvas>';
+        }
+        b.innerHTML = inner;
+        if (isCur && unlocked) {
+          renderSkinIcon(b.querySelector('.saga-avatar'), skin, 'happy');
+          focusNode = b;
+        }
+        b.setAttribute('aria-label', (i + 1) + ' ' + LEVELS[i].name +
+          (unlocked ? ' ' + sCount + ' étoiles' + (perfect[i] ? ' parfait' : '') : ' verrouillé'));
+        b.onclick = () => start(i);
+        stage.append(b);
+      }
+
+      const gate = document.createElement('button');
+      gate.type = 'button';
+      gate.className = 'saga-gate' + (!unlocked ? ' locked' : '') + (st === 30 ? ' gold' : '');
+      const pct = unlocked ? Math.round((st / 30) * 100) : Math.min(100, Math.round((prevWins / CHAPTER_UNLOCK_REQ) * 100));
+      gate.innerHTML = '<span class="saga-gate-num">' + (unlocked ? String(ch.id).padStart(2, '0') : '🔒') + '</span>' +
+        '<div class="saga-gate-info"><b>' + ch.name.toUpperCase() + '</b>' +
+        '<small>' + (unlocked ? ch.sub : 'Termine ' + prevWins + '/' + CHAPTER_UNLOCK_REQ + ' niveaux du Ch. ' + idx + ' pour ouvrir') + '</small>' +
+        '<div class="saga-gate-bar"><i style="width:' + pct + '%"></i></div></div>' +
+        '<span class="saga-gate-stat">' + (unlocked ? st + '/30 ★' : prevWins + '/' + CHAPTER_UNLOCK_REQ) + '</span>';
+      gate.onclick = () => {
+        if (!unlocked) {
+          tone(180, 0.08, 0, 'square');
+          buzz(12);
+          gate.classList.remove('bump');
+          void gate.offsetWidth;
+          gate.classList.add('bump');
+        } else {
+          start(from);
+        }
+      };
+
+      zone.append(stage, gate);
+      track.append(zone);
     }
-    text('★ ' + totalStars() + '/' + MAX_STARS + ' · ♛ ' + totalCrowns() + '/' + TOTAL + ' parfaits (3★ en un coup).');
-    button('Accueil', goHome);
+
+    const foot = document.createElement('div');
+    foot.className = 'saga-foot';
+    const homeBtn = document.createElement('button');
+    homeBtn.className = 'row';
+    homeBtn.textContent = 'Accueil';
+    homeBtn.onclick = goHome;
+    foot.append(homeBtn);
+    track.append(foot);
+
+    requestAnimationFrame(() => {
+      scrollToEl(focusNode || zones[mapChapter] || zones[0], false);
+      const activePill = pillEls[mapChapter];
+      if (activePill) {
+        pills.scrollLeft = Math.max(0, activePill.offsetLeft - (pills.clientWidth - activePill.offsetWidth) / 2);
+      }
+    });
   } else if (to === 'daily') {
     const plan = getDailyPlan();
     const doneCount = dailySave.done.filter(Boolean).length;
@@ -908,7 +1182,7 @@ function panel(to) {
           announcements.length = 0;
           pendingSkins.clear();
           showAnnouncement();
-          best = []; collected = []; perfect = []; bestTime = []; resume = 0; skin = 0;
+          best = []; collected = []; perfect = []; bestTime = []; resume = 0; unlockedMax = 0; skin = 0;
           dailySave = { date: '', done: [false, false, false], streak: 0, lastCompleted: '' };
           selectSkin(); save(); tone(280, 0.15); panel(to);
         }, 'row danger');
@@ -959,7 +1233,7 @@ $('#next').onclick = () => {
     } else {
       panel('daily');
     }
-  } else if (level === TOTAL - 1) {
+  } else if (level === TOTAL - 1 || !isChapterUnlocked(Math.floor((level + 1) / 10))) {
     panel('map');
   } else {
     start(level + 1);
@@ -1004,12 +1278,18 @@ function frame(now) {
       specks = specks.filter(s => s.l > 0);
       for (const rg of rings) rg.l -= 1 / 120;
       rings = rings.filter(rg => rg.l > 0);
+      for (const f of floats) { f.y -= 32 / 120; f.l -= 1 / 120; }
+      floats = floats.filter(f => f.l > 0);
       if (shake > 0) shake = Math.max(0, shake - 28 / 120);
       if (state.won) {
-        if (!specks.length && !rings.length) $('#win').hidden = false;
+        if (!specks.length && !rings.length) revealWin();
       } else {
         runMs += 1000 / 120;
         stepState(state, 1 / 120, hand, handleEvent);
+        if (!state.got && state.L.star) {
+          const sd = Math.hypot(state.L.star[0] - state.ball.x, state.L.star[1] - state.ball.y);
+          if (sd < minStarDist) minStarDist = sd;
+        }
       }
       acc -= 1 / 120;
     }
@@ -1019,8 +1299,11 @@ function frame(now) {
     }
     if (!state.won || $('#win').hidden) {
       renderer.draw({
-        state, hand, specks, rings, trail, skin, shake,
+        state, hand, specks, rings, floats, trail, skin, shake,
         nightMode: activeDailyMod()?.id === 'night',
+        chapter: Math.floor(level / 10),
+        streak: chain.length,
+        fallText,
         playX, playY, viewW, viewH, t: now / 1000,
       });
     }

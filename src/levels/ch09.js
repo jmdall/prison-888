@@ -82,20 +82,22 @@ export const CHAPTER_LEVELS = [
       ],
     },
   },
-  // 85 — Vrai Double Portail (2 portails traversés dans des sens différents !)
+  // 85 — Vrai Double Portail câblé
   {
     name: 'Double portail',
     layout: 'tower',
-    n: [4, 0, 4, 3], m: [116, 116, 332, 332], h: [62, 62, 62, 62],
-    p: [['rail', 116], ['rail', 332]], startDigit: 2, low: 0,
+    n: [3, 9, 4, 3], m: [116, 116, 332, 332], h: [62, 62, 62, 62],
+    p: [['gate', 116], ['rail', 332]], startDigit: 2, low: 0,
     openBottom: [1, 3], exit: { x: 267, y: 449, top: false },
+    links: [[2, 0], [0, 1, -1], [3, 1, -1]], caps: [1, 3, 1, 1],
     warps: [[180, 322, 93, 106, 1], [288, 176, 267, 360, 1]],
-    star: [180, 106], par: 4,
-    tip: 'Deux portails en chaîne : monte en haut à gauche par le premier, puis redescends à droite par le second !',
-    help: 'Passe 3 (bas gauche) à 5 pour prendre le premier portail vers le haut. Ouvre 1 (haut gauche) en 5 et 2 (haut droite) en 1 vers le second portail. En bas droite, passe 4 de 3 à 4.',
+    star: [180, 106], par: 6,
+    tip: 'Deux portails en chaîne + double câble −1 : 1 et 4 reculent tous les deux haut droite !',
+    help: 'Passe 3 à 5 (1 passe à 4) pour prendre le premier portail. En haut à gauche, guette le pont turquoise puis passe 1 à 5 (2 recule à 8) et clique 2 trois fois (8→1). Une fois dans le second portail, ouvre 4 (3→4) !',
     _sol: {
       par: [
-        [0.05, ['d2', 'd0', 'd1']],
+        [0.05, 'd2'],
+        { when: s => s.ball.y < 150 && s.ball.x < 130 && s.bridges[0].active && s.bridges[0].phase < 0.3, do: ['d0', 'd1', 'd1', 'd1'] },
         { when: s => s.ball.y > 340 && s.ball.x > 240, do: 'd3' },
       ],
     },
@@ -120,26 +122,27 @@ export const CHAPTER_LEVELS = [
       ],
     },
   },
-  // 87 — Portail céleste (vrai choix : portail raccourci vers la sortie haute droite vs pont pour le cristal)
+  // 87 — Portail céleste câblé
   {
     name: 'Portail céleste',
     layout: 'tower',
     n: [8, 0, 4, 3], m: [116, 116, 332, 332], h: [62, 62, 62, 62],
     p: [['rail', 54], ['gate', 332]], startDigit: 2, low: 0,
     openBottom: [1], openTop: [1, 3], exit: { x: 267, y: 6, top: true },
+    links: [[2, 3, -1], [0, 3]], caps: [2, 1, 1, 0],
     gravs: [[212, 322, -1], [267, 290, -1]], warps: [[180, 380, 267, 290, 1]],
-    star: [204, 322], par: 3,
-    tip: 'Pont turquoise actif = cristal au passage. Pont éteint = portail direct vers la cheminée droite !',
-    help: 'Ouvre haut droite (0→1), passe bas gauche (4→5 : pont éteint pour le portail, ou pont actif pour le cristal), puis passe bas droite (3→4).',
+    star: [204, 322], par: 4,
+    tip: 'Bas droite est FIXE et recule quand tu ouvres bas gauche : utilise haut gauche (×2) pour ouvrir la cheminée !',
+    help: 'Ouvre haut droite (0→1), passe bas gauche (4→5, pont éteint pour le portail ou actif pour le cristal : 4 recule à 2), puis clique haut gauche 2 fois (4 passe à 4).',
     _sol: {
       par: [
         [0.05, 'd1'],
         { when: s => !s.bridges[1].active && s.bridges[1].phase > 0.62, do: 'd2' },
-        { when: s => s.ball.g < 0 && s.ball.x > 240, do: 'd3' },
+        { when: s => s.ball.g < 0 && s.ball.x > 240, do: ['d0', 'd0'] },
       ],
       star: [
         [0.05, ['d1', 'd2']],
-        { when: s => s.ball.g < 0 && s.ball.x > 240, do: 'd3' },
+        { when: s => s.ball.g < 0 && s.ball.x > 240, do: ['d0', 'd0'] },
       ],
     },
   },
