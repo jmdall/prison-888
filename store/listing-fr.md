@@ -1,52 +1,25 @@
-# Fiche Google Play Store — Français (fr-FR)
+# Prison 888 : Puzzle Néon
 
-> Tous les textes respectent strictement les limites de caractères de Google Play Console.
+## Description courte
 
-## Nom de l'application (max 30 caractères)
-`Prison 888` *(10 caractères)*
+Change un chiffre, ouvre la cage. 30 niveaux gratuits, sans pub.
 
-*(Alternative si tu veux un sous-titre ASO — 29 caractères :)*
-`Prison 888 : Casse-tête Néon`
+## Description complète
 
-## Brève description (max 80 caractères)
-`Change les chiffres néon pour libérer la bille ! 100 puzzles, 0 pub, hors ligne.`
-*(80 caractères)*
+Joue gratuitement à 30 niveaux et 10 cellules de Code secret. Le Code du jour et l’Arcade restent gratuits. Un achat unique Premium débloque 70 niveaux supplémentaires, 20 cellules et la bille Prisma. Une connexion est nécessaire pour acheter ou restaurer Premium via Google Play.
 
-## Description complète (max 4 000 caractères)
-```text
-Libère la bille des chiffres néon !
+Un 4 bloque la bille. Touche-le pour le transformer en 5 et regarde le mur s’ouvrir. Quel chiffre changeras-tu ensuite ?
 
-Dans Prison 888, chaque chiffre lumineux est une prison vivante. Touche un chiffre pour lui ajouter 1 : ses barres néon s'allument ou s'éteignent, ouvrant des passages, créant des ponts ou bloquant des impasses. À toi d'enchaîner les bons clics au bon moment pour guider la bille jusqu'à la sortie verte !
+**Évasion** traverse 100 niveaux en 10 chapitres. Incline les ponts, saute sur les ressorts, emprunte des portails et inverse la gravité. Récupère les cristaux et vise les 300 étoiles.
 
-UN PUZZLE MALIN, RAPIDE À COMPRENDRE, RICHE À MAÎTRISER
-• 100 niveaux faits main répartis en 10 chapitres thématiques
-• 300 étoiles à collectionner (Sortie, Cristal et Par en gestes max — gagnables séparément ou d'un seul coup pour décrocher la couronne Parfait ♛)
-• Mode classique 3 chiffres + mode Tour verticale 2×2 (88/88) dès le chapitre 7
-• Des mécaniques qui se combinent : rampes orange, ressorts, ponts temporisés turquoise, ascenseurs, treuils, bascules, catapultes, portails, demi-tours, gravité inversée et câbles électriques (+1 / -1)
+**Code secret** te laisse préparer trois chiffres avant de lâcher la bille. Chaque blocage ajoute un tic. Trouve le minimum et attrape le cristal sans indice pour décrocher l’or dans 30 cellules.
 
-12 PERSONNAGES À DÉBLOQUER & DÉFI DU JOUR
-• Débloque 12 billes aux visages, accessoires et traînées uniques au fil de tes étoiles : Soleil, Ninja, Cool, Cyclope, Chaton, Pirate, Robot, Diablotin, Mage, Aurore, Fantôme et Roi 888
-• Défi du jour 100 % hors ligne : 3 niveaux tirés au sort chaque jour avec un modificateur spécial (Mode Nuit, Instinct pur, Chasseur de cristal ou Par strict) et suivi de ta série quotidienne
-• Chrono speedrun optionnel dans les réglages
-• Système d'indice progressif en 2 étapes (Indice léger puis Solution complète) pour ne jamais rester bloqué
+**Code du jour** propose la même cellule à tout le monde. Partage ton score sans révéler la combinaison. Tes amis peuvent relever le défi dans leur navigateur.
 
-RESPECTUEUX DU JOUEUR
-• 100 % hors ligne : aucune connexion requise
-• Zéro publicité, zéro achat intégré, zéro compte, zéro suivi
-• Jouable à une main en mode portrait, optimisé pour smartphone
-```
+**Arcade** met tes réflexes à l’épreuve. Jusqu’où iras-tu avec trois vies en Survie ? Combien de billes libéreras-tu en 60 secondes en Chrono ?
 
-## Notes de version — v2.0 (max 500 caractères)
-```text
-Grande mise à jour 2.0 :
-• 100 niveaux répartis en 10 chapitres (dont la Tour verticale 2×2)
-• Nouvelles mécaniques : demi-tours, gravité inversée, câbles (+1 / -1) et boss final Prison 8888
-• 12 personnages uniques avec leurs expressions et traînées
-• Nouveau Défi du jour hors ligne (Mode Nuit, Par strict, Instinct pur…) et série quotidienne
-• Couronnes Parfait (3★ en un coup), chrono speedrun et effets sonores/visuels enrichis
-```
+Débloque 19 billes, 25 succès et cinq thèmes supplémentaires. Joue hors ligne, sans compte et sans publicité. Une connexion est nécessaire pour ouvrir les liens web.
 
-## Catégorie & Tags recommandés
-- **Type d'application** : Jeu
-- **Catégorie** : Réflexion (Puzzle)
-- **Tags** : Réflexion, Puzzle physique, Hors ligne, Solo, Minimaliste, Rétro / Néon
+## Nouveautés · 4.3
+
+Joue gratuitement à 30 niveaux et 10 cellules de Code secret. Un achat unique Premium débloque 70 niveaux supplémentaires, 20 cellules et la bille Prisma.
