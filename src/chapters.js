@@ -45,5 +45,5 @@ export const SKINS = [
   ['Étincelle','#fff1a1','#fc6722',null,'cat','fire','✦ 3',null,3],
   ['Galaxie','#ecabff','#5761ff',null,'wizard','pulsar','✦ 30',null,30],
   ['Prison 888','#76ffdb','#ff3273',null,'king','nova','✦ 90',null,90],
-  ['Prisma','#fff5a9','#0be8ff',null,'ninja','rainbow','Premium',null,null,true],
+  ['Prisma','#f8f2ff','#7b6dff',null,'prism','rainbow','Premium',null,null,true],
 ];

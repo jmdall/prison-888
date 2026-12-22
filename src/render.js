@@ -75,6 +75,22 @@ export function drawCharacter(c, skinIdx, { mood = 'idle', blink = false, t = 0,
     c.restore();
   }
 
+  // Prisma: three crystal shards behind a faceted rainbow body
+  if (face === 'prism') {
+    for (const [x, y, lean, h, light, dark] of [
+      [-5, -6.6, -0.5, 6.6, '#ff9ad5', '#e8489f'],
+      [5, -6.6, 0.5, 6.6, '#8dfbff', '#22a9e8'],
+      [0, -8, 0, 8.6, '#fff3a6', '#ffb02e'],
+    ]) {
+      c.save(); c.translate(x, y); c.rotate(lean);
+      c.fillStyle = dark;
+      c.beginPath(); c.moveTo(-2.5, 1); c.lineTo(-2.5, -h * 0.55); c.lineTo(0, -h); c.lineTo(2.5, -h * 0.55); c.lineTo(2.5, 1); c.closePath(); c.fill();
+      c.fillStyle = light;
+      c.beginPath(); c.moveTo(-2.5, 1); c.lineTo(-2.5, -h * 0.55); c.lineTo(0, -h); c.lineTo(0, 1); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+
   // Body sphere (ghost has subtle wavy bottom + translucent shimmer)
   if (glow) {
     c.shadowBlur = 24;
@@ -99,6 +115,20 @@ export function drawCharacter(c, skinIdx, { mood = 'idle', blink = false, t = 0,
     c.lineTo(-8.3, 6.2);
     c.closePath();
     c.fill();
+  } else if (face === 'prism') {
+    d(0, 0, 9.7, shade);
+    c.shadowBlur = 0;
+    const hues = ['#5ce9ff', '#5b9dff', '#9a78ff', '#ee6cf0', '#ff6b9d', '#ff9f5a', '#ffe45e', '#6df0a4'];
+    const corner = (k, rad) => [Math.cos((k - 0.5) * Math.PI / 4) * rad, Math.sin((k - 0.5) * Math.PI / 4) * rad];
+    hues.forEach((hue, k) => {
+      c.fillStyle = hue;
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(...corner(k, 9.7)); c.lineTo(...corner(k + 1, 9.7)); c.closePath(); c.fill();
+      ln(...corner(k, 6.6), ...corner(k, 9.4), '#ffffffa0', 0.6);
+    });
+    c.fillStyle = fill;
+    c.beginPath();
+    for (let k = 0; k < 8; k++) c.lineTo(...corner(k, 7.3));
+    c.closePath(); c.fill();
   } else {
     d(0, 0, 9.7, shade);
     c.shadowBlur = 0;
@@ -107,7 +137,7 @@ export function drawCharacter(c, skinIdx, { mood = 'idle', blink = false, t = 0,
   c.shadowBlur = 0;
 
   // Gloss highlight
-  r(-5, -7, 4.8, 1.9, '#ffffffb8');
+  if (face !== 'prism') r(-5, -7, 4.8, 1.9, '#ffffffb8');
 
   const happy = mood === 'happy';
   const panic = mood === 'panic';
@@ -263,6 +293,23 @@ export function drawCharacter(c, skinIdx, { mood = 'idle', blink = false, t = 0,
       d(k + 0.5, -2.4, 0.7, '#d5ffff');
     }
     d(0.9, 2.8, happy ? 2.2 : 1.7, '#24184d');
+  } else if (face === 'prism') {
+    // Four-point sparkle eyes and a bright smile
+    for (const k of [-2.6, 3.6]) {
+      if (happy || air) {
+        ln(k - 1.5, -0.6, k, -2.5, '#35236b', 1.6);
+        ln(k, -2.5, k + 1.5, -0.6, '#35236b', 1.6);
+      } else {
+        d(k, -1.4, blink ? 0.6 : panic ? 2.1 : 1.7, '#35236b');
+        if (!blink) { r(k - 0.9, -1.8, 1.8, 0.6, '#9ffcff'); r(k - 0.3, -2.4, 0.6, 1.8, '#9ffcff'); }
+      }
+    }
+    if (panic) {
+      d(0.5, 3.2, 1.8, '#35236b');
+    } else {
+      c.beginPath(); c.arc(0.5, 1.2, happy ? 3 : 2.3, 0.2, Math.PI - 0.2);
+      c.lineWidth = 1.4; c.strokeStyle = '#35236b'; c.stroke();
+    }
   } else if (face === 'king') {
     // Regal smiling face + golden 3-point crown on top!
     for (const k of [-2.4, 4.1]) {
