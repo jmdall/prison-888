@@ -15,8 +15,8 @@ header,footer,.status,.actions{display:flex;align-items:center;justify-content:s
 button{color:inherit;cursor:pointer;touch-action:manipulation;font:inherit;background:none;border:0;padding:0}
 button:focus-visible{outline:3px solid #ffdc65;outline-offset:3px}
 button:active{transform:translateY(.65cqw)}
-svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#home,#panel{padding:1cqw 2cqw;min-height:147cqw}
+button svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#panel{padding:1cqw 2cqw;min-height:147cqw}
 .topline{display:flex;align-items:center;justify-content:space-between;font-size:4.7cqw;font-weight:800}
 .gear,#sound{display:grid;place-items:center;width:11.5cqw;height:11.5cqw;background:#2c244c;color:#f8eefd;border:1px solid #55497d;border-radius:3.5cqw}
 #tally{color:#ffdc6b;display:flex;align-items:center;gap:2cqw;font:800 4.5cqw monospace}
@@ -197,13 +197,8 @@ svg{width:5.5cqw;height:5.5cqw;fill:none;stroke:currentColor;stroke-width:2;stro
 @media(max-aspect-ratio:3/4){
 body{padding:0}
 main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
-#home,#panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 4cqw max(12px,env(safe-area-inset-bottom))}
-#home .topline{margin-bottom:1.5cqw}
-#city{margin-top:auto}
-#selects{margin:3.5cqw 0 2.5cqw}
+#panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 4cqw max(12px,env(safe-area-inset-bottom))}
 #dailyBtn{margin-bottom:3cqw}
-#progress{margin-top:auto}
-#unlock{margin:2cqw auto 0}
 #board{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:max(10px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom))}
 #board header,#objectives,#board .status,.keys,.actions,#clue{position:relative;z-index:2;padding-inline:3.5cqw}
 .machine{display:contents}
@@ -237,16 +232,72 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 #trophyToast{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:100;pointer-events:none;width:max-content;max-width:90cqw;text-align:center;padding:3cqw 4cqw;background:#29203f;color:#ffe47d;border:1px solid #ddaf55;border-radius:4cqw;box-shadow:0 2cqw 5cqw #09052088;font:bold 3.8cqw system-ui}
 @media(prefers-reduced-motion:no-preference){#trophyToast{animation:notify .25s ease-out}}
 @keyframes notify{from{opacity:0;transform:translate(-50%,-100%)}}
+#city{max-height:34svh;object-fit:contain}
+#arcade,#share,#rate,#download{font:bold 3.8cqw system-ui;border-radius:4cqw;padding:2.5cqw;background:#2c244c;color:#8fffe7;border:1px solid #55497d;text-align:center;text-decoration:none}
+#arcade,#download{width:100%;margin-bottom:2cqw}
+#goal{display:flex;align-items:center;gap:2cqw;color:#ffdc6b;font:bold 3.8cqw system-ui}
+#goal canvas{width:9cqw;height:9cqw}
+#share,#rate{margin-top:2cqw}
+.keys button.guide{outline:3px solid #76ffe4;outline-offset:2px;box-shadow:0 0 5cqw #64ffe780}
+#result{color:#ffdc6b;font-weight:bold}
+#level:disabled{color:#ffdf72;opacity:1}
+#winHome{font-weight:bold;font-size:3.7cqw;padding:2cqw;color:#ffda76}
+#codeHost{margin:auto;align-self:center;max-width:100%}
+body:has(#codeHost:not([hidden])){padding:0}
+.row:disabled{opacity:.55;filter:grayscale(1);cursor:default}
+#home.demo .modes{grid-template-columns:1fr}
+#home.demo .modes button{min-height:19cqw;padding-left:34cqw}
+#home.demo .modes button:before{position:absolute;left:5cqw;font-size:4.6cqw}
+#home.demo #download{padding:4cqw}
+/* The home menu also needs flex gaps outside the portrait layout. */
+#home{display:flex;flex-direction:column;justify-content:center;flex:1;gap:3cqw;padding:max(10px,env(safe-area-inset-top)) 4cqw max(12px,env(safe-area-inset-bottom))}
+#home #selects{gap:3cqw}
+#home #progress{margin-top:1cqw}
+#home #city{height:min(33svh,70cqw);margin:0 auto;object-fit:contain}
+#home #selects,#unlock{margin:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
+.modes button,.modes #dailyBtn,.modes #arcade{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;overflow:hidden;isolation:isolate;border-radius:4cqw;border:1px solid var(--edge);background:linear-gradient(135deg,var(--fill),#211b39);box-shadow:0 1cqw #090719;color:#fff;padding:3cqw;margin:0;min-height:25cqw}
+.modes button:before{content:attr(data-icon);font:900 4cqw monospace;letter-spacing:1px;color:var(--edge);margin-bottom:1.6cqw}
+.modes button:after{content:'';position:absolute;top:-8cqw;right:-6cqw;border:1.2cqw solid var(--edge);width:18cqw;height:18cqw;transform:rotate(32deg);border-radius:5cqw;opacity:.18;z-index:-1}
+.modes #play{--edge:#ff84a3;--fill:#782b52}
+.modes #secret{--edge:#ffda76;--fill:#644028}
+.modes #dailyBtn{--edge:#75ffde;--fill:#145656}
+.modes #arcade{--edge:#b9a7ff;--fill:#4b3489}
+.modes button strong{font:800 4.1cqw/1.1 system-ui}
+.modes button small,.modes #dailyBtn small{font:600 3cqw system-ui;color:#eee7ff;margin-top:1cqw}
+#content #result{color:#ffdc6b}
+#trophyToast{top:14cqw;max-width:86cqw}
+#closet{grid-template-columns:repeat(4,1fr)}
+.avatar .tag{font-size:2.55cqw}
+.saga-avatar{width:7.5cqw;height:7.5cqw;bottom:67%;left:85%;animation:none}
+.keys button:disabled span{display:none}
+.keys button:disabled small{position:static;font-size:3cqw}
+#clue{max-height:24svh;overflow:auto;display:block;padding-block:1.2cqw}
+#clue:empty{min-height:4cqw}
+#game,#city{filter:var(--palette,none)}
+@media(max-height:670px){#home #city{height:27svh}#home{gap:2.5cqw}}
+.milestones{display:grid;grid-template-columns:1fr 1fr;gap:2cqw;padding-bottom:4cqw}
+.milestones span{font-size:3.3cqw;background:#2c244c;color:#d9ceed;padding:2cqw;border-radius:2cqw}
+.milestones .earned{color:#7dffe3;background:#174043}
+#content input[type=time]{color:white;min-height:44px;width:100%;font-size:4cqw}
+#premiumCard{display:grid;justify-items:center;gap:2cqw;padding:4cqw 2cqw;margin:3cqw auto;text-align:center;border-radius:6cqw;border:1px solid #ffc96a99;background:radial-gradient(ellipse at 50% 25%,#603475,#221736 70%);font:700 4.3cqw system-ui}
+#premiumCard canvas{width:20cqw}
+#premiumCard strong{font:900 8cqw system-ui;color:#ffdd79}
+#premiumCard small{color:#8affdf;margin-bottom:2cqw}
+#content #buy{background:#ffdf80;color:#301840;font-weight:900;text-align:center}
+#content #buy,#content #restore{justify-content:center;min-height:44px}
+button.saga-summit{width:93%;min-height:48px;color:#ffdf80}
 </style>
 <main><section id="home">
 <div class="topline"><span id="tally"></span><button id="trophies"></button><button class="gear" id="options" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 7H8m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button></div>
 <canvas id="city" width="760" height="620" role="img" aria-label="Prison 888"></canvas>
-<button id="play" class="primary"></button>
+<div class="modes">
+<button id="play"></button><button id="secret"></button>
+<button id="dailyBtn"></button><button id="arcade"></button></div>
 <div id="selects"><button id="browse"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Parcours</button><button id="wardrobe"><canvas id="homeSkin" class="skin-mini" width="64" height="64"></canvas>Mes billes</button></div>
-<button id="dailyBtn"></button>
-<div id="progress"></div><div id="unlock"></div>
+<a id="download" hidden>30 niveaux gratuits sur Android ↗</a><div id="progress"></div><div id="unlock"></div>
 </section>
-<section id="panel" hidden><div class="topline"><h2 id="heading"></h2><button class="gear" id="dismiss" aria-label="Fermer">✕</button></div><div id="content"></div></section>
+<section hidden id="codeHost"></section><section id="panel" hidden><div class="topline"><h2 id="heading"></h2><button class="gear" id="dismiss" aria-label="Fermer">✕</button></div><div id="content"></div></section>
 <div id="board" hidden>
 <header><button class="gear" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></svg></button>
 <canvas id="logo" width="247" height="28" role="img" aria-label="Prison 888"></canvas>
@@ -264,7 +315,8 @@ main{width:min(100vw,480px,57svh);min-height:100vh;min-height:100svh;display:fle
 <div id="prize"></div>
 <h2 id="message"></h2><div id="score"></div><div id="reward"></div>
 <div id="skinUnlock" hidden></div>
-<button id="next"></button><button id="retry">Refaire ce défi</button>
+<div id="goal"><canvas width="72" height="72"></canvas><span></span></div><button id="next"></button><button id="retry">Refaire ce défi</button>
+<button id="winHome"></button><button id="rate" hidden>Donner mon avis sur Google Play ↗</button>
 </section>
 </div>
 <div class="actions">

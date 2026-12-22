@@ -103,8 +103,15 @@ jobs:
           print(f"version_name={vn}")
           PY
 
+      - name: Compile Android
+        env:
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+        run: ./gradlew --no-daemon --max-workers=3 assembleRelease bundleRelease
+
       - name: Build & sign AAB and APK
         env:
+          PREBUILT: "true"
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}

@@ -18,11 +18,18 @@ jobs:
           node-version: "20"
       - name: Vérifier les règles et reconstruire le jeu
         run: |
+          javac -d "$RUNNER_TEMP" ReminderPlan.java ExpansionAccess.java scripts/Check42.java
+          java -ea -cp "$RUNNER_TEMP" games.prison888.detours.Check42
           node scripts/verify-achievements.mjs
+          node scripts/verify-codes.mjs
           node scripts/build-web.mjs
-          git diff --exit-code --stat -- assets/index.html
+          node scripts/build-web.mjs --demo
+          git diff --exit-code --stat -- assets/index.html docs/index.html
       - name: Tester les succès dans Chromium
         run: |
           npm install --no-save --package-lock=false playwright@1.60.0
           npx playwright install --with-deps chromium
           node scripts/verify-achievements-ui.cjs
+          node scripts/verify-challenges.cjs
+          node scripts/verify-loyalty.cjs
+          node scripts/verify-premium.cjs

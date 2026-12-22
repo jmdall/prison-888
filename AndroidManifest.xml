@@ -1,7 +1,19 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="games.prison888.detours" android:versionCode="5" android:versionName="2.1">
+<manifest package="games.prison888.detours" xmlns:android="http://schemas.android.com/apk/res/android" android:versionCode="11" android:versionName="4.3.1">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
+ <uses-permission android:name="com.android.vending.BILLING"/>
  <uses-permission android:name="android.permission.VIBRATE"/>
+ <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+ <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
  <application android:allowBackup="false" android:enableOnBackInvokedCallback="true" android:label="Prison 888" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar" android:hardwareAccelerated="true">
+  <receiver android:name=".Reminders" android:exported="false">
+   <intent-filter>
+    <action android:name="android.intent.action.BOOT_COMPLETED"/>
+    <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+    <action android:name="android.intent.action.TIME_SET"/>
+    <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+   </intent-filter>
+  </receiver>
+  <provider android:name=".Game$CardProvider" android:authorities="${applicationId}.cards" android:exported="false" android:grantUriPermissions="true"/>
   <activity android:name=".Game" android:screenOrientation="portrait" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>
